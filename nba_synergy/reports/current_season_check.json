@@ -1,0 +1,10 @@
+{
+ "games": 452,
+ "offensive_possessions": 56140,
+ "share_of_possessions_used": 0.6307723421945575,
+ "on_ball_overlap": 1.581024400476918,
+ "on_ball_overlap_error": 4.447850890939292,
+ "prediction_slope": 0.9425582492953996,
+ "prediction_slope_error": 0.6223138407860487,
+ "games_downloaded": 452
+}

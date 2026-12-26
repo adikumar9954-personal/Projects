@@ -77,7 +77,9 @@ def read_lineup_results(season: int) -> pd.DataFrame:
                          "players": tuple(sorted(int(player) for player in lineup["EntityId"].split("-"))),
                          "offensive_possessions": lineup["OffPoss"],
                          "defensive_possessions": lineup["DefPoss"], "points_scored": lineup["Points"]})
-    return pd.DataFrame(rows)
+    results = pd.DataFrame(rows)
+    # The source occasionally lists six players after a missed substitution.
+    return results[results.players.map(len) == 5].reset_index(drop=True)
 
 
 if __name__ == "__main__":

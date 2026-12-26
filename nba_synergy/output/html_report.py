@@ -23,8 +23,8 @@ svg text{fill:var(--mute);font-size:13px}</style></head><body><main>
 <h2>Which skills fit together on offense</h2>
 <p class="m">Points per 100 possessions gained or lost when one player has skill A and a teammate has skill B, both at full strength, beyond their individual impact. Estimates are pulled toward zero; faded text means the 90% range includes zero.</p>
 <div class="scroll"><table id="skill-pairs"></table></div>
-<h2>The on-ball overlap penalty shows up every season</h2>
-<p class="m">Effect if two teammates both maxed out all four on-ball skills (pull-up, midrange/post, driving, playmaking). Most duos are near zero; the most ball-dominant real pairs, such as Dončić with Irving, reach about 70 to 90% of it. Bars are 95% intervals; each season is estimated separately.</p>
+<h2>The on-ball overlap penalty shows up in all six full seasons</h2>
+<p class="m">Effect if two teammates both maxed out all four on-ball skills (pull-up, midrange/post, driving, playmaking). Most duos are near zero; the most ball-dominant real pairs, such as Dončić with Irving, reach about 70 to 90% of it. Bars are 95% intervals; each season is estimated separately. <span id="current-season"></span></p>
 <div id="overlap-by-season"></div>
 <h2>Grouped into three skill types</h2><div class="scroll"><table id="skill-group-pairs"></table></div>
 <h2>Duos</h2>
@@ -64,11 +64,16 @@ row(byId('checks'),['Check','Result'],'th');[
 ['Evidence for defensive skill pairings',`${checks.evidence_defensive_skill_pairs.toFixed(1)}: none detected with blocks, steals and rebounds`],
 ['Does a duo\u2019s own leftover repeat between odd and even games?',`Barely: correlation ${checks.duo_leftover_correlation_between_halves.toFixed(2)} at 800+ possessions per half`],
 ].forEach(r=>row(byId('checks'),r));
+if(report.currentSeason){const now=report.currentSeason;byId('current-season').textContent=`2026-27 is not shown: its first ${now.games} games give ${signed(now.on_ball_overlap)} ± ${(1.96*now.on_ball_overlap_error).toFixed(1)}, which does not confirm the penalty but is too imprecise to rule it out.`;
+row(byId('checks'),['2026-27 so far: on-ball overlap, never seen by the model',`${signed(now.on_ball_overlap)} ± ${(1.96*now.on_ball_overlap_error).toFixed(1)} (inconclusive)`]);
+row(byId('checks'),['2026-27 so far: predicts the season (1 = fully, 0 = not at all)',`${now.prediction_slope.toFixed(2)} ± ${(1.96*now.prediction_slope_error).toFixed(2)} (inconclusive)`])}
 </script></body></html>"""
 
 
 def write_report(path, skill_pairs, skill_group_pairs, overlap_by_season, duo_table, checks):
+    current_season_file = path.parent / "current_season_check.json"
     report_data = {
+        "currentSeason": json.loads(current_season_file.read_text()) if current_season_file.exists() else None,
         "skills": list(OFFENSIVE_SKILLS),
         "checks": checks,
         "skillPairs": skill_pairs[skill_pairs.side == "offense"].round(3).to_dict("records"),
