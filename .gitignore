@@ -34,3 +34,7 @@ nba_valuation/data/cache/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ── nba_synergy ──────────────────────────────────────────────────────────────
+# Play-by-play archives and derived tables (regenerable via data/ingest.py)
+nba_synergy/data/cache/

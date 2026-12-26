@@ -1,0 +1,60 @@
+# NBA Two-Player Synergy
+
+Do certain *types* of players make each other better or worse, beyond how good
+they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
+
+**Start here:** `reports/synergy_report.html`
+
+## Findings
+
+1. **On-ball skills overlap.** Two teammates who both pull up, post/midrange,
+   drive and playmake score less together than their individual impact implies:
+   about -4 pts/100 for the most ball-dominant pairs (Doncic + Irving,
+   Lillard + McCollum). It is negative in all six seasons separately.
+2. **Everything else is small.** Spacing + interior and similar pairings are
+   within about 1 pt/100 of zero and not distinguishable from it.
+3. **No defensive synergy detected** using blocks, steals and rebounds. Those are
+   crude defensive skills, so this is "not found", not "does not exist".
+4. **Several skills per player beats one archetype per player** (log-likelihood
+   25.1 vs 15.6 over no synergy).
+5. **Single-duo results are mostly noise.** A duo's leftover beyond the skill
+   pattern correlates only 0.19 between odd and even games.
+
+Fit is not quality: a -4 pair of stars can still be an excellent pair.
+
+## Method
+
+| Step | File |
+|---|---|
+| Download play-by-play | `data/ingest.py` |
+| Rebuild all ten players for every possession | `data/possessions.py` |
+| Skill scores: each player 0-1 on ten skills, several at once | `models/skills.py` |
+| One-label archetypes (k-means), kept for comparison | `models/archetypes.py` |
+| Player effects + pair terms, and the tests | `models/synergy.py` |
+| Named duos | `models/duos.py` |
+
+Points per possession = season x home x score margin + 5 offensive players +
+5 defensive players + skill pairs. Skills use playing style only, never on/off
+results. `reports/validation.json` holds the checks: held-out seasons, skills
+reshuffled between players, and skills taken only from a player's other seasons.
+
+## Difference from `nba_valuation`
+
+`compatibility` there is `pair_net_rating - (rapm_A + rapm_B)`. The pair's net
+rating also contains the other three teammates, so the score largely measures who
+else was on the floor: rebuilt on this data it correlates 0.49 with those
+teammates' quality. Here all ten players are controlled for.
+
+## Limits
+
+- Skills come from the box score and shot types: no height, screens, or tracking.
+- Observational: coaches choose who plays together.
+- Regular season only.
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python run.py              # about 3 minutes, needs ~4 GB RAM
+python -m pytest tests
+```
