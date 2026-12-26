@@ -3,7 +3,7 @@
 Do certain *types* of players make each other better or worse, beyond how good
 they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 
-**Start here:** `reports/synergy_report.html`
+**Start here:** `reports/two_player_synergy_report.html`
 
 ## Findings
 
@@ -11,7 +11,7 @@ they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
    drive and playmake score less together than their individual impact implies:
    about -4 pts/100 for the most ball-dominant pairs (Doncic + Irving,
    Lillard + McCollum). It is negative in all six seasons separately.
-2. **Everything else is small.** Spacing + interior and similar pairings are
+2. **Everything else is small.** Spot-up shooting + inside finishing and similar pairings are
    within about 1 pt/100 of zero and not distinguishable from it.
 3. **No defensive synergy detected** using blocks, steals and rebounds. Those are
    crude defensive skills, so this is "not found", not "does not exist".
@@ -22,20 +22,30 @@ they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 
 Fit is not quality: a -4 pair of stars can still be an excellent pair.
 
+## Result files (`reports/`)
+
+| File | Contents |
+|---|---|
+| `two_player_synergy_report.html` | Readable report with a searchable duo table |
+| `skill_pair_effects.csv` | Effect of each skill-with-skill pairing |
+| `duo_fit_scores.csv` | Every duo with 500+ shared offensive possessions |
+| `player_skill_scores.csv` | Each player's ten skill scores by season |
+| `validation_checks.json` | Results of the checks described below |
+
 ## Method
 
 | Step | File |
 |---|---|
-| Download play-by-play | `data/ingest.py` |
-| Rebuild all ten players for every possession | `data/possessions.py` |
-| Skill scores: each player 0-1 on ten skills, several at once | `models/skills.py` |
-| One-label archetypes (k-means), kept for comparison | `models/archetypes.py` |
-| Player effects + pair terms, and the tests | `models/synergy.py` |
-| Named duos | `models/duos.py` |
+| Download play-by-play | `data/download_play_by_play.py` |
+| Rebuild all ten players for every possession | `data/build_possessions.py` |
+| Skill scores: each player 0-1 on ten skills, several at once | `models/player_skills.py` |
+| One-label archetypes (k-means), kept for comparison | `models/player_archetypes.py` |
+| Player effects + pair terms, and the tests | `models/pair_synergy_model.py` |
+| Named duos | `models/duo_fit.py` |
 
 Points per possession = season x home x score margin + 5 offensive players +
 5 defensive players + skill pairs. Skills use playing style only, never on/off
-results. `reports/validation.json` holds the checks: held-out seasons, skills
+results. `reports/validation_checks.json` holds the checks: held-out seasons, skills
 reshuffled between players, and skills taken only from a player's other seasons.
 
 ## Difference from `nba_valuation`
@@ -55,6 +65,6 @@ teammates' quality. Here all ten players are controlled for.
 
 ```bash
 pip install -r requirements.txt
-python run.py              # about 3 minutes, needs ~4 GB RAM
+python run.py              # about 2 minutes, needs ~4 GB RAM
 python -m pytest tests
 ```

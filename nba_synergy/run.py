@@ -1,144 +1,187 @@
-"""Two-player synergy pipeline. Usage: python run.py   (about 3 minutes)"""
+"""Two-player synergy pipeline. Usage: python run.py   (about 2 minutes)"""
 import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parent
-sys.path.insert(0, str(ROOT))
+PROJECT_FOLDER = Path(__file__).parent
+sys.path.insert(0, str(PROJECT_FOLDER))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import numpy as np
 import pandas as pd
 
-from data.possessions import load_all
-from models.archetypes import build_features, fit_archetypes, name_archetypes
-from models.duos import fit_residual, pair_table, split_half
-from models.skills import (family_design, other_season_skills, permute_skills,
-                           score_skills, skill_pair_design)
-from models.synergy import (SIGMA2, TAU, PlayerModel, aggregate, heldout_test,
-                            pair_design, schur, solve_pairs, tune_tau_pair, unshrunk)
+from data.build_possessions import load_all_seasons
+from models.duo_fit import agreement_between_halves, average_by_duo, unexplained_points
+from models.pair_synergy_model import (POSSESSION_VARIANCE, PairEquations, PlayerEffectsModel,
+                                       archetype_pair_terms, group_possessions, test_on_unseen_seasons)
+from models.player_archetypes import (ARCHETYPE_COUNT, MINIMUM_POSSESSIONS, assign_archetypes,
+                                      build_player_seasons)
+from models.player_skills import (score_skills, shuffle_skills_between_players, skill_group_pair_terms,
+                                  skill_pair_terms, skills_from_other_seasons)
 from output.html_report import write_report
 
 SEASONS = range(2020, 2026)          # 2020-21 .. 2025-26
-TAU_PAIR = .4                        # SD of a skill-pair effect (peak of tune_tau_pair)
-N_PERM = 40
-OUT = ROOT / "reports"
+PAIR_EFFECT_SD = .4                  # typical skill-pair effect (peak of evidence_by_effect_size)
+SHUFFLE_COUNT = 40
+MINIMUM_DUO_POSSESSIONS = 500
+REPORTS_FOLDER = PROJECT_FOLDER / "reports"
 
 
-def best(S, b, nm, keep):
-    q = tune_tau_pair(S[np.ix_(keep, keep)], b[keep], nm, SIGMA2)
-    return q.loc[q.loglik.idxmax()]
+def season_label(season):
+    return f"{season}-{(season + 1) % 100:02d}"
+
+
+def score_duos(player_model, skill_scores, labels, controls, pair_terms, equations):
+    """Offensive fit of every duo: from the skill pattern, plus their own leftover."""
+    coefficients, _ = equations.shrunken_estimates(PAIR_EFFECT_SD)
+    pair_effects = coefficients[equations.control_count:]
+    terms = np.column_stack([controls, pair_terms])
+    leftovers = []
+    for half in (0, 1):
+        in_half = player_model.lineups.season_half.values == half
+        leftovers.append(average_by_duo(
+            player_model, unexplained_points(player_model, terms, coefficients, in_half), in_half))
+    half_correlation, true_duo_sd = agreement_between_halves(*leftovers, minimum_possessions=800)
+
+    all_lineups = np.ones(len(player_model.possessions), bool)
+    duos = average_by_duo(
+        player_model, unexplained_points(player_model, terms, coefficients, all_lineups), all_lineups).reset_index()
+
+    # Team comes from the possessions themselves, so mid-season trades are right.
+    player_seasons = player_model.player_seasons
+    offense_team = player_model.lineups.offense_team.values
+    team_codes = (pd.Series(player_seasons.team.values[player_model.lineup_rows[0][:, 0]])
+                  .groupby(offense_team).agg(lambda codes: codes.mode().iloc[0]))
+    share_with_team = pd.DataFrame({
+        team: average_by_duo(player_model, (offense_team == team).astype(float), all_lineups).average
+        for team in team_codes.index})
+    main_team = share_with_team.idxmax(axis=1).values
+
+    first, second = duos.first_row, duos.second_row
+    fit_from_skills = np.zeros(len(duos))
+    for (side, skill_a, skill_b), effect in zip(labels, pair_effects):
+        if side == "offense":
+            scores_a, scores_b = skill_scores[skill_a].values, skill_scores[skill_b].values
+            product = scores_a[first] * scores_b[second]
+            if skill_a != skill_b:
+                product = product + scores_a[second] * scores_b[first]
+            fit_from_skills += effect * product
+    season = player_seasons.season.values[first]
+    season_average = (pd.Series(fit_from_skills * duos.possessions).groupby(season).sum()
+                      / duos.possessions.groupby(season).sum())
+    trust = duos.possessions * true_duo_sd ** 2 / (duos.possessions * true_duo_sd ** 2 + POSSESSION_VARIANCE)
+
+    duo_table = pd.DataFrame({
+        "season": [season_label(s) for s in season],
+        "team": team_codes.reindex(main_team).values,
+        "player_a": player_seasons.name.values[first], "player_b": player_seasons.name.values[second],
+        "player_a_id": player_seasons.player_id.values[first],
+        "player_b_id": player_seasons.player_id.values[second],
+        "shared_offensive_possessions": duos.possessions.astype(int),
+        "fit_from_skills": fit_from_skills - season_average.reindex(season).values,
+        "fit_beyond_skills": duos.average * trust,
+    })
+    duo_table["total_fit"] = duo_table.fit_from_skills + duo_table.fit_beyond_skills
+    duo_table = duo_table[duo_table.shared_offensive_possessions >= MINIMUM_DUO_POSSESSIONS]
+    return duo_table.sort_values("total_fit", ascending=False), half_correlation
 
 
 def main():
-    print("--1. Possessions --")
-    poss, counts = load_all(SEASONS)
-    poss["half"] = poss.gameId % 2
-    table = build_features(poss, counts)
-    table, centroids = fit_archetypes(table, 9)
-    names = name_archetypes(centroids)
-    table["archetype"] = table.arch.map(names).fillna("Fringe")
-    skills = score_skills(table)
+    print("--1. Possessions and player skills --")
+    possessions, player_counts = load_all_seasons(SEASONS)
+    possessions["season_half"] = possessions.gameId % 2      # odd and even games
+    player_seasons = assign_archetypes(build_player_seasons(possessions, player_counts))
+    skill_scores = score_skills(player_seasons)
 
-    print("--2. Player model --")
-    m = PlayerModel(aggregate(poss, ("half", "off")), table)
-    L, c = m.factor(TAU, SIGMA2)
-    C, P, labels = skill_pair_design(m, skills.values)
-    Z, nm = np.column_stack([C, P]), C.shape[1]
-    noff = sum(l[0] == "off" for l in labels)
-    off, dfn = np.arange(nm + noff), np.r_[np.arange(nm), np.arange(nm + noff, Z.shape[1])]
-    S, b = schur(m, L, c, Z)
+    print("--2. Player effects --")
+    player_model = PlayerEffectsModel(
+        group_possessions(possessions, ("season_half", "offense_team")), player_seasons)
+    factorised_players = player_model.factorise()
 
-    print("--3. Skill synergies --")
-    beta, cov, _ = solve_pairs(S, b, nm, TAU_PAIR, SIGMA2)
-    grid = pd.DataFrame(labels, columns=["side", "skill_a", "skill_b"])
-    sign = np.where(grid.side == "off", 1, -1)          # positive = good for the duo's team
-    grid["effect"], grid["sd"] = sign * beta, np.sqrt(np.diag(cov))
-    Cf, Pf, fl = family_design(m, skills)
-    Zf, nf = np.column_stack([Cf, Pf]), Cf.shape[1]
-    fam = pd.DataFrame(fl, columns=["side", "family_a", "family_b"])
-    fam["effect"], fam["se"] = unshrunk(*schur(m, L, c, Zf), nf)
-    print(fam.round(2).to_string(index=False))
+    print("--3. Skill pair effects --")
+    controls, pair_terms, labels = skill_pair_terms(player_model, skill_scores.values)
+    equations = PairEquations(player_model, factorised_players, controls, pair_terms)
+    coefficients, uncertainty = equations.shrunken_estimates(PAIR_EFFECT_SD)
+    skill_pairs = pd.DataFrame(labels, columns=["side", "skill_a", "skill_b"])
+    better_direction = np.where(skill_pairs.side == "offense", 1, -1)     # positive = good for the duo's team
+    skill_pairs["effect"] = better_direction * coefficients[equations.control_count:]
+    skill_pairs["uncertainty"] = uncertainty
+    offense_pairs = np.where(skill_pairs.side == "offense")[0]
+    defense_pairs = np.where(skill_pairs.side == "defense")[0]
+
+    group_controls, group_terms, group_labels = skill_group_pair_terms(player_model, skill_scores)
+    skill_group_pairs = pd.DataFrame(group_labels, columns=["group_a", "group_b"])
+    skill_group_pairs["effect"], skill_group_pairs["standard_error"] = PairEquations(
+        player_model, factorised_players, group_controls, group_terms).plain_estimates()
+    print(skill_group_pairs.round(2).to_string(index=False))
 
     print("--4. Is it real? --")
-    v = {}
-    v["ll_off"], v["ll_def"] = best(S, b, nm, off).loglik, best(S, b, nm, dfn).loglik
-    M1, P1, _ = pair_design(m, table.arch.values, 9)
-    from scipy.sparse import hstack
-    S1, b1 = schur(m, L, c, hstack([M1, P1]).tocsr())
-    n1 = M1.shape[1]
-    v["ll_onelabel"] = best(S1, b1, n1, np.arange(n1 + P1.shape[1] // 2)).loglik
-    gain = lambda S, b: solve_pairs(S, b, nm, TAU_PAIR, SIGMA2)[2]
-    v["gain"] = gain(S[np.ix_(off, off)], b[off])
-    rng, perm = np.random.default_rng(0), []
-    for _ in range(N_PERM):
-        c2, p2, _l = skill_pair_design(m, permute_skills(table, skills.values, rng))
-        perm.append(gain(*schur(m, L, c, np.column_stack([c2, p2[:, :noff]]))))
-    v["perm_mean"], v["perm_max"], v["n_perm"] = np.mean(perm), np.max(perm), N_PERM
-    other = other_season_skills(table, skills)
-    known = other.notna().all(axis=1).values
-    mask = known[m.row[0]].all(1)
-    Lo, co = m.factor(TAU, SIGMA2, mask)
-    c3, p3, _l = family_design(m, other.fillna(0))
-    e, se = unshrunk(*schur(m, Lo, co, np.column_stack([c3, p3]), mask), nf)
-    v["other_effect"], v["other_se"], v["other_share"] = e[0], se[0], m.w[mask].sum() / m.w.sum()
-    del Lo
-    held, (v["held_slope"], v["held_se"]) = heldout_test(m, Z, nm, TAU, TAU_PAIR, SIGMA2, SEASONS)
-    by_season = []
-    for s in SEASONS:
-        mk = m.cells.season.values == s
-        e, se = unshrunk(*schur(m, *m.factor(TAU, SIGMA2, mk), Zf, mk), nf)
-        by_season.append((f"{s}-{(s + 1) % 100:02d}", e[0], se[0]))
-    by_season = pd.DataFrame(by_season, columns=["season", "effect", "se"])
+    offense_equations = equations.keep_pairs(offense_pairs)
+    archetype_controls, archetype_terms = archetype_pair_terms(player_model, ARCHETYPE_COUNT)
+    archetype_equations = PairEquations(player_model, factorised_players, archetype_controls, archetype_terms)
+    offense_archetype_pairs = np.arange(archetype_terms.shape[1] // 2)
+
+    rng, shuffled_improvements = np.random.default_rng(0), []
+    for _ in range(SHUFFLE_COUNT):
+        shuffled_controls, shuffled_terms, _ = skill_pair_terms(
+            player_model, shuffle_skills_between_players(player_seasons, skill_scores.values, rng))
+        shuffled_improvements.append(PairEquations(
+            player_model, factorised_players, shuffled_controls, shuffled_terms[:, offense_pairs]
+        ).fit_improvement(PAIR_EFFECT_SD))
+
+    other_season_scores = skills_from_other_seasons(player_seasons, skill_scores)
+    has_other_season = other_season_scores.notna().all(axis=1).values
+    lineup_known = has_other_season[player_model.lineup_rows[0]].all(axis=1)
+    other_controls, other_terms, _ = skill_group_pair_terms(player_model, other_season_scores.fillna(0))
+    other_effects, other_errors = PairEquations(
+        player_model, player_model.factorise(lineup_known), other_controls, other_terms, lineup_known
+    ).plain_estimates()
+
+    unseen_seasons, unseen_slope, unseen_error = test_on_unseen_seasons(
+        player_model, controls, pair_terms, PAIR_EFFECT_SD, SEASONS)
+
+    overlap_by_season = []
+    for season in SEASONS:
+        in_season = player_model.lineups.season.values == season
+        effects, errors = PairEquations(player_model, player_model.factorise(in_season),
+                                        group_controls, group_terms, in_season).plain_estimates()
+        overlap_by_season.append((season_label(season), effects[0], errors[0]))
+    overlap_by_season = pd.DataFrame(overlap_by_season, columns=["season", "effect", "standard_error"])
 
     print("--5. Duos --")
-    lam = np.r_[np.full(nm, 1e-2), np.full(len(b) - nm, SIGMA2 / TAU_PAIR ** 2)]
-    bz = np.linalg.solve(S + np.diag(lam), b)
-    halves = []
-    for h in (0, 1):
-        mk = m.cells.half.values == h
-        halves.append(pair_table(m, fit_residual(m, Z, bz, mk)[0], mk, 0))
-    v["duo_r"], tau_duo, v["duo_n"] = split_half(*halves, 800)
-    v["duo_sd"] = tau_duo
-    everything = np.ones(len(m.w), bool)
-    duo = pair_table(m, fit_residual(m, Z, bz, everything)[0], everything, 0).reset_index()
-    # Team comes from the possessions themselves, so mid-season trades are right.
-    code = pd.Series(table.team.values[m.row[0][:, 0]]).groupby(m.cells.off.values).agg(lambda x: x.mode().iloc[0])
-    share = pd.DataFrame({t: pair_table(m, (m.cells.off.values == t).astype(float), everything, 0).v
-                          for t in code.index})
-    team_id = share.idxmax(axis=1).values        # main team, if traded together
-    sk = skills.values
-    pred = np.zeros(len(duo))
-    for (side, a, d), e in zip(labels, beta):
-        if side == "off":
-            i, j = skills.columns.get_loc(a), skills.columns.get_loc(d)
-            x = sk[duo.i, i] * sk[duo.j, j]
-            pred += e * (x if i == j else x + sk[duo.j, i] * sk[duo.i, j])
-    season = table.season.values[duo.i]
-    base = pd.Series(pred * duo.n).groupby(season).sum() / duo.n.groupby(season).sum()
-    keep = duo.n * tau_duo ** 2 / (duo.n * tau_duo ** 2 + SIGMA2)
-    duos = pd.DataFrame({
-        "season": [f"{s}-{(s + 1) % 100:02d}" for s in season],
-        "team": code.reindex(team_id).values,
-        "player_a": table.name.values[duo.i], "player_b": table.name.values[duo.j],
-        "player_a_id": table.player_id.values[duo.i], "player_b_id": table.player_id.values[duo.j],
-        "shared_off_poss": duo.n.astype(int),
-        "skill_fit": pred - base.reindex(season).values,       # vs the average duo that season
-        "own_residual": duo.v * keep,
-    })
-    duos["total_fit"] = duos.skill_fit + duos.own_residual
-    duos = duos[duos.shared_off_poss >= 500].sort_values("total_fit", ascending=False)
+    duo_table, half_correlation = score_duos(player_model, skill_scores, labels, controls, pair_terms, equations)
 
-    OUT.mkdir(exist_ok=True)
-    players = pd.concat([table[["season", "player_id", "name", "team", "poss", "archetype"]], skills], axis=1)
-    players[players.poss >= 300].round(3).to_csv(OUT / "player_skills.csv", index=False)
-    grid.round(3).to_csv(OUT / "skill_synergies.csv", index=False)
-    duos.round(3).to_csv(OUT / "duo_synergies.csv", index=False)
-    v = {k: float(x) for k, x in v.items()}
-    v["possessions"], v["games"] = len(poss), int(poss.gameId.nunique())
-    (OUT / "validation.json").write_text(json.dumps({**v, "held_out": held.round(3).to_dict("records")}, indent=1))
-    write_report(OUT / "synergy_report.html", grid, fam, by_season, duos, players, v)
-    print(json.dumps(v, indent=1))
+    checks = {
+        "possessions": len(possessions),
+        "games": int(possessions.gameId.nunique()),
+        "evidence_offensive_skill_pairs": offense_equations.strongest_evidence(),
+        "evidence_defensive_skill_pairs": equations.keep_pairs(defense_pairs).strongest_evidence(),
+        "evidence_single_archetype_pairs": archetype_equations.keep_pairs(offense_archetype_pairs).strongest_evidence(),
+        "fit_improvement_real_skills": offense_equations.fit_improvement(PAIR_EFFECT_SD),
+        "fit_improvement_shuffled_average": float(np.mean(shuffled_improvements)),
+        "fit_improvement_shuffled_highest": float(np.max(shuffled_improvements)),
+        "shuffle_count": SHUFFLE_COUNT,
+        "on_ball_overlap_using_other_seasons": float(other_effects[0]),
+        "on_ball_overlap_using_other_seasons_error": float(other_errors[0]),
+        "share_of_possessions_with_other_seasons": float(
+            player_model.possessions[lineup_known].sum() / player_model.possessions.sum()),
+        "unseen_season_slope": float(unseen_slope),
+        "unseen_season_slope_error": float(unseen_error),
+        "duo_leftover_correlation_between_halves": float(half_correlation),
+    }
+
+    REPORTS_FOLDER.mkdir(exist_ok=True)
+    player_table = pd.concat([player_seasons[["season", "player_id", "name", "team", "possessions", "archetype"]],
+                              skill_scores], axis=1)
+    player_table = player_table[player_table.possessions >= MINIMUM_POSSESSIONS]
+    player_table.round(3).to_csv(REPORTS_FOLDER / "player_skill_scores.csv", index=False)
+    skill_pairs.round(3).to_csv(REPORTS_FOLDER / "skill_pair_effects.csv", index=False)
+    duo_table.round(3).to_csv(REPORTS_FOLDER / "duo_fit_scores.csv", index=False)
+    (REPORTS_FOLDER / "validation_checks.json").write_text(json.dumps(
+        {**checks, "unseen_seasons": unseen_seasons.round(3).to_dict("records")}, indent=1))
+    write_report(REPORTS_FOLDER / "two_player_synergy_report.html",
+                 skill_pairs, skill_group_pairs, overlap_by_season, duo_table, checks)
+    print(json.dumps(checks, indent=1))
 
 
 if __name__ == "__main__":

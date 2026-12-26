@@ -1,0 +1,49 @@
+{
+ "possessions": 1431433,
+ "games": 7230,
+ "evidence_offensive_skill_pairs": 25.138256388700288,
+ "evidence_defensive_skill_pairs": 0.3072868042688308,
+ "evidence_single_archetype_pairs": 15.590922066459555,
+ "fit_improvement_real_skills": 73.1057249328532,
+ "fit_improvement_shuffled_average": 14.752335928079978,
+ "fit_improvement_shuffled_highest": 22.14244069844145,
+ "shuffle_count": 40,
+ "on_ball_overlap_using_other_seasons": -5.3727765785939905,
+ "on_ball_overlap_using_other_seasons_error": 0.9825936244618076,
+ "share_of_possessions_with_other_seasons": 0.8559771920865314,
+ "unseen_season_slope": 0.9808862633958716,
+ "unseen_season_slope_error": 0.13136003645697483,
+ "duo_leftover_correlation_between_halves": 0.191034980483439,
+ "unseen_seasons": [
+  {
+   "season": 2020,
+   "slope": 0.986,
+   "standard_error": 0.33
+  },
+  {
+   "season": 2021,
+   "slope": 0.87,
+   "standard_error": 0.303
+  },
+  {
+   "season": 2022,
+   "slope": 0.843,
+   "standard_error": 0.332
+  },
+  {
+   "season": 2023,
+   "slope": 0.994,
+   "standard_error": 0.329
+  },
+  {
+   "season": 2024,
+   "slope": 1.035,
+   "standard_error": 0.312
+  },
+  {
+   "season": 2025,
+   "slope": 1.168,
+   "standard_error": 0.328
+  }
+ ]
+}

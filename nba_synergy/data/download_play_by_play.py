@@ -1,6 +1,6 @@
 """
-data/ingest.py
-==============
+data/download_play_by_play.py
+============================
 Downloads season play-by-play (NBA live-data feed, archived by the public
 shufinskiy/nba_data repo). One file per season, so there is no per-game
 scraping and no dependency on stats.nba.com, which blocks many hosts.
@@ -26,16 +26,16 @@ COLUMNS = [
 ]
 
 
-def load_pbp(season: int) -> pd.DataFrame:
+def load_play_by_play(season: int) -> pd.DataFrame:
     CACHE_DIR.mkdir(exist_ok=True)
     archive = CACHE_DIR / f"cdnnba_{season}.tar.xz"
     if not archive.exists():
         print(f"  [fetch] play-by-play {season}")
-        part = archive.with_suffix(".part")
-        urllib.request.urlretrieve(f"{BASE_URL}/{archive.name}", part)
-        part.rename(archive)
+        partial_download = archive.with_suffix(".partial_download")
+        urllib.request.urlretrieve(f"{BASE_URL}/{archive.name}", partial_download)
+        partial_download.rename(archive)
     # Read the one expected member as a stream; nothing is unpacked to disk.
-    with tarfile.open(archive) as tar:
-        df = pd.read_csv(tar.extractfile(f"cdnnba_{season}.csv"),
+    with tarfile.open(archive) as archive_file:
+        events = pd.read_csv(archive_file.extractfile(f"cdnnba_{season}.csv"),
                          usecols=COLUMNS, low_memory=False)
-    return df.sort_values(["gameId", "orderNumber"], kind="stable").reset_index(drop=True)
+    return events.sort_values(["gameId", "orderNumber"], kind="stable").reset_index(drop=True)
