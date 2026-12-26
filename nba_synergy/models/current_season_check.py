@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sparse
 
-from models.pair_synergy_model import (DEFENSE_COLUMNS, OFFENSE_COLUMNS, PLAYER_EFFECT_SDS, POSSESSION_VARIANCE,
-                                       PairEquations, PlayerEffectsModel)
+from models.duo_overlap import on_ball_score
+from models.pair_synergy_model import (DEFENSE_COLUMNS, FIRST_OF_PAIR, OFFENSE_COLUMNS, PLAYER_EFFECT_SDS,
+                                       POSSESSION_VARIANCE, SECOND_OF_PAIR, PairEquations, PlayerEffectsModel)
 from models.player_archetypes import MINIMUM_POSSESSIONS
 from models.player_skills import skill_group_pair_terms, skill_pair_terms
 
@@ -159,30 +160,16 @@ def lineup_results_from_possessions(possessions: pd.DataFrame):
     return rows, true_shares
 
 
-def predict_duo_fit(earlier_skills, rows, skill_pairs, minimum_possessions=300) -> pd.DataFrame:
-    """This season's duos, scored only from skills shown in earlier seasons.
-
-    skill_pairs: the offensive skill-pair effects from the main model. Fit is
-    relative to the average duo this season. Duos with a player who has no
-    earlier season cannot be scored and are left out.
-    """
-    first, second = np.triu_indices(5, 1)
+def list_current_duos(earlier_skills, rows) -> pd.DataFrame:
+    """This season's duos with on-ball scores from skills shown in earlier seasons.
+    Duos with a player who has no earlier season cannot be scored and are left out."""
     players = np.array(rows.players.tolist())
     duos = pd.DataFrame({
-        "player_a_id": players[:, first].ravel(), "player_b_id": players[:, second].ravel(),
+        "player_a_id": players[:, FIRST_OF_PAIR].ravel(), "player_b_id": players[:, SECOND_OF_PAIR].ravel(),
         "team": np.repeat(rows.team.values, 10),
         "shared_offensive_possessions": np.repeat(rows.offensive_possessions.values, 10)})
     duos = duos.groupby(["team", "player_a_id", "player_b_id"], as_index=False).sum()
-    known = duos.player_a_id.isin(earlier_skills.index) & duos.player_b_id.isin(earlier_skills.index)
-    duos = duos[known].reset_index(drop=True)
-    skills_a = earlier_skills.loc[duos.player_a_id].reset_index(drop=True)
-    skills_b = earlier_skills.loc[duos.player_b_id].reset_index(drop=True)
-    fit = np.zeros(len(duos))
-    for pair in skill_pairs[skill_pairs.side == "offense"].itertuples():
-        product = skills_a[pair.skill_a] * skills_b[pair.skill_b]
-        if pair.skill_a != pair.skill_b:
-            product = product + skills_a[pair.skill_b] * skills_b[pair.skill_a]
-        fit += pair.effect * product.values
-    duos["fit_from_skills"] = fit - np.average(fit, weights=duos.shared_offensive_possessions)
-    duos = duos[duos.shared_offensive_possessions >= minimum_possessions]
-    return duos.sort_values("fit_from_skills", ascending=False)
+    on_ball = on_ball_score(earlier_skills)
+    duos["on_ball_score_a"] = duos.player_a_id.map(on_ball)
+    duos["on_ball_score_b"] = duos.player_b_id.map(on_ball)
+    return duos.dropna().reset_index(drop=True)

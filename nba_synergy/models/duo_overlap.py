@@ -1,11 +1,11 @@
 """
-models/duo_fit.py
-=================
-Named duos: what the skill model expects, plus what is left over.
+models/duo_overlap.py
+=====================
+Predicted on-ball overlap for named duos, and a check of whether anything
+beyond the skill pattern repeats for individual duos.
 
-A duo's own leftover is mostly noise (two teammates with 2,000 shared
-possessions still carry a +/-2.6 pts/100 standard error), so it is measured on
-odd and even games separately and shrunk by how well the halves agree.
+Only overlap is reported: it is the one pairing effect that is large and
+well measured. Positive "fits" were all small and mostly low-minute duos.
 """
 
 import numpy as np
@@ -13,6 +13,9 @@ import pandas as pd
 import scipy.linalg
 
 from models.pair_synergy_model import FIRST_OF_PAIR, SECOND_OF_PAIR
+from models.player_skills import OFFENSIVE_SKILL_GROUPS
+
+MINIMUM_DUO_POSSESSIONS = 500
 
 
 def unexplained_points(player_model, terms, coefficients, lineup_mask):
@@ -46,3 +49,20 @@ def agreement_between_halves(odd_games, even_games, minimum_possessions):
                         aweights=np.sqrt(both.possessions_odd * both.possessions_even))
     return (covariance[0, 1] / np.sqrt(covariance[0, 0] * covariance[1, 1]),
             np.sqrt(max(covariance[0, 1], 0)))
+
+
+def on_ball_score(skill_scores: pd.DataFrame) -> pd.Series:
+    """Average of a player's four on-ball skills, 0 to 1."""
+    return skill_scores[OFFENSIVE_SKILL_GROUPS["On-ball creation"]].mean(axis=1)
+
+
+def add_predicted_overlap(duos: pd.DataFrame, overlap_effect: float) -> pd.DataFrame:
+    """overlap_effect: points per 100 when both players have an on-ball score of 1.
+
+    predicted_overlap is 0 when either player has no on-ball skills.
+    predicted_season_points scales it by how much the duo has played.
+    """
+    duos = duos[duos.shared_offensive_possessions >= MINIMUM_DUO_POSSESSIONS].copy()
+    duos["predicted_overlap"] = overlap_effect * duos.on_ball_score_a * duos.on_ball_score_b
+    duos["predicted_season_points"] = duos.predicted_overlap * duos.shared_offensive_possessions / 100
+    return duos.sort_values("predicted_overlap")

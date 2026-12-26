@@ -9,7 +9,7 @@ they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 
 1. **On-ball skills overlap.** Two teammates who both pull up, post/midrange,
    drive and playmake score less together than their individual impact implies:
-   about -4 pts/100 for the most ball-dominant pairs (Doncic + Irving,
+   about -5 pts/100 for the most ball-dominant pairs (Doncic + Irving,
    Lillard + McCollum). It is negative in all six full seasons separately.
    **2026-27 has not confirmed it yet**: the first 452 games give +1.6 +/- 8.7
    (95%), too imprecise to confirm or rule out the earlier pattern.
@@ -22,7 +22,9 @@ they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 5. **Single-duo results are mostly noise.** A duo's leftover beyond the skill
    pattern correlates only 0.19 between odd and even games.
 
-Fit is not quality: a -4 pair of stars can still be an excellent pair.
+Duo tables report predicted overlap only. Positive "fits" were all small and mostly
+low-minute duos, so they are not listed. Overlap is not quality either: a pair of
+stars can overlap and still be excellent.
 
 ## Result files (`reports/`)
 
@@ -30,11 +32,11 @@ Fit is not quality: a -4 pair of stars can still be an excellent pair.
 |---|---|
 | `two_player_synergy_report.html` | Readable report with a searchable duo table |
 | `skill_pair_effects.csv` | Effect of each skill-with-skill pairing |
-| `duo_fit_scores.csv` | Every duo with 500+ shared offensive possessions |
+| `duo_predicted_overlap.csv` | Predicted on-ball overlap, every duo with 500+ shared offensive possessions |
 | `player_skill_scores.csv` | Each player's ten skill scores by season |
 | `validation_checks.json` | Results of the checks described below |
 | `current_season_check.json` | The overlap test on 2026-27 games so far |
-| `current_season_duo_fit.csv` | 2026-27 duos: *predicted* fit from skills shown in earlier seasons |
+| `current_season_predicted_overlap.csv` | The same for 2026-27, from skills shown in earlier seasons |
 
 ## Method
 
@@ -45,7 +47,7 @@ Fit is not quality: a -4 pair of stars can still be an excellent pair.
 | Skill scores: each player 0-1 on ten skills, several at once | `models/player_skills.py` |
 | One-label archetypes (k-means), kept for comparison | `models/player_archetypes.py` |
 | Player effects + pair terms, and the tests | `models/pair_synergy_model.py` |
-| Named duos | `models/duo_fit.py` |
+| Named duos | `models/duo_overlap.py` |
 | 2026-27 lineup results and test | `data/download_current_season.py`, `models/current_season_check.py` |
 
 Points per possession = season x home x score margin + 5 offensive players +

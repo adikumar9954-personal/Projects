@@ -1,6 +1,8 @@
 """Self-contained HTML report. Data is embedded as JSON and drawn as SVG."""
 import json
 
+import pandas as pd
+
 from models.player_skills import OFFENSIVE_SKILLS
 
 TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -27,9 +29,9 @@ svg text{fill:var(--mute);font-size:13px}</style></head><body><main>
 <p class="m">Effect if two teammates both maxed out all four on-ball skills (pull-up, midrange/post, driving, playmaking). Most duos are near zero; the most ball-dominant real pairs, such as Dončić with Irving, reach about 70 to 90% of it. Bars are 95% intervals; each season is estimated separately. <span id="current-season"></span></p>
 <div id="overlap-by-season"></div>
 <h2>Grouped into three skill types</h2><div class="scroll"><table id="skill-group-pairs"></table></div>
-<h2>Duos</h2>
-<p class="m">Offensive fit in points per 100 possessions relative to the average teammate duo that season. This is <b>fit, not quality</b>: a great pair can overlap and still be great. "Fit from skills" is the pattern above; "fit beyond skills" is what that duo showed beyond it, heavily shrunk because single-duo results are mostly noise.</p>
-<div><select id="season" aria-label="Season"></select><input id="search" placeholder="Player or team" aria-label="Player or team"><select id="sort-order" aria-label="Order"><option value="1">Best fit first</option><option value="-1">Worst fit first</option></select></div>
+<h2>Duos with the most predicted on-ball overlap</h2>
+<p class="m">Predicted points lost per 100 possessions because both players are on-ball creators, from their skill scores; it is not how the duo actually performed. A great pair can overlap and still be great. "Season total" multiplies it by how much they have played together. 2026-27 uses skills from earlier seasons, so duos with a rookie are missing.</p>
+<div><select id="season" aria-label="Season"></select><input id="search" placeholder="Player or team" aria-label="Player or team"><select id="sort-order" aria-label="Order"><option value="predicted_overlap">Most overlap per 100</option><option value="predicted_season_points">Largest season total</option></select></div>
 <div class="scroll"><table id="duo-table"></table></div><p class="m" id="duo-count"></p>
 <h2>How we know, and what we don't</h2><div class="scroll"><table id="checks"></table></div>
 </main><div id="tooltip" role="status"></div><script>
@@ -52,9 +54,9 @@ report.overlapBySeason.forEach((d,i)=>{const y=24+i*31;a('text',{x:0,y:y+5},d.se
 row(byId('skill-group-pairs'),['Player A brings','Player B brings','Effect ± 95%'],'th');report.skillGroupPairs.forEach(d=>row(byId('skill-group-pairs'),[d.group_a,d.group_b,`${signed(d.effect)} ± ${(1.96*d.standard_error).toFixed(1)}`]));
 const ss=[...new Set(report.duos.map(d=>d.season))].sort().reverse();ss.forEach(s=>byId('season').append(el('option',s)));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function draw(){const t=byId('duo-table');t.replaceChildren();row(t,['Duo','Team','Shared possessions','Fit from skills','Fit beyond skills','Total fit'],'th');const q=norm(byId('search').value);
-const r=report.duos.filter(d=>d.season==byId('season').value&&norm(d.player_a+' '+d.player_b+' '+d.team).includes(q)).sort((a,b)=>byId('sort-order').value*(b.total_fit-a.total_fit));
-r.slice(0,20).forEach(d=>row(t,[d.player_a+' + '+d.player_b,d.team,d.shared_offensive_possessions.toLocaleString(),signed(d.fit_from_skills),signed(d.fit_beyond_skills),signed(d.total_fit)]));byId('duo-count').textContent=`Showing ${Math.min(20,r.length)} of ${r.length} duos with 500+ shared offensive possessions.`}
+function draw(){const t=byId('duo-table');t.replaceChildren();row(t,['Duo','Team','Shared possessions','Overlap per 100','Season total'],'th');const q=norm(byId('search').value);
+const r=report.duos.filter(d=>d.season==byId('season').value&&norm(d.player_a+' '+d.player_b+' '+d.team).includes(q)).sort((a,b)=>a[byId('sort-order').value]-b[byId('sort-order').value]);
+r.slice(0,20).forEach(d=>row(t,[d.player_a+' + '+d.player_b,d.team,d.shared_offensive_possessions.toLocaleString(),signed(d.predicted_overlap),signed(d.predicted_season_points,0)]));byId('duo-count').textContent=`Showing ${Math.min(20,r.length)} of ${r.length} duos with 500+ shared offensive possessions.`}
 ['season','search','sort-order'].forEach(i=>byId(i).oninput=draw);draw();
 row(byId('checks'),['Check','Result'],'th');[
 ['Predicts a season it was not trained on (1 = fully, 0 = not at all)',`${checks.unseen_season_slope.toFixed(2)} ± ${(1.96*checks.unseen_season_slope_error).toFixed(2)}`],
@@ -71,6 +73,10 @@ row(byId('checks'),['2026-27 so far: predicts the season (1 = fully, 0 = not at 
 
 
 def write_report(path, skill_pairs, skill_group_pairs, overlap_by_season, duo_table, checks):
+    duo_tables = [duo_table]
+    current_duos_file = path.parent / "current_season_predicted_overlap.csv"
+    if current_duos_file.exists():
+        duo_tables.append(pd.read_csv(current_duos_file))
     current_season_file = path.parent / "current_season_check.json"
     report_data = {
         "currentSeason": json.loads(current_season_file.read_text()) if current_season_file.exists() else None,
@@ -79,7 +85,7 @@ def write_report(path, skill_pairs, skill_group_pairs, overlap_by_season, duo_ta
         "skillPairs": skill_pairs[skill_pairs.side == "offense"].round(3).to_dict("records"),
         "skillGroupPairs": skill_group_pairs.round(3).to_dict("records"),
         "overlapBySeason": overlap_by_season.round(3).to_dict("records"),
-        "duos": duo_table.drop(columns=["player_a_id", "player_b_id"]).round(2).to_dict("records"),
+        "duos": pd.concat(duo_tables, ignore_index=True).drop(columns=["player_a_id", "player_b_id"]).round(2).to_dict("records"),
     }
     report_json = json.dumps(report_data, ensure_ascii=False).replace("</", "<\\/")
     path.write_text(TEMPLATE.replace("__DATA__", report_json), encoding="utf-8")
