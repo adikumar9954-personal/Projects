@@ -38,3 +38,7 @@ Thumbs.db
 # ── nba_player_archetypes ────────────────────────────────────────────────────
 # Downloaded play-by-play and matchup archives, and derived tables
 nba_player_archetypes/data/cache/
+
+# ── nba_synergy ──────────────────────────────────────────────────────────────
+# Play-by-play archives and derived tables (regenerable via data/download_play_by_play.py)
+nba_synergy/data/cache/

@@ -1,0 +1,35 @@
+side,skill_a,skill_b,effect,uncertainty
+offense,Pull-Up Shooter,Pull-Up Shooter,-0.223,0.304
+offense,Pull-Up Shooter,Spot-Up Shooter,-0.233,0.236
+offense,Pull-Up Shooter,Midrange/Post Scorer,-0.485,0.23
+offense,Pull-Up Shooter,Driver,-0.506,0.246
+offense,Pull-Up Shooter,Playmaker,-0.318,0.27
+offense,Pull-Up Shooter,Rim Runner,-0.15,0.302
+offense,Pull-Up Shooter,Offensive Rebounder,0.372,0.297
+offense,Spot-Up Shooter,Spot-Up Shooter,-0.006,0.278
+offense,Spot-Up Shooter,Midrange/Post Scorer,-0.119,0.218
+offense,Spot-Up Shooter,Driver,-0.099,0.232
+offense,Spot-Up Shooter,Playmaker,0.463,0.25
+offense,Spot-Up Shooter,Rim Runner,0.173,0.297
+offense,Spot-Up Shooter,Offensive Rebounder,0.14,0.295
+offense,Midrange/Post Scorer,Midrange/Post Scorer,-0.299,0.266
+offense,Midrange/Post Scorer,Driver,-0.304,0.229
+offense,Midrange/Post Scorer,Playmaker,-0.126,0.244
+offense,Midrange/Post Scorer,Rim Runner,0.053,0.295
+offense,Midrange/Post Scorer,Offensive Rebounder,-0.224,0.286
+offense,Driver,Driver,-0.147,0.297
+offense,Driver,Playmaker,-0.597,0.26
+offense,Driver,Rim Runner,-0.16,0.302
+offense,Driver,Offensive Rebounder,-0.325,0.298
+offense,Playmaker,Playmaker,-0.379,0.324
+offense,Playmaker,Rim Runner,0.035,0.315
+offense,Playmaker,Offensive Rebounder,-0.258,0.313
+offense,Rim Runner,Rim Runner,-0.186,0.368
+offense,Rim Runner,Offensive Rebounder,-0.117,0.309
+offense,Offensive Rebounder,Offensive Rebounder,0.059,0.363
+defense,Rim Protector,Rim Protector,-0.383,0.334
+defense,Rim Protector,Steals Specialist,-0.217,0.241
+defense,Rim Protector,Defensive Rebounder,-0.278,0.282
+defense,Steals Specialist,Steals Specialist,-0.213,0.25
+defense,Steals Specialist,Defensive Rebounder,-0.044,0.242
+defense,Defensive Rebounder,Defensive Rebounder,-0.167,0.332
