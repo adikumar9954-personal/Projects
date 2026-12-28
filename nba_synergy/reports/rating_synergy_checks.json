@@ -1,0 +1,325 @@
+{
+ "possessions": 1431433,
+ "archetypes": [
+  "Spot-up three-point shooter",
+  "Corner shooter who defends scorers",
+  "Guard who defends playmakers",
+  "Lob-dunking big man",
+  "Pull-up shooting lead guard",
+  "Mid-range shot creator",
+  "Three-point shooting big man",
+  "Driving forward who draws fouls",
+  "Hook- and jump-shooting big man"
+ ],
+ "ratings": [
+  "Free throws",
+  "Finishing at the rim",
+  "Other two-point shooting",
+  "Three-point shooting",
+  "Defending two-point shots"
+ ],
+ "typical_step_in_makes_per_100_attempts": {
+  "Free throws": 7.37628859578223,
+  "Finishing at the rim": 3.79320930257299,
+  "Other two-point shooting": 3.7522997267964033,
+  "Three-point shooting": 2.424030760037901,
+  "Defending two-point shots": 2.336313691005895
+ },
+ "share_of_possessions_with_ratings": {
+  "all ten players": 0.8369535982473507,
+  "all five on offense": 0.9025130760573495
+ },
+ "typical_effect_size_favoured": {
+  "offense: archetype + teammate's rating": 0.09999999999999999,
+  "offense: rating + teammate's rating": 0.001,
+  "defense: archetype + teammate's rating": 0.3,
+  "defense: rating + teammate's rating": 0.001
+ },
+ "typical_effect_size_tested": {
+  "offense: archetype + teammate's rating": 0.25,
+  "offense: rating + teammate's rating": 0.05,
+  "defense: archetype + teammate's rating": 0.3,
+  "defense: rating + teammate's rating": 0.05
+ },
+ "evidence_beyond_archetype_pairs": {
+  "offense: archetype + teammate's rating": 0.6936953123329492,
+  "offense: rating + teammate's rating": -0.00021439637695062084,
+  "defense: archetype + teammate's rating": 2.371477251441304,
+  "defense: rating + teammate's rating": -0.00012573023385864743
+ },
+ "whole_patterns": {
+  "offense: archetype + teammate's rating": {
+   "fit_improvement": 20.72882034413055,
+   "fit_improvement_shuffled_average": 18.947335694563982,
+   "share_of_shuffles_beaten": 0.67,
+   "unseen_season_slope": -0.14517094179703394,
+   "unseen_season_slope_error": 0.30032239877202976,
+   "passes": false
+  },
+  "offense: rating + teammate's rating": {
+   "fit_improvement": 6.129432288598325,
+   "fit_improvement_shuffled_average": 5.537237156787205,
+   "share_of_shuffles_beaten": 0.65,
+   "unseen_season_slope": -0.3711781407439152,
+   "unseen_season_slope_error": 0.6427151169761955,
+   "passes": false
+  },
+  "defense: archetype + teammate's rating": {
+   "fit_improvement": 13.216836319226616,
+   "fit_improvement_shuffled_average": 5.561724443069145,
+   "share_of_shuffles_beaten": 0.97,
+   "unseen_season_slope": 0.7710198625246895,
+   "unseen_season_slope_error": 0.40754169372879573,
+   "passes": false
+  },
+  "defense: rating + teammate's rating": {
+   "fit_improvement": 0.048148040291928554,
+   "fit_improvement_shuffled_average": 0.4906619270109308,
+   "share_of_shuffles_beaten": 0.215,
+   "unseen_season_slope": -5.003751018306024,
+   "unseen_season_slope_error": 4.600749963085229,
+   "passes": false
+  }
+ },
+ "unseen_seasons": [
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2020,
+   "slope": -0.40516014635736125,
+   "standard_error": 0.7827518599514768
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2020,
+   "slope": -0.6319772406038311,
+   "standard_error": 1.8400296098049465
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2020,
+   "slope": -0.5464750016955511,
+   "standard_error": 0.8319275931690513
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2020,
+   "slope": -24.723807205660137,
+   "standard_error": 27.76005266095767
+  },
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2021,
+   "slope": 0.2127184519146439,
+   "standard_error": 0.7567331130281242
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2021,
+   "slope": 2.303211494057871,
+   "standard_error": 2.076303607532494
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2021,
+   "slope": 1.8025276070261018,
+   "standard_error": 1.0510598257719532
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2021,
+   "slope": 3.1535608138377604,
+   "standard_error": 18.59463439127308
+  },
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2022,
+   "slope": -0.6623549127621301,
+   "standard_error": 0.5956164595258617
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2022,
+   "slope": -1.0493489100531144,
+   "standard_error": 1.5568104421468136
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2022,
+   "slope": 0.09489574996516248,
+   "standard_error": 1.033501416053703
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2022,
+   "slope": -8.745281504551158,
+   "standard_error": 5.542999531462167
+  },
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2023,
+   "slope": 0.15656201506524656,
+   "standard_error": 0.8276635661467499
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2023,
+   "slope": -0.11846528370767828,
+   "standard_error": 1.7424270109998359
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2023,
+   "slope": 0.16288200998124963,
+   "standard_error": 0.9368555744140902
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2023,
+   "slope": -0.3108290681483794,
+   "standard_error": 10.471380864948033
+  },
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2024,
+   "slope": -0.4408282090986848,
+   "standard_error": 0.6773597683905511
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2024,
+   "slope": -0.49342316312337164,
+   "standard_error": 1.2106019054777253
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2024,
+   "slope": 3.1457213210138457,
+   "standard_error": 1.2478918842087308
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2024,
+   "slope": 50.933102213890066,
+   "standard_error": 34.55065699359789
+  },
+  {
+   "side": "offense",
+   "kind": "archetype + teammate's rating",
+   "season": 2025,
+   "slope": 1.023044712114111,
+   "standard_error": 0.8941649984927632
+  },
+  {
+   "side": "offense",
+   "kind": "rating + teammate's rating",
+   "season": 2025,
+   "slope": -0.9324452935193852,
+   "standard_error": 1.4599056159201267
+  },
+  {
+   "side": "defense",
+   "kind": "archetype + teammate's rating",
+   "season": 2025,
+   "slope": 1.5798324556794139,
+   "standard_error": 1.0243491679721612
+  },
+  {
+   "side": "defense",
+   "kind": "rating + teammate's rating",
+   "season": 2025,
+   "slope": 57.120447109442125,
+   "standard_error": 42.67312426881091
+  }
+ ],
+ "findings": 0,
+ "simulations": {
+  "simulations": 200,
+  "planted_effect_average_error_in_standard_errors_worst": 0.13225287359545404,
+  "planted_effect_average_error_expected_by_chance": 0.18262230539657548,
+  "spread_of_errors_in_standard_errors": 0.992401531772959,
+  "fit_improvement_without_any_effect_average": {
+   "offense: archetype + teammate's rating": 16.426306830804542,
+   "offense: rating + teammate's rating": 4.751343711590295,
+   "defense: archetype + teammate's rating": 5.253025484637373,
+   "defense: rating + teammate's rating": 0.43626878274733427
+  }
+ },
+ "earlier_archetype_findings": [
+  {
+   "archetype_a": "Spot-up three-point shooter",
+   "archetype_b": "Spot-up three-point shooter",
+   "effect": -3.0164,
+   "standard_error": 0.8727,
+   "with_ratings": -3.2532016085753326,
+   "with_ratings_error": 0.9695684995445589
+  },
+  {
+   "archetype_a": "Spot-up three-point shooter",
+   "archetype_b": "Pull-up shooting lead guard",
+   "effect": 1.7272,
+   "standard_error": 0.7087,
+   "with_ratings": 2.1267983081696014,
+   "with_ratings_error": 0.8148614991495585
+  },
+  {
+   "archetype_a": "Spot-up three-point shooter",
+   "archetype_b": "Hook- and jump-shooting big man",
+   "effect": 3.2654,
+   "standard_error": 1.0378,
+   "with_ratings": 3.314612968032665,
+   "with_ratings_error": 1.1315892431640855
+  },
+  {
+   "archetype_a": "Corner shooter who defends scorers",
+   "archetype_b": "Pull-up shooting lead guard",
+   "effect": 1.7976,
+   "standard_error": 0.6869,
+   "with_ratings": 1.2903617413119968,
+   "with_ratings_error": 0.7765239142254529
+  },
+  {
+   "archetype_a": "Pull-up shooting lead guard",
+   "archetype_b": "Pull-up shooting lead guard",
+   "effect": -4.5622,
+   "standard_error": 1.4004,
+   "with_ratings": -3.3761186412904047,
+   "with_ratings_error": 1.5417950721942804
+  },
+  {
+   "archetype_a": "Pull-up shooting lead guard",
+   "archetype_b": "Mid-range shot creator",
+   "effect": -2.8563,
+   "standard_error": 0.9378,
+   "with_ratings": -2.320972576287677,
+   "with_ratings_error": 1.0510278207743522
+  },
+  {
+   "archetype_a": "Three-point shooting big man",
+   "archetype_b": "Hook- and jump-shooting big man",
+   "effect": -6.2591,
+   "standard_error": 2.1695,
+   "with_ratings": -5.726636280371791,
+   "with_ratings_error": 2.268314737287467
+  }
+ ]
+}

@@ -28,16 +28,18 @@ from models.rating_pairs import (PATTERNS, WITH_ARCHETYPE, WITH_RATING, Archetyp
 EFFECT_SIZES = np.r_[1e-3, np.arange(.01, .2, .01), np.arange(.2, 3.01, .05)]
 # Used when the data favour no effect at all, so the tests still run.
 SMALLEST_TESTED_EFFECT_SIZE = {WITH_ARCHETYPE: .25, WITH_RATING: .05}
+NOT_RULED_OUT_DROP = 1.92             # fall in log-likelihood that marks a 95% range
 WORKERS = 4
 
 
 def evidence(synergy, equations):
-    """{pattern: (typical effect size, evidence for it over no effect)}."""
+    """{pattern: (typical effect size, evidence for it over no effect, largest size not ruled out at 95%)}."""
     result = {}
     for pattern in PATTERNS:
         table = one_pattern(equations, synergy.columns[pattern]).evidence_by_effect_size(EFFECT_SIZES)
         best = table.loc[table.log_likelihood.idxmax()]
-        result[pattern] = float(best.effect_size), float(best.log_likelihood)
+        possible = table.effect_size[table.log_likelihood > best.log_likelihood - NOT_RULED_OUT_DROP]
+        result[pattern] = float(best.effect_size), float(best.log_likelihood), float(possible.max())
     return result
 
 

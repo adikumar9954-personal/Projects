@@ -84,6 +84,7 @@ def main():
             "all ten players": float(player_model.possessions[everyone.all(axis=0)].sum() / player_model.possessions.sum()),
             "all five on offense": float(player_model.possessions[everyone[0]].sum() / player_model.possessions.sum())},
         "typical_effect_size_favoured": by_name({pattern: evidence[pattern][0] for pattern in PATTERNS}),
+        "largest_typical_effect_size_not_ruled_out": by_name({pattern: evidence[pattern][2] for pattern in PATTERNS}),
         "typical_effect_size_tested": by_name(sizes),
         "evidence_beyond_archetype_pairs": by_name({pattern: evidence[pattern][1] for pattern in PATTERNS}),
         "whole_patterns": by_name(verdicts), "unseen_seasons": by_season_slopes.to_dict("records"),
