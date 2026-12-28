@@ -161,6 +161,7 @@ def write_ratings(rated, table, players, directory):
         output[f"{name}: attempts"] = rating.attempts
         output[f"{name}: clearly different from average"] = rating.clearly_different
     output.to_csv(directory / "player_results_ratings.csv", index=False)
+    rated["by_season"].to_csv(directory / "player_results_by_season.csv", index=False)
     summary = {
         "unit": "points per 100 attempts above an average player on the same shots; plus is always good, also on defence",
         "clearly_different_share_of_seasons_with_enough_attempts": {

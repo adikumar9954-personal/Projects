@@ -85,6 +85,16 @@ def rate_players(shooting, size):
     return ratings, pulls
 
 
+def results_by_season(shooting, player_seasons):
+    """Attempts and makes above expected (plus is good), for pooling seasons later."""
+    table = player_seasons[["season", "player_id"]].copy()
+    for name, (kind, sign) in RATINGS.items():
+        results = read_results(shooting, kind, sign, len(player_seasons))
+        table[f"{name}: attempts"] = results.attempts.astype(int)
+        table[f"{name}: makes above expected"] = np.round(results.full * results.attempts, 6)
+    return table
+
+
 def _explained(actual, predicted, weights):
     """Share of squared differences from average that a prediction removes; below 0 is worse than average."""
     return float(1 - np.average((actual - predicted) ** 2, weights=weights) / np.average(actual ** 2, weights=weights))

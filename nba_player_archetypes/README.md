@@ -156,6 +156,7 @@ definitions and every setting are in `config.py`.
 | `archetype_descriptions.csv` | evidence and closest players |
 | `nearest_players.csv` | ten closest other players, each at his closest season |
 | `player_results_ratings.csv` | five ratings per player-season, each with its likely range and attempts |
+| `player_results_by_season.csv` | attempts and makes above expected behind the ratings, for pooling seasons |
 | `results_ratings_checks.json` | tests of the ratings |
 | `validation_checks.json` | every test |
 | `player_archetypes_report.html` | the readable report |
