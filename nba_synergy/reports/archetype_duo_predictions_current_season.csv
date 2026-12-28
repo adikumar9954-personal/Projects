@@ -1,0 +1,537 @@
+season,team,player_a,player_b,player_a_id,player_b_id,shared_offensive_possessions,predicted_points_per_100,uncertainty,clearly_not_zero
+2026-27,CLE,James Harden,Donovan Mitchell,201935,1628378,1302,-1.701,0.559,True
+2026-27,PHX,Devin Booker,Jalen Green,1626164,1630224,923,-1.135,0.264,True
+2026-27,BOS,Paul George,Jayson Tatum,202331,1628369,915,-1.035,0.234,True
+2026-27,LAC,Brandon Ingram,Darius Garland,1627742,1629636,545,-0.863,0.455,False
+2026-27,TOR,Ja'Kobe Walter,Jamison Battle,1642266,1642419,577,-0.851,0.174,True
+2026-27,PHI,LeBron James,Anfernee Simons,2544,1629014,501,-0.753,0.189,True
+2026-27,PHI,LeBron James,Tyrese Maxey,2544,1630178,1182,-0.721,0.208,True
+2026-27,DEN,DeMar DeRozan,Jamal Murray,201942,1627750,584,-0.706,0.304,True
+2026-27,DEN,DeMar DeRozan,Nikola Jokić,201942,203999,614,-0.673,0.685,False
+2026-27,NOP,Zion Williamson,Yves Missi,1629627,1642274,621,-0.667,0.739,False
+2026-27,POR,Robert Williams III,Toumani Camara,1629057,1641739,529,-0.665,0.304,True
+2026-27,PHI,LeBron James,Jaylen Brown,2544,1627759,673,-0.642,0.21,True
+2026-27,POR,Toumani Camara,Donovan Clingan,1641739,1642270,1226,-0.637,0.311,True
+2026-27,MIN,Rudy Gobert,Ayo Dosunmu,203497,1630245,1400,-0.634,0.322,True
+2026-27,ATL,Onyeka Okongwu,Dyson Daniels,1630168,1630700,1518,-0.616,0.235,True
+2026-27,PHI,LeBron James,Joel Embiid,2544,203954,910,-0.604,0.328,False
+2026-27,DEN,Nikola Jokić,Jamal Murray,203999,1627750,1728,-0.596,0.363,False
+2026-27,MEM,Zach Edey,Jaylen Wells,1641744,1642377,609,-0.589,0.286,True
+2026-27,ATL,Luguentz Dort,Onyeka Okongwu,1629652,1630168,829,-0.587,0.25,True
+2026-27,WAS,Anthony Davis,Alex Sarr,203076,1642259,907,-0.581,0.408,False
+2026-27,IND,Ivica Zubac,Andrew Nembhard,1627826,1629614,976,-0.577,0.396,False
+2026-27,PHI,Jaylen Brown,Tyrese Maxey,1627759,1630178,990,-0.564,0.2,True
+2026-27,LAL,Matisse Thybulle,Walker Kessler,1629680,1631117,1167,-0.553,0.358,False
+2026-27,DAL,Kyrie Irving,Cooper Flagg,202681,1642843,931,-0.55,0.234,True
+2026-27,PHI,Anfernee Simons,Tyrese Maxey,1629014,1630178,740,-0.55,0.323,False
+2026-27,WAS,Anthony Davis,Trae Young,203076,1629027,1276,-0.536,0.386,False
+2026-27,HOU,Kevin Durant,Alperen Sengun,201142,1630578,1283,-0.525,0.546,False
+2026-27,CHA,Moussa Diabaté,Sion James,1631217,1642883,635,-0.509,0.24,True
+2026-27,MIN,Ayo Dosunmu,Joan Beringer,1630245,1642866,542,-0.509,0.249,True
+2026-27,CHI,Nic Claxton,Tre Jones,1629651,1630200,506,-0.509,0.337,False
+2026-27,DET,Duncan Robinson,Ausar Thompson,1629130,1641709,865,-0.503,0.267,False
+2026-27,WAS,Trae Young,Tre Johnson,1629027,1642848,633,-0.503,0.279,False
+2026-27,PHI,Joel Embiid,Jaylen Brown,203954,1627759,540,-0.502,0.271,False
+2026-27,DET,Isaiah Joe,Ausar Thompson,1630198,1641709,756,-0.492,0.219,True
+2026-27,LAC,Max Strus,Kobe Sanders,1629622,1642920,543,-0.49,0.128,True
+2026-27,DAL,Caleb Martin,Daniel Gafford,1628997,1629655,746,-0.484,0.288,False
+2026-27,LAL,Luka Dončić,Austin Reaves,1629029,1630559,1005,-0.48,0.218,True
+2026-27,MIN,Rudy Gobert,Jaden McDaniels,203497,1630183,1406,-0.479,0.337,False
+2026-27,SAS,Devin Vassell,Julian Champagnie,1630170,1630577,1010,-0.477,0.174,True
+2026-27,PHI,Joel Embiid,Tyrese Maxey,203954,1630178,1105,-0.438,0.366,False
+2026-27,SAS,Luke Kornet,Stephon Castle,1628436,1642264,550,-0.433,0.296,False
+2026-27,LAC,Gradey Dick,Kobe Sanders,1641711,1642920,527,-0.427,0.157,True
+2026-27,DET,Cade Cunningham,Daniss Jenkins,1630595,1642450,539,-0.427,0.217,True
+2026-27,LAL,Matisse Thybulle,Jake LaRavia,1629680,1631222,897,-0.425,0.182,True
+2026-27,SAS,Keldon Johnson,Julian Champagnie,1629640,1630577,656,-0.418,0.168,True
+2026-27,MIN,Rudy Gobert,Jonathan Kuminga,203497,1630228,1402,-0.417,0.323,False
+2026-27,TOR,Jakob Poeltl,Jamal Shead,1627751,1642347,532,-0.393,0.36,False
+2026-27,SAC,Domantas Sabonis,Precious Achiuwa,1627734,1630173,756,-0.39,0.363,False
+2026-27,MIN,Jaden McDaniels,Joan Beringer,1630183,1642866,510,-0.388,0.263,False
+2026-27,MEM,Isaiah Stewart,Jaylen Wells,1630191,1642377,555,-0.388,0.202,False
+2026-27,CLE,Jarrett Allen,Peyton Watson,1628386,1631212,946,-0.387,0.298,False
+2026-27,WAS,Trae Young,Kyshawn George,1629027,1642273,1566,-0.385,0.192,True
+2026-27,UTA,Brice Sensabaugh,Ace Bailey,1641729,1642846,664,-0.378,0.176,True
+2026-27,MEM,Kris Murray,Cam Spencer,1631200,1642285,736,-0.378,0.127,True
+2026-27,ATL,Luguentz Dort,Dyson Daniels,1629652,1630700,793,-0.377,0.3,False
+2026-27,NOP,Saddiq Bey,Trey Murphy III,1630180,1630530,500,-0.376,0.094,True
+2026-27,PHI,Tyrese Maxey,VJ Edgecombe,1630178,1642845,1432,-0.367,0.175,True
+2026-27,POR,Jrue Holiday,Donovan Clingan,201950,1642270,727,-0.359,0.247,False
+2026-27,DET,Paul Reed,Ausar Thompson,1630194,1641709,580,-0.356,0.198,False
+2026-27,CLE,Donovan Mitchell,Tyrese Proctor,1628378,1642878,547,-0.356,0.271,False
+2026-27,DET,Kevin Huerter,Ronald Holland II,1628989,1641842,549,-0.348,0.144,True
+2026-27,POR,Jrue Holiday,Damian Lillard,201950,203081,522,-0.346,0.349,False
+2026-27,PHI,Anfernee Simons,VJ Edgecombe,1629014,1642845,635,-0.343,0.14,True
+2026-27,NYK,Karl-Anthony Towns,Jalen Brunson,1626157,1628973,1286,-0.339,0.245,False
+2026-27,DEN,Aaron Gordon,Nikola Jokić,203932,203999,1166,-0.338,0.348,False
+2026-27,PHX,Devin Booker,Miles Bridges,1626164,1628970,1419,-0.336,0.158,True
+2026-27,DET,Kevin Huerter,Javonte Green,1628989,1629750,553,-0.331,0.121,True
+2026-27,BKN,Keon Ellis,Noah Clowney,1631165,1641730,563,-0.327,0.12,True
+2026-27,LAL,Quentin Grimes,Matisse Thybulle,1629656,1629680,595,-0.326,0.189,False
+2026-27,NOP,Zion Williamson,Trey Murphy III,1629627,1630530,871,-0.322,0.323,False
+2026-27,TOR,Jakob Poeltl,Scottie Barnes,1627751,1630567,674,-0.32,0.257,False
+2026-27,CLE,James Harden,Tyrese Proctor,201935,1642878,529,-0.32,0.303,False
+2026-27,CHI,Norman Powell,Josh Giddey,1626181,1630581,1096,-0.318,0.137,True
+2026-27,POR,Jrue Holiday,Scoot Henderson,201950,1630703,938,-0.316,0.225,False
+2026-27,POR,Sidy Cissoko,Toumani Camara,1631321,1641739,811,-0.306,0.164,False
+2026-27,PHX,Dillon Brooks,Khaman Maluach,1628415,1642863,659,-0.306,0.218,False
+2026-27,MIL,Kyle Kuzma,Tyler Herro,1628398,1629639,1037,-0.305,0.085,True
+2026-27,HOU,Kevin Durant,Fred VanVleet,201142,1627832,1288,-0.304,0.357,False
+2026-27,CHI,Isaac Okoro,Jalen Smith,1630171,1630188,766,-0.301,0.373,False
+2026-27,PHX,Jordan Goodwin,Oso Ighodaro,1630692,1642345,586,-0.296,0.135,True
+2026-27,CHI,Buddy Hield,Matas Buzelis,1627741,1641824,518,-0.296,0.099,True
+2026-27,SAS,De'Aaron Fox,Victor Wembanyama,1628368,1641705,1032,-0.293,0.184,False
+2026-27,DEN,Cameron Johnson,Christian Braun,1629661,1631128,1155,-0.292,0.151,False
+2026-27,BKN,Michael Porter Jr.,Danny Wolf,1629008,1642874,574,-0.288,0.158,False
+2026-27,SAS,De'Aaron Fox,Stephon Castle,1628368,1642264,740,-0.286,0.313,False
+2026-27,DAL,P.J. Washington,Daniel Gafford,1629023,1629655,768,-0.282,0.299,False
+2026-27,CHI,Buddy Hield,Isaac Okoro,1627741,1630171,594,-0.281,0.179,False
+2026-27,PHX,Dillon Brooks,Oso Ighodaro,1628415,1642345,745,-0.279,0.191,False
+2026-27,PHI,Joel Embiid,VJ Edgecombe,203954,1642845,1146,-0.277,0.172,False
+2026-27,CLE,James Harden,Evan Mobley,201935,1630596,1009,-0.274,0.249,False
+2026-27,MEM,Jerami Grant,Cam Spencer,203924,1642285,615,-0.272,0.139,True
+2026-27,ORL,Desmond Bane,Franz Wagner,1630217,1630532,1100,-0.27,0.136,True
+2026-27,NOP,Jordan Poole,Derik Queen,1629673,1642852,566,-0.269,0.242,False
+2026-27,PHX,Miles Bridges,Jalen Green,1628970,1630224,829,-0.268,0.125,True
+2026-27,ATL,CJ McCollum,Jalen Johnson,203468,1630552,532,-0.257,0.154,False
+2026-27,MIA,Andrew Wiggins,Bobby Portis Jr.,203952,1626171,619,-0.256,0.182,False
+2026-27,LAC,Brook Lopez,Derrick Jones Jr.,201572,1627884,836,-0.255,0.39,False
+2026-27,LAL,Quentin Grimes,Ziaire Williams,1629656,1630533,664,-0.252,0.134,False
+2026-27,MIA,Bobby Portis Jr.,Bam Adebayo,1626171,1628389,557,-0.25,0.328,False
+2026-27,IND,Kelly Oubre Jr.,Ivica Zubac,1626162,1627826,786,-0.248,0.24,False
+2026-27,HOU,Fred VanVleet,Alperen Sengun,1627832,1630578,1060,-0.247,0.309,False
+2026-27,OKC,Shai Gilgeous-Alexander,Jared McCain,1628983,1642272,1143,-0.247,0.152,False
+2026-27,MIL,Jaime Jaquez Jr.,Kel'el Ware,1631170,1642276,526,-0.246,0.269,False
+2026-27,MEM,Cam Spencer,Cedric Coward,1642285,1642907,1097,-0.245,0.101,True
+2026-27,POR,Jrue Holiday,Robert Williams III,201950,1629057,520,-0.244,0.253,False
+2026-27,CLE,Jarrett Allen,Evan Mobley,1628386,1630596,516,-0.243,0.414,False
+2026-27,GSW,Stephen Curry,Brandin Podziemski,201939,1641764,700,-0.242,0.204,False
+2026-27,MIN,Trey Lyles,Jaden McDaniels,1626168,1630183,692,-0.238,0.176,False
+2026-27,LAL,Quentin Grimes,Jake LaRavia,1629656,1631222,888,-0.236,0.089,True
+2026-27,MEM,Ty Jerome,Cedric Coward,1629660,1642907,656,-0.234,0.104,True
+2026-27,MIA,Giannis Antetokounmpo,Bam Adebayo,203507,1628389,1163,-0.233,0.292,False
+2026-27,LAL,Ziaire Williams,Walker Kessler,1630533,1631117,664,-0.233,0.245,False
+2026-27,DET,Kevin Huerter,Ausar Thompson,1628989,1641709,804,-0.229,0.153,False
+2026-27,NYK,OG Anunoby,Landry Shamet,1628384,1629013,675,-0.227,0.167,False
+2026-27,SAS,De'Aaron Fox,Dylan Harper,1628368,1642844,647,-0.225,0.234,False
+2026-27,ATL,Nickeil Alexander-Walker,Luguentz Dort,1629638,1629652,976,-0.22,0.19,False
+2026-27,TOR,Jamal Shead,Collin Murray-Boyles,1642347,1642867,675,-0.22,0.243,False
+2026-27,PHI,LeBron James,VJ Edgecombe,2544,1642845,1289,-0.219,0.121,False
+2026-27,LAL,Quentin Grimes,Walker Kessler,1629656,1631117,979,-0.219,0.163,False
+2026-27,TOR,RJ Barrett,Immanuel Quickley,1629628,1630193,1016,-0.218,0.171,False
+2026-27,IND,Kelly Oubre Jr.,Obi Toppin,1626162,1630167,619,-0.214,0.135,False
+2026-27,MIN,Trey Lyles,Terrence Shannon Jr,1626168,1630545,618,-0.21,0.143,False
+2026-27,UTA,Lauri Markkanen,Ace Bailey,1628374,1642846,709,-0.21,0.134,False
+2026-27,NOP,Jeremiah Fears,Derik Queen,1642847,1642852,650,-0.21,0.185,False
+2026-27,CLE,Donovan Mitchell,Evan Mobley,1628378,1630596,1117,-0.207,0.219,False
+2026-27,ATL,Onyeka Okongwu,Aaron Wiggins,1630168,1630598,599,-0.204,0.161,False
+2026-27,OKC,Isaiah Hartenstein,Ajay Mitchell,1628392,1642349,872,-0.203,0.216,False
+2026-27,CHA,Coby White,Brandon Miller,1629632,1641706,764,-0.202,0.115,False
+2026-27,MIA,Klay Thompson,Pelle Larsson,202691,1641796,973,-0.202,0.134,False
+2026-27,MIL,Myles Turner,Kyle Kuzma,1626167,1628398,763,-0.201,0.177,False
+2026-27,DAL,Walter Clayton Jr.,Cooper Flagg,1642383,1642843,521,-0.201,0.198,False
+2026-27,CHI,Norman Powell,Matas Buzelis,1626181,1641824,920,-0.2,0.092,True
+2026-27,PHI,Joel Embiid,Anfernee Simons,203954,1629014,523,-0.199,0.32,False
+2026-27,LAL,Ziaire Williams,Sandro Mamukelashvili,1630533,1630572,630,-0.197,0.18,False
+2026-27,ATL,Nickeil Alexander-Walker,Dyson Daniels,1629638,1630700,1340,-0.195,0.173,False
+2026-27,HOU,Alperen Sengun,Jabari Smith Jr.,1630578,1631095,1306,-0.193,0.273,False
+2026-27,NOP,Yves Missi,Jeremiah Fears,1642274,1642847,727,-0.193,0.244,False
+2026-27,MIL,Ryan Rollins,Kel'el Ware,1631157,1642276,848,-0.191,0.302,False
+2026-27,TOR,Immanuel Quickley,Scottie Barnes,1630193,1630567,1117,-0.189,0.156,False
+2026-27,NYK,Josh Hart,Landry Shamet,1628404,1629013,744,-0.187,0.089,True
+2026-27,SAS,Stephon Castle,Dylan Harper,1642264,1642844,1043,-0.183,0.324,False
+2026-27,LAC,Brook Lopez,Kris Dunn,201572,1627739,580,-0.183,0.289,False
+2026-27,BKN,Keon Ellis,Egor Dëmin,1631165,1642856,510,-0.179,0.131,False
+2026-27,BKN,Julius Randle,Danny Wolf,203944,1642874,870,-0.179,0.185,False
+2026-27,NYK,Mikal Bridges,Landry Shamet,1628969,1629013,739,-0.178,0.139,False
+2026-27,ATL,Onyeka Okongwu,Jalen Johnson,1630168,1630552,1243,-0.178,0.221,False
+2026-27,NOP,Jordan Poole,Saddiq Bey,1629673,1630180,556,-0.177,0.12,False
+2026-27,ORL,Wendell Carter Jr.,Jalen Suggs,1628976,1630591,943,-0.172,0.163,False
+2026-27,HOU,Marcus Smart,Alperen Sengun,203935,1630578,611,-0.17,0.249,False
+2026-27,SAC,Domantas Sabonis,De'Andre Hunter,1627734,1629631,1393,-0.17,0.278,False
+2026-27,ORL,Wendell Carter Jr.,Anthony Black,1628976,1641710,1034,-0.168,0.152,False
+2026-27,LAL,Collin Sexton,Walker Kessler,1629012,1631117,590,-0.167,0.253,False
+2026-27,UTA,Josh Green,Ace Bailey,1630182,1642846,579,-0.164,0.137,False
+2026-27,PHX,Jordan Goodwin,Collin Gillespie,1630692,1631221,632,-0.163,0.14,False
+2026-27,WAS,Anthony Davis,Kyshawn George,203076,1642273,1392,-0.162,0.094,False
+2026-27,POR,Deni Avdija,Donovan Clingan,1630166,1642270,1299,-0.162,0.152,False
+2026-27,BOS,Derrick White,Payton Pritchard,1628401,1630202,666,-0.162,0.164,False
+2026-27,HOU,Amen Thompson,Reed Sheppard,1641708,1642263,514,-0.161,0.131,False
+2026-27,PHX,Miles Bridges,Oso Ighodaro,1628970,1642345,835,-0.161,0.192,False
+2026-27,WAS,Trae Young,Alex Sarr,1629027,1642259,1416,-0.158,0.443,False
+2026-27,DET,Paul Reed,Daniss Jenkins,1630194,1642450,682,-0.155,0.208,False
+2026-27,MIA,Andrew Wiggins,Bam Adebayo,203952,1628389,1042,-0.155,0.176,False
+2026-27,MEM,Taylor Hendricks,Cam Spencer,1641707,1642285,595,-0.153,0.114,False
+2026-27,DET,John Collins,Duncan Robinson,1628381,1629130,839,-0.152,0.163,False
+2026-27,OKC,Jared McCain,Ajay Mitchell,1642272,1642349,974,-0.149,0.139,False
+2026-27,MIL,Tyler Herro,Jaime Jaquez Jr.,1629639,1631170,1055,-0.148,0.158,False
+2026-27,PHX,Miles Bridges,Khaman Maluach,1628970,1642863,750,-0.148,0.205,False
+2026-27,NYK,Karl-Anthony Towns,OG Anunoby,1626157,1628384,1365,-0.147,0.261,False
+2026-27,ATL,Nickeil Alexander-Walker,Onyeka Okongwu,1629638,1630168,1599,-0.147,0.146,False
+2026-27,HOU,Tari Eason,Reed Sheppard,1631106,1642263,712,-0.146,0.148,False
+2026-27,TOR,Ja'Kobe Walter,Collin Murray-Boyles,1642266,1642867,834,-0.142,0.102,False
+2026-27,PHX,Dillon Brooks,Collin Gillespie,1628415,1631221,630,-0.14,0.159,False
+2026-27,HOU,Kevin Durant,Jabari Smith Jr.,201142,1631095,1219,-0.139,0.344,False
+2026-27,IND,Kelly Oubre Jr.,Aaron Nesmith,1626162,1630174,815,-0.136,0.158,False
+2026-27,CHA,Grayson Allen,Brandon Miller,1628960,1641706,676,-0.135,0.105,False
+2026-27,LAC,Brook Lopez,Kobe Sanders,201572,1642920,554,-0.131,0.226,False
+2026-27,NYK,Karl-Anthony Towns,Mikal Bridges,1626157,1628969,1382,-0.13,0.217,False
+2026-27,WAS,Alex Sarr,Kyshawn George,1642259,1642273,1306,-0.129,0.101,False
+2026-27,OKC,Isaiah Hartenstein,Kenrich Williams,1628392,1629026,770,-0.129,0.176,False
+2026-27,MIL,Kyle Kuzma,Kel'el Ware,1628398,1642276,636,-0.129,0.15,False
+2026-27,POR,Damian Lillard,Deni Avdija,203081,1630166,793,-0.126,0.182,False
+2026-27,WAS,Kyshawn George,Tre Johnson,1642273,1642848,548,-0.121,0.064,False
+2026-27,DET,John Collins,Isaiah Joe,1628381,1630198,580,-0.119,0.139,False
+2026-27,SAC,Zach LaVine,De'Andre Hunter,203897,1629631,1020,-0.119,0.149,False
+2026-27,PHI,Jaylen Brown,VJ Edgecombe,1627759,1642845,968,-0.118,0.135,False
+2026-27,ORL,Goga Bitadze,Franz Wagner,1629048,1630532,513,-0.117,0.217,False
+2026-27,MIA,Giannis Antetokounmpo,Bobby Portis Jr.,203507,1626171,542,-0.116,0.263,False
+2026-27,WAS,Bilal Coulibaly,Alex Sarr,1641731,1642259,561,-0.116,0.228,False
+2026-27,MIA,Bam Adebayo,Davion Mitchell,1628389,1630558,1798,-0.116,0.319,False
+2026-27,BOS,Payton Pritchard,Baylor Scheierman,1630202,1631248,684,-0.111,0.12,False
+2026-27,BKN,Michael Porter Jr.,Noah Clowney,1629008,1641730,501,-0.11,0.128,False
+2026-27,LAL,Quentin Grimes,Sandro Mamukelashvili,1629656,1630572,853,-0.108,0.131,False
+2026-27,MIN,LaMelo Ball,Jonathan Kuminga,1630163,1630228,1129,-0.108,0.239,False
+2026-27,ORL,Desmond Bane,Jalen Suggs,1630217,1630591,1030,-0.107,0.122,False
+2026-27,PHX,Collin Gillespie,Ryan Dunn,1631221,1642346,532,-0.106,0.24,False
+2026-27,LAC,Kris Dunn,Derrick Jones Jr.,1627739,1627884,561,-0.106,0.228,False
+2026-27,BOS,Jayson Tatum,Derrick White,1628369,1628401,1137,-0.104,0.122,False
+2026-27,CHA,Naz Reid,Moussa Diabaté,1629675,1631217,1082,-0.104,0.346,False
+2026-27,ATL,Nickeil Alexander-Walker,Aaron Wiggins,1629638,1630598,680,-0.102,0.094,False
+2026-27,MIA,Davion Mitchell,Pelle Larsson,1630558,1641796,1141,-0.1,0.232,False
+2026-27,ATL,Luguentz Dort,Aaron Wiggins,1629652,1630598,716,-0.099,0.173,False
+2026-27,CHA,Naz Reid,Ryan Kalkbrenner,1629675,1641750,694,-0.097,0.446,False
+2026-27,NOP,Saddiq Bey,Herbert Jones,1630180,1630529,966,-0.093,0.115,False
+2026-27,CHI,Josh Giddey,Matas Buzelis,1630581,1641824,1352,-0.093,0.161,False
+2026-27,ORL,Jalen Suggs,Anthony Black,1630591,1641710,550,-0.09,0.178,False
+2026-27,BOS,Payton Pritchard,Sam Hauser,1630202,1630573,856,-0.089,0.209,False
+2026-27,ORL,Franz Wagner,Jalen Suggs,1630532,1630591,645,-0.089,0.146,False
+2026-27,MEM,Zach Edey,Cedric Coward,1641744,1642907,716,-0.088,0.184,False
+2026-27,GSW,De'Anthony Melton,Brandin Podziemski,1629001,1641764,612,-0.088,0.09,False
+2026-27,DET,John Collins,Kevin Huerter,1628381,1628989,762,-0.088,0.098,False
+2026-27,SAS,Victor Wembanyama,Stephon Castle,1641705,1642264,1327,-0.086,0.246,False
+2026-27,LAC,Derrick Jones Jr.,Rui Hachimura,1627884,1629060,1067,-0.084,0.154,False
+2026-27,NOP,Zion Williamson,Jeremiah Fears,1629627,1642847,1557,-0.083,0.426,False
+2026-27,HOU,Marcus Smart,Amen Thompson,203935,1641708,518,-0.083,0.161,False
+2026-27,TOR,Jakob Poeltl,RJ Barrett,1627751,1629628,612,-0.081,0.236,False
+2026-27,DAL,Daniel Gafford,Zaccharie Risacher,1629655,1642258,771,-0.08,0.252,False
+2026-27,BOS,Paul George,Derrick White,202331,1628401,1192,-0.08,0.114,False
+2026-27,CHA,Naz Reid,Brandon Miller,1629675,1641706,1218,-0.077,0.137,False
+2026-27,BKN,Julius Randle,Egor Dëmin,203944,1642856,770,-0.074,0.162,False
+2026-27,MIN,Jaden McDaniels,Ayo Dosunmu,1630183,1630245,1474,-0.073,0.214,False
+2026-27,UTA,Josh Okogie,Brice Sensabaugh,1629006,1641729,543,-0.073,0.2,False
+2026-27,PHX,Dillon Brooks,Jalen Green,1628415,1630224,902,-0.071,0.158,False
+2026-27,CHI,Isaac Okoro,Matas Buzelis,1630171,1641824,980,-0.071,0.203,False
+2026-27,ORL,Desmond Bane,Tristan da Silva,1630217,1641783,1079,-0.071,0.116,False
+2026-27,MEM,Isaiah Stewart,Cedric Coward,1630191,1642907,618,-0.071,0.135,False
+2026-27,DAL,Naji Marshall,Zaccharie Risacher,1630230,1642258,572,-0.069,0.112,False
+2026-27,HOU,Jabari Smith Jr.,Reed Sheppard,1631095,1642263,519,-0.062,0.115,False
+2026-27,LAL,Walker Kessler,Jake LaRavia,1631117,1631222,1145,-0.062,0.212,False
+2026-27,SAC,De'Andre Hunter,Keegan Murray,1629631,1631099,746,-0.061,0.183,False
+2026-27,MEM,Cam Spencer,Jaylen Wells,1642285,1642377,851,-0.06,0.153,False
+2026-27,MIA,Klay Thompson,Andrew Wiggins,202691,203952,508,-0.059,0.157,False
+2026-27,DET,John Collins,Ausar Thompson,1628381,1641709,1152,-0.057,0.133,False
+2026-27,DEN,Aaron Gordon,Cameron Johnson,203932,1629661,886,-0.056,0.11,False
+2026-27,POR,Ja Morant,Deni Avdija,1629630,1630166,645,-0.056,0.142,False
+2026-27,HOU,Jabari Smith Jr.,Tari Eason,1631095,1631106,637,-0.055,0.149,False
+2026-27,IND,Pascal Siakam,Ivica Zubac,1627783,1627826,1036,-0.052,0.314,False
+2026-27,MEM,Kris Murray,Zach Edey,1631200,1641744,600,-0.049,0.25,False
+2026-27,ORL,Wendell Carter Jr.,Franz Wagner,1628976,1630532,1148,-0.048,0.181,False
+2026-27,BOS,Derrick White,Mitchell Robinson,1628401,1629011,514,-0.047,0.176,False
+2026-27,POR,Deni Avdija,Sidy Cissoko,1630166,1631321,823,-0.045,0.085,False
+2026-27,ATL,Aaron Wiggins,Dyson Daniels,1630598,1630700,749,-0.044,0.161,False
+2026-27,MIN,Terrence Shannon Jr,Joan Beringer,1630545,1642866,526,-0.043,0.226,False
+2026-27,MIL,Tyler Herro,Ryan Rollins,1629639,1631157,830,-0.042,0.225,False
+2026-27,MIN,Jaden McDaniels,Terrence Shannon Jr,1630183,1630545,630,-0.042,0.168,False
+2026-27,CHA,Grayson Allen,Coby White,1628960,1629632,527,-0.041,0.143,False
+2026-27,BKN,Julius Randle,Michael Porter Jr.,203944,1629008,1147,-0.038,0.186,False
+2026-27,PHX,Luke Kennard,Collin Gillespie,1628379,1631221,502,-0.037,0.184,False
+2026-27,OKC,Kenrich Williams,Jared McCain,1629026,1642272,833,-0.036,0.077,False
+2026-27,BOS,Derrick White,Neemias Queta,1628401,1629674,886,-0.034,0.139,False
+2026-27,DAL,P.J. Washington,Zaccharie Risacher,1629023,1642258,520,-0.034,0.104,False
+2026-27,MIN,Jonathan Kuminga,Terrence Shannon Jr,1630228,1630545,554,-0.03,0.16,False
+2026-27,HOU,Alperen Sengun,Tari Eason,1630578,1631106,703,-0.029,0.288,False
+2026-27,BKN,Day'Ron Sharpe,Danny Wolf,1630549,1642874,767,-0.029,0.257,False
+2026-27,LAC,Kris Dunn,Darius Garland,1627739,1629636,713,-0.026,0.274,False
+2026-27,POR,Deni Avdija,Scoot Henderson,1630166,1630703,945,-0.024,0.087,False
+2026-27,BOS,Derrick White,Baylor Scheierman,1628401,1631248,522,-0.024,0.081,False
+2026-27,CHA,Naz Reid,Sion James,1629675,1642883,858,-0.023,0.196,False
+2026-27,HOU,Fred VanVleet,Amen Thompson,1627832,1641708,1040,-0.023,0.186,False
+2026-27,PHX,Miles Bridges,Collin Gillespie,1628970,1631221,758,-0.022,0.12,False
+2026-27,SAC,Zach LaVine,Domantas Sabonis,203897,1627734,1097,-0.021,0.251,False
+2026-27,NOP,Zion Williamson,Saddiq Bey,1629627,1630180,1040,-0.021,0.271,False
+2026-27,ORL,Anthony Black,Tristan da Silva,1641710,1641783,908,-0.02,0.117,False
+2026-27,MIN,Rudy Gobert,Terrence Shannon Jr,203497,1630545,535,-0.02,0.292,False
+2026-27,TOR,Scottie Barnes,Jamal Shead,1630567,1642347,505,-0.02,0.204,False
+2026-27,GSW,Draymond Green,De'Anthony Melton,203110,1629001,503,-0.019,0.099,False
+2026-27,WAS,Anthony Davis,Bilal Coulibaly,203076,1641731,798,-0.019,0.195,False
+2026-27,LAC,Brook Lopez,Rui Hachimura,201572,1629060,796,-0.019,0.239,False
+2026-27,SAS,Victor Wembanyama,Dylan Harper,1641705,1642844,1108,-0.017,0.193,False
+2026-27,BKN,Noah Clowney,Egor Dëmin,1641730,1642856,550,-0.016,0.103,False
+2026-27,POR,Jrue Holiday,Toumani Camara,201950,1641739,903,-0.012,0.227,False
+2026-27,CLE,Evan Mobley,Peyton Watson,1630596,1631212,623,-0.011,0.186,False
+2026-27,MIL,Myles Turner,Ryan Rollins,1626167,1631157,589,-0.006,0.362,False
+2026-27,HOU,Alperen Sengun,Amen Thompson,1630578,1641708,1281,-0.005,0.269,False
+2026-27,IND,Ivica Zubac,Aaron Nesmith,1627826,1630174,954,0.001,0.2,False
+2026-27,CHI,Buddy Hield,Tre Jones,1627741,1630200,722,0.002,0.213,False
+2026-27,MIA,Bobby Portis Jr.,Davion Mitchell,1626171,1630558,564,0.004,0.313,False
+2026-27,HOU,Kevin Durant,Reed Sheppard,201142,1642263,530,0.005,0.247,False
+2026-27,SAC,De'Andre Hunter,Precious Achiuwa,1629631,1630173,750,0.006,0.141,False
+2026-27,LAL,Austin Reaves,Walker Kessler,1630559,1631117,1462,0.006,0.153,False
+2026-27,POR,Sidy Cissoko,Donovan Clingan,1631321,1642270,798,0.009,0.188,False
+2026-27,BOS,Paul George,Payton Pritchard,202331,1630202,678,0.009,0.159,False
+2026-27,MIA,Klay Thompson,Giannis Antetokounmpo,202691,203507,1280,0.012,0.215,False
+2026-27,OKC,Alex Caruso,Jared McCain,1627936,1642272,620,0.014,0.124,False
+2026-27,TOR,Ja'Kobe Walter,Jamal Shead,1642266,1642347,877,0.015,0.192,False
+2026-27,MIN,Trey Lyles,Ayo Dosunmu,1626168,1630245,883,0.015,0.163,False
+2026-27,CHI,Isaac Okoro,Tre Jones,1630171,1630200,586,0.016,0.396,False
+2026-27,GSW,Draymond Green,Brandin Podziemski,203110,1641764,880,0.016,0.084,False
+2026-27,MIN,Bones Hyland,Terrence Shannon Jr,1630538,1630545,501,0.018,0.166,False
+2026-27,NYK,Karl-Anthony Towns,Josh Hart,1626157,1628404,1031,0.02,0.137,False
+2026-27,BOS,Jayson Tatum,Payton Pritchard,1628369,1630202,951,0.021,0.165,False
+2026-27,BKN,Julius Randle,Day'Ron Sharpe,203944,1630549,1313,0.024,0.268,False
+2026-27,CHA,Grayson Allen,Naz Reid,1628960,1629675,1002,0.024,0.142,False
+2026-27,SAS,Luke Kornet,Julian Champagnie,1628436,1630577,597,0.024,0.214,False
+2026-27,CHA,Dennis Schröder,Naz Reid,203471,1629675,647,0.024,0.244,False
+2026-27,OKC,Shai Gilgeous-Alexander,Ajay Mitchell,1628983,1642349,885,0.027,0.194,False
+2026-27,BOS,Neemias Queta,Payton Pritchard,1629674,1630202,598,0.027,0.207,False
+2026-27,LAL,Quentin Grimes,Austin Reaves,1629656,1630559,885,0.028,0.084,False
+2026-27,WAS,Bilal Coulibaly,Tre Johnson,1641731,1642848,506,0.03,0.114,False
+2026-27,POR,Scoot Henderson,Donovan Clingan,1630703,1642270,790,0.03,0.197,False
+2026-27,CHA,Coby White,Naz Reid,1629632,1629675,841,0.031,0.143,False
+2026-27,NYK,Josh Hart,Jalen Brunson,1628404,1628973,1360,0.032,0.098,False
+2026-27,DEN,Aaron Gordon,Christian Braun,203932,1631128,1200,0.033,0.187,False
+2026-27,TOR,RJ Barrett,Ja'Kobe Walter,1629628,1642266,984,0.035,0.11,False
+2026-27,ATL,CJ McCollum,Nickeil Alexander-Walker,203468,1629638,549,0.036,0.154,False
+2026-27,GSW,Gui Santos,Brandin Podziemski,1630611,1641764,828,0.038,0.068,False
+2026-27,MEM,Taylor Hendricks,Cedric Coward,1641707,1642907,525,0.038,0.102,False
+2026-27,TOR,Jakob Poeltl,Ja'Kobe Walter,1627751,1642266,968,0.039,0.16,False
+2026-27,GSW,Georges Niang,Brandin Podziemski,1627777,1641764,557,0.039,0.105,False
+2026-27,WAS,Anthony Davis,Tre Johnson,203076,1642848,526,0.04,0.131,False
+2026-27,BOS,Derrick White,Jordan Walsh,1628401,1641775,614,0.041,0.118,False
+2026-27,GSW,Charles Bassey,Brandin Podziemski,1629646,1641764,781,0.042,0.122,False
+2026-27,MIA,Bobby Portis Jr.,Pelle Larsson,1626171,1641796,534,0.043,0.158,False
+2026-27,NYK,OG Anunoby,Josh Hart,1628384,1628404,775,0.043,0.15,False
+2026-27,NOP,Zion Williamson,Derik Queen,1629627,1642852,546,0.044,0.522,False
+2026-27,PHX,Collin Gillespie,Khaman Maluach,1631221,1642863,605,0.048,0.212,False
+2026-27,PHX,Devin Booker,Collin Gillespie,1626164,1631221,883,0.048,0.201,False
+2026-27,MIN,Ayo Dosunmu,Terrence Shannon Jr,1630245,1630545,677,0.052,0.147,False
+2026-27,DET,John Collins,Cade Cunningham,1628381,1630595,641,0.052,0.107,False
+2026-27,PHX,Miles Bridges,Jordan Goodwin,1628970,1630692,543,0.058,0.073,False
+2026-27,LAL,Austin Reaves,Sandro Mamukelashvili,1630559,1630572,549,0.058,0.121,False
+2026-27,MIL,Ryan Rollins,Jaime Jaquez Jr.,1631157,1631170,778,0.059,0.207,False
+2026-27,POR,Robert Williams III,Scoot Henderson,1629057,1630703,547,0.06,0.195,False
+2026-27,PHX,Dillon Brooks,Miles Bridges,1628415,1628970,1064,0.061,0.106,False
+2026-27,MIN,Trey Lyles,Joan Beringer,1626168,1642866,525,0.061,0.314,False
+2026-27,POR,Jrue Holiday,Deni Avdija,201950,1630166,830,0.064,0.101,False
+2026-27,ORL,Franz Wagner,Tristan da Silva,1630532,1641783,818,0.065,0.142,False
+2026-27,ORL,Desmond Bane,Anthony Black,1630217,1641710,1088,0.066,0.096,False
+2026-27,LAC,Rui Hachimura,Darius Garland,1629060,1629636,1194,0.067,0.183,False
+2026-27,BOS,Mitchell Robinson,Payton Pritchard,1629011,1630202,570,0.069,0.266,False
+2026-27,MIL,Myles Turner,Tyler Herro,1626167,1629639,802,0.07,0.258,False
+2026-27,GSW,Al Horford,Brandin Podziemski,201143,1641764,594,0.071,0.106,False
+2026-27,UTA,Jaxson Hayes,Keyonte George,1629637,1641718,952,0.074,0.228,False
+2026-27,MEM,Ty Jerome,Jaylen Wells,1629660,1642377,691,0.075,0.157,False
+2026-27,MIL,Kyle Kuzma,Jaime Jaquez Jr.,1628398,1631170,904,0.076,0.107,False
+2026-27,UTA,Keyonte George,Brice Sensabaugh,1641718,1641729,761,0.079,0.147,False
+2026-27,MEM,Kris Murray,Cedric Coward,1631200,1642907,775,0.079,0.125,False
+2026-27,DEN,Aaron Gordon,Jamal Murray,203932,1627750,1230,0.08,0.127,False
+2026-27,DET,John Collins,Daniss Jenkins,1628381,1642450,1069,0.081,0.14,False
+2026-27,TOR,RJ Barrett,Collin Murray-Boyles,1629628,1642867,738,0.081,0.158,False
+2026-27,BKN,Julius Randle,Noah Clowney,203944,1641730,737,0.082,0.157,False
+2026-27,LAC,Darius Garland,Isaiah Jackson,1629636,1630543,535,0.085,0.327,False
+2026-27,DAL,Kyrie Irving,P.J. Washington,202681,1629023,797,0.085,0.126,False
+2026-27,NYK,Josh Hart,Mikal Bridges,1628404,1628969,982,0.085,0.115,False
+2026-27,LAC,Brook Lopez,Darius Garland,201572,1629636,1039,0.086,0.387,False
+2026-27,WAS,Bilal Coulibaly,Kyshawn George,1641731,1642273,827,0.087,0.084,False
+2026-27,CHA,Dennis Schröder,Brandon Miller,203471,1641706,648,0.087,0.185,False
+2026-27,HOU,Marcus Smart,Tari Eason,203935,1631106,672,0.089,0.152,False
+2026-27,SAC,Domantas Sabonis,Keegan Murray,1627734,1631099,728,0.091,0.219,False
+2026-27,TOR,Jakob Poeltl,Immanuel Quickley,1627751,1630193,865,0.092,0.255,False
+2026-27,MIN,Ayo Dosunmu,Bones Hyland,1630245,1630538,586,0.096,0.218,False
+2026-27,NYK,OG Anunoby,Mikal Bridges,1628384,1628969,1219,0.098,0.226,False
+2026-27,DET,Kevin Huerter,Cade Cunningham,1628989,1630595,507,0.099,0.124,False
+2026-27,LAL,Austin Reaves,Jake LaRavia,1630559,1631222,1046,0.103,0.074,False
+2026-27,HOU,Fred VanVleet,Jabari Smith Jr.,1627832,1631095,1014,0.104,0.173,False
+2026-27,PHI,Kentavious Caldwell-Pope,Anfernee Simons,203484,1629014,768,0.106,0.124,False
+2026-27,TOR,RJ Barrett,Jamal Shead,1629628,1642347,604,0.109,0.227,False
+2026-27,GSW,Stephen Curry,Draymond Green,201939,203110,700,0.109,0.247,False
+2026-27,DET,Paul Reed,Cade Cunningham,1630194,1630595,582,0.112,0.157,False
+2026-27,MIL,Kyle Kuzma,Ryan Rollins,1628398,1631157,936,0.113,0.112,False
+2026-27,UTA,Lauri Markkanen,Keyonte George,1628374,1641718,767,0.113,0.143,False
+2026-27,SAS,Julian Champagnie,Dylan Harper,1630577,1642844,904,0.114,0.169,False
+2026-27,MIN,Trey Lyles,Bones Hyland,1626168,1630538,711,0.115,0.168,False
+2026-27,NOP,Saddiq Bey,Derik Queen,1630180,1642852,1097,0.115,0.117,False
+2026-27,ATL,Nickeil Alexander-Walker,Jalen Johnson,1629638,1630552,1083,0.118,0.107,False
+2026-27,PHI,Kentavious Caldwell-Pope,VJ Edgecombe,203484,1642845,871,0.121,0.09,False
+2026-27,CHI,Norman Powell,Jalen Smith,1626181,1630188,669,0.125,0.144,False
+2026-27,LAL,Luka Dončić,Sandro Mamukelashvili,1629029,1630572,858,0.128,0.301,False
+2026-27,SAS,Keldon Johnson,Victor Wembanyama,1629640,1641705,627,0.131,0.186,False
+2026-27,NYK,Mikal Bridges,Jalen Brunson,1628969,1628973,1360,0.132,0.156,False
+2026-27,OKC,Kenrich Williams,Ajay Mitchell,1629026,1642349,689,0.133,0.111,False
+2026-27,SAS,Devin Vassell,Dylan Harper,1630170,1642844,1078,0.139,0.157,False
+2026-27,HOU,Jabari Smith Jr.,Amen Thompson,1631095,1641708,1344,0.14,0.153,False
+2026-27,LAL,Ziaire Williams,Austin Reaves,1630533,1630559,675,0.14,0.087,False
+2026-27,ORL,Franz Wagner,Anthony Black,1630532,1641710,858,0.142,0.127,False
+2026-27,DEN,DeMar DeRozan,Marvin Bagley III,201942,1628963,517,0.143,0.302,False
+2026-27,CHA,Coby White,Moussa Diabaté,1629632,1631217,702,0.144,0.185,False
+2026-27,MIL,Myles Turner,Jaime Jaquez Jr.,1626167,1631170,727,0.144,0.308,False
+2026-27,MIA,Andrew Wiggins,Davion Mitchell,203952,1630558,1023,0.148,0.255,False
+2026-27,MIA,Bam Adebayo,Pelle Larsson,1628389,1641796,1057,0.15,0.166,False
+2026-27,PHI,Dean Wade,VJ Edgecombe,1629731,1642845,612,0.151,0.106,False
+2026-27,MIN,Rudy Gobert,Trey Lyles,203497,1626168,543,0.154,0.398,False
+2026-27,HOU,Marcus Smart,Jabari Smith Jr.,203935,1631095,619,0.156,0.13,False
+2026-27,LAL,Collin Sexton,Sandro Mamukelashvili,1629012,1630572,500,0.158,0.168,False
+2026-27,POR,Deni Avdija,Toumani Camara,1630166,1641739,1525,0.159,0.139,False
+2026-27,DAL,Kyrie Irving,Daniel Gafford,202681,1629655,731,0.161,0.256,False
+2026-27,SAS,De'Aaron Fox,Devin Vassell,1628368,1630170,793,0.161,0.151,False
+2026-27,ORL,Wendell Carter Jr.,Desmond Bane,1628976,1630217,1428,0.163,0.13,False
+2026-27,DAL,Daniel Gafford,Cooper Flagg,1629655,1642843,1211,0.166,0.412,False
+2026-27,DET,Kevin Huerter,Daniss Jenkins,1628989,1642450,1099,0.166,0.161,False
+2026-27,NOP,Trey Murphy III,Jeremiah Fears,1630530,1642847,862,0.169,0.122,False
+2026-27,CHI,Norman Powell,Isaac Okoro,1626181,1630171,740,0.171,0.145,False
+2026-27,MIN,Jaden McDaniels,Bones Hyland,1630183,1630538,537,0.173,0.175,False
+2026-27,UTA,Keyonte George,Ace Bailey,1641718,1642846,1651,0.174,0.177,False
+2026-27,LAC,Kris Dunn,Rui Hachimura,1627739,1629060,658,0.176,0.123,False
+2026-27,TOR,RJ Barrett,Scottie Barnes,1629628,1630567,602,0.178,0.137,False
+2026-27,SAS,De'Aaron Fox,Keldon Johnson,1628368,1629640,583,0.179,0.168,False
+2026-27,DET,Ausar Thompson,Daniss Jenkins,1641709,1642450,1261,0.18,0.221,False
+2026-27,DAL,P.J. Washington,Cooper Flagg,1629023,1642843,1012,0.181,0.166,False
+2026-27,TOR,Immanuel Quickley,Collin Murray-Boyles,1630193,1642867,776,0.182,0.186,False
+2026-27,HOU,Fred VanVleet,Tari Eason,1627832,1631106,584,0.187,0.196,False
+2026-27,ATL,Jalen Johnson,Aaron Wiggins,1630552,1630598,559,0.187,0.117,False
+2026-27,PHX,Devin Booker,Dillon Brooks,1626164,1628415,1326,0.189,0.201,False
+2026-27,CHI,Jalen Smith,Matas Buzelis,1630188,1641824,998,0.198,0.212,False
+2026-27,MIN,Jaden McDaniels,Jonathan Kuminga,1630183,1630228,1489,0.201,0.225,False
+2026-27,SAS,Devin Vassell,Victor Wembanyama,1630170,1641705,1273,0.205,0.158,False
+2026-27,POR,Ja Morant,Donovan Clingan,1629630,1642270,627,0.205,0.302,False
+2026-27,CHA,Grayson Allen,Moussa Diabaté,1628960,1631217,702,0.209,0.18,False
+2026-27,LAL,Matisse Thybulle,Austin Reaves,1629680,1630559,998,0.215,0.131,False
+2026-27,DEN,Jamal Murray,Cameron Johnson,1627750,1629661,1201,0.216,0.129,False
+2026-27,IND,Kelly Oubre Jr.,Pascal Siakam,1626162,1627783,1067,0.216,0.163,False
+2026-27,NOP,Saddiq Bey,Jeremiah Fears,1630180,1642847,1029,0.218,0.102,True
+2026-27,UTA,Jaxson Hayes,Ace Bailey,1629637,1642846,825,0.218,0.214,False
+2026-27,ORL,Goga Bitadze,Tristan da Silva,1629048,1641783,542,0.219,0.224,False
+2026-27,OKC,Isaiah Hartenstein,Shai Gilgeous-Alexander,1628392,1628983,1159,0.219,0.249,False
+2026-27,PHI,Kentavious Caldwell-Pope,Tyrese Maxey,203484,1630178,946,0.221,0.149,False
+2026-27,UTA,Svi Mykhailiuk,Keyonte George,1629004,1641718,619,0.223,0.142,False
+2026-27,ORL,Jalen Suggs,Tristan da Silva,1630591,1641783,697,0.229,0.136,False
+2026-27,MIA,Giannis Antetokounmpo,Andrew Wiggins,203507,203952,663,0.23,0.197,False
+2026-27,PHX,Devin Booker,Jordan Goodwin,1626164,1630692,793,0.231,0.135,False
+2026-27,SAC,Zach LaVine,Precious Achiuwa,203897,1630173,697,0.231,0.126,False
+2026-27,ORL,Goga Bitadze,Desmond Bane,1629048,1630217,620,0.231,0.146,False
+2026-27,MIN,Jonathan Kuminga,Ayo Dosunmu,1630228,1630245,1458,0.234,0.175,False
+2026-27,NYK,OG Anunoby,Jalen Brunson,1628384,1628973,1198,0.235,0.185,False
+2026-27,CHA,Brandon Miller,Sion James,1641706,1642883,629,0.244,0.122,True
+2026-27,OKC,Isaiah Hartenstein,Jared McCain,1628392,1642272,1099,0.246,0.144,False
+2026-27,IND,Kelly Oubre Jr.,Andrew Nembhard,1626162,1629614,950,0.246,0.236,False
+2026-27,TOR,Immanuel Quickley,Ja'Kobe Walter,1630193,1642266,1215,0.249,0.124,True
+2026-27,IND,Andrew Nembhard,Obi Toppin,1629614,1630167,505,0.251,0.216,False
+2026-27,HOU,Tari Eason,Amen Thompson,1631106,1641708,706,0.253,0.202,False
+2026-27,HOU,Alperen Sengun,Reed Sheppard,1630578,1642263,555,0.253,0.213,False
+2026-27,TOR,Scottie Barnes,Ja'Kobe Walter,1630567,1642266,883,0.254,0.097,True
+2026-27,CHI,Jalen Smith,Josh Giddey,1630188,1630581,1049,0.255,0.267,False
+2026-27,SAS,Luke Kornet,Devin Vassell,1628436,1630170,515,0.263,0.192,False
+2026-27,IND,Andrew Nembhard,Aaron Nesmith,1629614,1630174,1116,0.264,0.193,False
+2026-27,CLE,James Harden,Jarrett Allen,201935,1628386,1337,0.264,0.385,False
+2026-27,SAS,Keldon Johnson,Stephon Castle,1629640,1642264,505,0.266,0.195,False
+2026-27,SAS,Julian Champagnie,Stephon Castle,1630577,1642264,1260,0.267,0.215,False
+2026-27,DEN,Nikola Jokić,Christian Braun,203999,1631128,1689,0.267,0.431,False
+2026-27,BOS,Neemias Queta,Sam Hauser,1629674,1630573,662,0.268,0.315,False
+2026-27,MEM,Ty Jerome,Zach Edey,1629660,1641744,592,0.269,0.214,False
+2026-27,CHI,Patrick Williams,Tre Jones,1630172,1630200,587,0.27,0.214,False
+2026-27,OKC,Shai Gilgeous-Alexander,Kenrich Williams,1628983,1629026,1148,0.271,0.111,True
+2026-27,CHA,Grayson Allen,Ryan Kalkbrenner,1628960,1641750,569,0.277,0.22,False
+2026-27,MEM,Isaiah Stewart,Cam Spencer,1630191,1642285,593,0.283,0.162,False
+2026-27,MIN,Bones Hyland,Joan Beringer,1630538,1642866,522,0.283,0.246,False
+2026-27,MEM,Jaylen Wells,Cedric Coward,1642377,1642907,1213,0.286,0.145,True
+2026-27,CLE,James Harden,Peyton Watson,201935,1631212,1238,0.288,0.29,False
+2026-27,POR,Jrue Holiday,Sidy Cissoko,201950,1631321,746,0.294,0.129,True
+2026-27,TOR,Jamal Shead,Jamison Battle,1642347,1642419,703,0.295,0.301,False
+2026-27,CHA,Moussa Diabaté,Brandon Miller,1631217,1641706,996,0.297,0.159,False
+2026-27,ATL,Jalen Johnson,Dyson Daniels,1630552,1630700,1102,0.298,0.15,True
+2026-27,MIA,Giannis Antetokounmpo,Davion Mitchell,203507,1630558,1370,0.299,0.33,False
+2026-27,IND,Pascal Siakam,Aaron Nesmith,1627783,1630174,1300,0.301,0.135,True
+2026-27,MIN,LaMelo Ball,Ayo Dosunmu,1630163,1630245,1094,0.312,0.293,False
+2026-27,IND,Pascal Siakam,Andrew Nembhard,1627783,1629614,1452,0.313,0.261,False
+2026-27,DET,Kevin Huerter,Paul Reed,1628989,1630194,657,0.315,0.148,True
+2026-27,PHX,Jalen Green,Oso Ighodaro,1630224,1642345,568,0.317,0.211,False
+2026-27,CLE,Sam Merrill,Evan Mobley,1630241,1630596,622,0.318,0.193,False
+2026-27,PHI,Jaylen Brown,Dean Wade,1627759,1629731,522,0.319,0.151,True
+2026-27,HOU,Kevin Durant,Marcus Smart,201142,203935,716,0.319,0.281,False
+2026-27,ATL,CJ McCollum,Onyeka Okongwu,203468,1630168,636,0.319,0.215,False
+2026-27,ATL,CJ McCollum,Dyson Daniels,203468,1630700,612,0.322,0.18,False
+2026-27,MIA,Giannis Antetokounmpo,Pelle Larsson,203507,1641796,1153,0.322,0.155,True
+2026-27,DAL,Zaccharie Risacher,Cooper Flagg,1642258,1642843,1067,0.324,0.189,False
+2026-27,DET,Isaiah Joe,Daniss Jenkins,1630198,1642450,782,0.325,0.223,False
+2026-27,CLE,Donovan Mitchell,Jarrett Allen,1628378,1628386,1247,0.325,0.336,False
+2026-27,PHI,Kentavious Caldwell-Pope,Jaylen Brown,203484,1627759,507,0.327,0.108,True
+2026-27,UTA,Jaxson Hayes,Brice Sensabaugh,1629637,1641729,633,0.33,0.172,False
+2026-27,BKN,Day'Ron Sharpe,Egor Dëmin,1630549,1642856,515,0.332,0.187,False
+2026-27,MIL,AJ Green,Kel'el Ware,1631260,1642276,589,0.337,0.299,False
+2026-27,POR,Scoot Henderson,Toumani Camara,1630703,1641739,959,0.342,0.178,False
+2026-27,NOP,Herbert Jones,Derik Queen,1630529,1642852,713,0.342,0.216,False
+2026-27,ORL,Wendell Carter Jr.,Tristan da Silva,1628976,1641783,1030,0.346,0.186,False
+2026-27,CHA,Brandon Miller,Ryan Kalkbrenner,1641706,1641750,575,0.351,0.19,False
+2026-27,DET,Duncan Robinson,Cade Cunningham,1629130,1630595,591,0.355,0.206,False
+2026-27,DET,Javonte Green,Daniss Jenkins,1629750,1642450,534,0.357,0.19,False
+2026-27,HOU,Kevin Durant,Tari Eason,201142,1631106,1046,0.357,0.305,False
+2026-27,MIA,Klay Thompson,Bam Adebayo,202691,1628389,1220,0.359,0.19,False
+2026-27,POR,Scoot Henderson,Sidy Cissoko,1630703,1631321,852,0.359,0.11,True
+2026-27,SAS,Devin Vassell,Stephon Castle,1630170,1642264,1480,0.359,0.203,False
+2026-27,MIA,Klay Thompson,Davion Mitchell,202691,1630558,1230,0.363,0.271,False
+2026-27,UTA,Josh Green,Keyonte George,1630182,1641718,578,0.364,0.15,True
+2026-27,MIN,Rudy Gobert,LaMelo Ball,203497,1630163,1206,0.367,0.432,False
+2026-27,MIL,Tyler Herro,Kel'el Ware,1629639,1642276,691,0.374,0.207,False
+2026-27,NOP,Herbert Jones,Jeremiah Fears,1630529,1642847,980,0.384,0.184,True
+2026-27,DAL,Naji Marshall,Cooper Flagg,1630230,1642843,771,0.385,0.146,True
+2026-27,POR,Damian Lillard,Donovan Clingan,203081,1642270,736,0.39,0.4,False
+2026-27,PHI,Kentavious Caldwell-Pope,Joel Embiid,203484,203954,629,0.39,0.187,True
+2026-27,CLE,Donovan Mitchell,Peyton Watson,1628378,1631212,992,0.391,0.253,False
+2026-27,BOS,Paul George,Neemias Queta,202331,1629674,742,0.397,0.241,False
+2026-27,NYK,Karl-Anthony Towns,Landry Shamet,1626157,1629013,888,0.401,0.205,False
+2026-27,PHX,Devin Booker,Oso Ighodaro,1626164,1642345,1021,0.417,0.276,False
+2026-27,LAL,Luka Dončić,Quentin Grimes,1629029,1629656,1048,0.418,0.174,True
+2026-27,MIN,LaMelo Ball,Jaden McDaniels,1630163,1630183,1269,0.428,0.246,False
+2026-27,PHX,Devin Booker,Khaman Maluach,1626164,1642863,985,0.43,0.307,False
+2026-27,BOS,Jayson Tatum,Neemias Queta,1628369,1629674,942,0.432,0.226,False
+2026-27,DAL,Kyrie Irving,Zaccharie Risacher,202681,1642258,521,0.434,0.136,True
+2026-27,PHI,LeBron James,Kentavious Caldwell-Pope,2544,203484,666,0.436,0.123,True
+2026-27,DET,Duncan Robinson,Daniss Jenkins,1629130,1642450,862,0.436,0.265,False
+2026-27,WAS,Trae Young,Bilal Coulibaly,1629027,1641731,936,0.436,0.274,False
+2026-27,CHI,Isaac Okoro,Josh Giddey,1630171,1630581,1050,0.444,0.273,False
+2026-27,DAL,Max Christie,Cooper Flagg,1631108,1642843,585,0.454,0.162,True
+2026-27,BOS,Jayson Tatum,Mitchell Robinson,1628369,1629011,707,0.464,0.297,False
+2026-27,BKN,Michael Porter Jr.,Day'Ron Sharpe,1629008,1630549,973,0.47,0.223,True
+2026-27,DEN,Jamal Murray,Christian Braun,1627750,1631128,1681,0.481,0.169,True
+2026-27,NYK,Jalen Brunson,Landry Shamet,1628973,1629013,1165,0.509,0.168,True
+2026-27,DET,Cade Cunningham,Ausar Thompson,1630595,1641709,667,0.515,0.155,True
+2026-27,SAS,Julian Champagnie,Victor Wembanyama,1630577,1641705,1169,0.53,0.19,True
+2026-27,LAL,Luka Dončić,Walker Kessler,1629029,1631117,1098,0.531,0.425,False
+2026-27,DEN,Nikola Jokić,Cameron Johnson,203999,1629661,1274,0.533,0.316,False
+2026-27,BOS,Jayson Tatum,Baylor Scheierman,1628369,1631248,708,0.535,0.128,True
+2026-27,DET,Duncan Robinson,Paul Reed,1629130,1630194,542,0.549,0.254,True
+2026-27,MEM,Zach Edey,Cam Spencer,1641744,1642285,556,0.558,0.215,True
+2026-27,CLE,Jarrett Allen,Sam Merrill,1628386,1630241,698,0.558,0.278,True
+2026-27,SAS,De'Aaron Fox,Julian Champagnie,1628368,1630577,743,0.562,0.178,True
+2026-27,PHI,Dean Wade,Tyrese Maxey,1629731,1630178,765,0.574,0.191,True
+2026-27,LAL,Luka Dončić,Jake LaRavia,1629029,1631222,938,0.575,0.187,True
+2026-27,BKN,Julius Randle,Keon Ellis,203944,1631165,646,0.594,0.188,True
+2026-27,BOS,Paul George,Jordan Walsh,202331,1641775,504,0.613,0.183,True
+2026-27,HOU,Kevin Durant,Amen Thompson,201142,1641708,1347,0.614,0.31,True
+2026-27,LAC,Derrick Jones Jr.,Darius Garland,1627884,1629636,1265,0.637,0.284,True
+2026-27,DAL,Caleb Martin,Cooper Flagg,1628997,1642843,897,0.638,0.214,True
+2026-27,NOP,Zion Williamson,Herbert Jones,1629627,1630529,840,0.643,0.481,False
+2026-27,LAC,Max Strus,Darius Garland,1629622,1629636,621,0.652,0.213,True
+2026-27,LAL,Luka Dončić,Ziaire Williams,1629029,1630533,802,0.67,0.214,True
+2026-27,CLE,Donovan Mitchell,Sam Merrill,1628378,1630241,925,0.694,0.283,True
+2026-27,OKC,Alex Caruso,Shai Gilgeous-Alexander,1627936,1628983,716,0.71,0.198,True
+2026-27,BOS,Jayson Tatum,Sam Hauser,1628369,1630573,915,0.713,0.227,True
+2026-27,POR,Damian Lillard,Sidy Cissoko,203081,1631321,508,0.717,0.199,True
+2026-27,ORL,Nikola Vučević,Tristan da Silva,202696,1641783,524,0.73,0.302,True
+2026-27,POR,Ja Morant,Toumani Camara,1629630,1641739,756,0.739,0.248,True
+2026-27,POR,Damian Lillard,Toumani Camara,203081,1641739,859,0.76,0.32,True
+2026-27,BOS,Jayson Tatum,Jordan Walsh,1628369,1641775,675,0.774,0.17,True
+2026-27,CLE,James Harden,Sam Merrill,201935,1630241,865,0.841,0.32,True
+2026-27,PHX,Devin Booker,Ryan Dunn,1626164,1642346,632,0.867,0.301,True
+2026-27,LAL,Luka Dončić,Matisse Thybulle,1629029,1629680,835,1.067,0.296,True

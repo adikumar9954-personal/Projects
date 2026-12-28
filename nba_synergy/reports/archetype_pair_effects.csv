@@ -1,0 +1,91 @@
+side,archetype_a,archetype_b,effect,standard_error,p_value,survives_correction,seasons_with_same_sign,effect_with_other_season_blends,error_with_other_season_blends,is_finding,best_guess,best_guess_uncertainty,average_amount_on_floor
+offense,Spot-up three-point shooter,Spot-up three-point shooter,-3.0164,0.8727,0.0005,True,6,-2.7507,1.0847,True,-2.0952,0.7202,0.237
+offense,Spot-up three-point shooter,Corner shooter who defends scorers,-1.3842,0.636,0.0295,False,5,-2.1375,0.822,False,-1.2073,0.5509,0.4697
+offense,Spot-up three-point shooter,Guard who defends playmakers,0.8184,0.6863,0.2331,False,3,0.9618,0.8801,False,0.5725,0.577,0.4729
+offense,Spot-up three-point shooter,Lob-dunking big man,1.4881,0.689,0.0308,False,4,2.0783,0.8225,False,0.9775,0.5845,0.3483
+offense,Spot-up three-point shooter,Pull-up shooting lead guard,1.7272,0.7087,0.0148,True,6,1.7297,0.8657,True,1.4389,0.6045,0.3899
+offense,Spot-up three-point shooter,Mid-range shot creator,-0.1195,0.7431,0.8723,False,2,0.2884,0.9349,False,0.2355,0.6269,0.3552
+offense,Spot-up three-point shooter,Three-point shooting big man,0.778,0.8953,0.3849,False,3,0.1144,1.168,False,0.4387,0.712,0.2397
+offense,Spot-up three-point shooter,Driving forward who draws fouls,-1.6341,1.1714,0.163,False,4,-0.1069,1.5682,False,-0.8964,0.8479,0.2252
+offense,Spot-up three-point shooter,Hook- and jump-shooting big man,3.2654,1.0378,0.0017,True,5,1.5706,1.3181,True,1.8058,0.7855,0.222
+offense,Corner shooter who defends scorers,Corner shooter who defends scorers,-0.8437,1.0201,0.4082,False,5,-0.3864,1.3307,False,-0.5157,0.8119,0.1819
+offense,Corner shooter who defends scorers,Guard who defends playmakers,-0.1945,0.7759,0.802,False,3,-1.124,0.9616,False,-0.0682,0.644,0.4035
+offense,Corner shooter who defends scorers,Lob-dunking big man,-1.5357,0.7536,0.0416,False,6,-0.2255,0.8919,False,-0.9612,0.6342,0.3035
+offense,Corner shooter who defends scorers,Pull-up shooting lead guard,1.7976,0.6869,0.0089,True,5,1.668,0.865,True,1.3169,0.5814,0.4313
+offense,Corner shooter who defends scorers,Mid-range shot creator,1.4676,0.7569,0.0525,False,5,1.9771,0.9726,False,1.0299,0.635,0.3419
+offense,Corner shooter who defends scorers,Three-point shooting big man,-1.2597,1.0066,0.2108,False,5,-0.2023,1.3797,False,-0.4702,0.7801,0.2105
+offense,Corner shooter who defends scorers,Driving forward who draws fouls,2.4341,1.2966,0.0605,False,3,0.7328,1.8082,False,1.1847,0.9076,0.1968
+offense,Corner shooter who defends scorers,Hook- and jump-shooting big man,0.0532,1.0868,0.961,False,3,0.832,1.3764,False,0.0968,0.8204,0.2038
+offense,Guard who defends playmakers,Guard who defends playmakers,-2.6175,1.2936,0.043,False,5,-0.5193,1.6908,False,-1.3777,0.944,0.1452
+offense,Guard who defends playmakers,Lob-dunking big man,-1.1763,0.8177,0.1503,False,4,-2.3502,0.9857,False,-0.8519,0.6597,0.3191
+offense,Guard who defends playmakers,Pull-up shooting lead guard,0.3744,0.9208,0.6843,False,5,-1.0438,1.1814,False,0.1848,0.7418,0.3077
+offense,Guard who defends playmakers,Mid-range shot creator,1.9581,0.8935,0.0284,False,3,1.0152,1.1127,False,1.1356,0.7068,0.3308
+offense,Guard who defends playmakers,Three-point shooting big man,0.0255,1.0209,0.98,False,4,1.8409,1.3471,False,0.0111,0.7766,0.234
+offense,Guard who defends playmakers,Driving forward who draws fouls,1.1058,1.3045,0.3966,False,5,3.4251,1.7092,False,0.453,0.9041,0.2123
+offense,Guard who defends playmakers,Hook- and jump-shooting big man,-0.88,1.2008,0.4637,False,4,-1.3594,1.4945,False,-0.511,0.8659,0.2011
+offense,Lob-dunking big man,Lob-dunking big man,0.4225,2.2765,0.8528,False,4,1.8414,2.7379,False,0.1704,1.2454,0.0283
+offense,Lob-dunking big man,Pull-up shooting lead guard,1.2598,0.7752,0.1041,False,6,1.6032,0.9121,False,0.6422,0.6359,0.3029
+offense,Lob-dunking big man,Mid-range shot creator,1.0572,0.8437,0.2102,False,3,0.9434,1.0126,False,0.7148,0.6914,0.2501
+offense,Lob-dunking big man,Three-point shooting big man,-0.319,1.5221,0.834,False,3,-1.4033,1.8548,False,-0.0096,1.0447,0.0919
+offense,Lob-dunking big man,Driving forward who draws fouls,-1.3894,1.4975,0.3535,False,3,-5.7476,1.9373,False,-0.8999,1.0133,0.1264
+offense,Lob-dunking big man,Hook- and jump-shooting big man,-2.4027,2.0559,0.2425,False,3,2.1061,2.5781,False,-0.7652,1.1915,0.059
+offense,Pull-up shooting lead guard,Pull-up shooting lead guard,-4.5622,1.4004,0.0011,True,5,-3.3814,1.6996,True,-2.4286,0.9915,0.1247
+offense,Pull-up shooting lead guard,Mid-range shot creator,-2.8563,0.9378,0.0023,True,6,-2.442,1.1239,True,-2.2807,0.7449,0.2759
+offense,Pull-up shooting lead guard,Three-point shooting big man,0.8176,1.0559,0.4387,False,4,0.5897,1.3761,False,0.1885,0.7988,0.2084
+offense,Pull-up shooting lead guard,Driving forward who draws fouls,-1.7269,1.3947,0.2156,False,4,-2.4856,1.8284,False,-0.7755,0.9617,0.1744
+offense,Pull-up shooting lead guard,Hook- and jump-shooting big man,0.6399,1.2428,0.6066,False,3,1.5473,1.5377,False,-0.2826,0.8978,0.1744
+offense,Mid-range shot creator,Mid-range shot creator,-1.2801,1.4253,0.3691,False,4,-2.023,1.66,False,-0.6866,0.996,0.1198
+offense,Mid-range shot creator,Three-point shooting big man,-0.3361,1.2342,0.7854,False,3,-0.1707,1.632,False,-0.4568,0.9056,0.1591
+offense,Mid-range shot creator,Driving forward who draws fouls,-0.2436,1.5107,0.8719,False,4,-1.4454,1.8592,False,0.0759,1.0157,0.1401
+offense,Mid-range shot creator,Hook- and jump-shooting big man,-1.2204,1.2914,0.3446,False,5,0.2468,1.5512,False,-0.8675,0.9192,0.1548
+offense,Three-point shooting big man,Three-point shooting big man,1.3996,2.3938,0.5588,False,5,-0.5164,3.3178,False,0.5327,1.2564,0.035
+offense,Three-point shooting big man,Driving forward who draws fouls,2.6337,1.8528,0.1552,False,3,0.627,2.6266,False,0.9949,1.1183,0.0987
+offense,Three-point shooting big man,Hook- and jump-shooting big man,-6.2591,2.1695,0.0039,True,5,-6.8539,2.9381,True,-1.8469,1.2144,0.0595
+offense,Driving forward who draws fouls,Driving forward who draws fouls,-2.3656,3.6192,0.5133,False,2,2.5749,5.2945,False,-0.1999,1.3609,0.0442
+offense,Driving forward who draws fouls,Hook- and jump-shooting big man,1.411,2.1737,0.5163,False,4,2.785,2.823,False,0.3752,1.1881,0.0811
+offense,Hook- and jump-shooting big man,Hook- and jump-shooting big man,-2.2296,4.828,0.6442,False,3,-13.5872,6.8738,False,-0.2607,1.425,0.0182
+defense,Spot-up three-point shooter,Spot-up three-point shooter,-0.7705,0.8659,0.3736,False,3,-1.3109,1.0714,False,-0.2012,0.3916,0.2364
+defense,Spot-up three-point shooter,Corner shooter who defends scorers,0.8104,0.6276,0.1966,False,4,1.083,0.8071,False,0.262,0.3274,0.4707
+defense,Spot-up three-point shooter,Guard who defends playmakers,-0.7592,0.6797,0.264,False,3,0.4436,0.8689,False,-0.1993,0.3287,0.4724
+defense,Spot-up three-point shooter,Lob-dunking big man,0.9322,0.6832,0.1724,False,4,0.2198,0.8106,False,0.1538,0.3423,0.3487
+defense,Spot-up three-point shooter,Pull-up shooting lead guard,-0.1421,0.7014,0.8395,False,4,0.1853,0.8524,False,0.057,0.3499,0.3879
+defense,Spot-up three-point shooter,Mid-range shot creator,-0.0392,0.7344,0.9574,False,3,-0.9391,0.9202,False,0.0398,0.3572,0.3541
+defense,Spot-up three-point shooter,Three-point shooting big man,1.0364,0.8853,0.2418,False,5,0.9104,1.1531,False,0.0257,0.3774,0.2393
+defense,Spot-up three-point shooter,Driving forward who draws fouls,-1.919,1.1556,0.0968,False,5,-2.154,1.5435,False,-0.2419,0.3988,0.2249
+defense,Spot-up three-point shooter,Hook- and jump-shooting big man,1.2159,1.024,0.2351,False,4,1.587,1.2985,False,0.1101,0.3868,0.2213
+defense,Corner shooter who defends scorers,Corner shooter who defends scorers,0.9498,0.9989,0.3417,False,4,2.0279,1.2995,False,0.2029,0.4166,0.1836
+defense,Corner shooter who defends scorers,Guard who defends playmakers,-0.7535,0.7637,0.3239,False,5,-0.8854,0.9432,False,-0.1102,0.355,0.4052
+defense,Corner shooter who defends scorers,Lob-dunking big man,-0.2632,0.7446,0.7238,False,4,0.0588,0.8777,False,-0.0647,0.3627,0.3051
+defense,Corner shooter who defends scorers,Pull-up shooting lead guard,-0.9109,0.6753,0.1774,False,5,-1.5593,0.8477,False,-0.2088,0.3324,0.4315
+defense,Corner shooter who defends scorers,Mid-range shot creator,0.2798,0.741,0.7057,False,4,1.3524,0.9495,False,-0.0492,0.3582,0.3431
+defense,Corner shooter who defends scorers,Three-point shooting big man,-0.9677,0.9919,0.3293,False,4,-1.0221,1.3573,False,-0.1578,0.3969,0.2113
+defense,Corner shooter who defends scorers,Driving forward who draws fouls,1.3355,1.2708,0.2933,False,3,-2.5631,1.769,False,0.1969,0.4155,0.1977
+defense,Corner shooter who defends scorers,Hook- and jump-shooting big man,-0.525,1.0668,0.6226,False,1,0.0865,1.3494,False,-0.1569,0.3984,0.2042
+defense,Guard who defends playmakers,Guard who defends playmakers,-0.2353,1.2781,0.854,False,3,-0.9901,1.6668,False,0.0543,0.4414,0.1453
+defense,Guard who defends playmakers,Lob-dunking big man,0.7924,0.8089,0.3273,False,4,0.3175,0.972,False,0.0331,0.3619,0.3199
+defense,Guard who defends playmakers,Pull-up shooting lead guard,-0.8667,0.9089,0.3403,False,4,0.2708,1.1631,False,-0.0294,0.3895,0.3067
+defense,Guard who defends playmakers,Mid-range shot creator,0.522,0.881,0.5535,False,3,-0.6667,1.095,False,0.1948,0.3719,0.3304
+defense,Guard who defends playmakers,Three-point shooting big man,0.5885,1.0083,0.5595,False,3,-0.8072,1.3278,False,0.0511,0.3876,0.2341
+defense,Guard who defends playmakers,Driving forward who draws fouls,0.3569,1.2841,0.781,False,4,1.807,1.6786,False,0.0676,0.4085,0.2125
+defense,Guard who defends playmakers,Hook- and jump-shooting big man,1.7861,1.1837,0.1313,False,4,1.3824,1.4704,False,0.1532,0.4048,0.2008
+defense,Lob-dunking big man,Lob-dunking big man,-4.2034,2.2451,0.0612,False,4,-5.8684,2.6938,False,-0.1661,0.486,0.0285
+defense,Lob-dunking big man,Pull-up shooting lead guard,1.5093,0.7682,0.0494,False,5,1.3331,0.9011,False,0.193,0.3596,0.3028
+defense,Lob-dunking big man,Mid-range shot creator,-1.1767,0.8339,0.1582,False,4,-0.7119,0.9975,False,-0.2766,0.3821,0.2504
+defense,Lob-dunking big man,Three-point shooting big man,-1.2125,1.5049,0.4204,False,3,1.1019,1.831,False,-0.0018,0.4616,0.0922
+defense,Lob-dunking big man,Driving forward who draws fouls,-1.3963,1.4768,0.3444,False,4,0.0054,1.9053,False,-0.1108,0.4478,0.1268
+defense,Lob-dunking big man,Hook- and jump-shooting big man,-2.2394,2.0222,0.2681,False,4,-3.208,2.5332,False,-0.1691,0.4784,0.0592
+defense,Pull-up shooting lead guard,Pull-up shooting lead guard,-1.9186,1.3834,0.1655,False,4,-2.8577,1.6744,False,-0.1017,0.4492,0.1239
+defense,Pull-up shooting lead guard,Mid-range shot creator,0.0197,0.9209,0.9829,False,5,1.2211,1.0979,False,0.0133,0.3904,0.2746
+defense,Pull-up shooting lead guard,Three-point shooting big man,0.6338,1.0437,0.5437,False,3,1.527,1.3565,False,-0.0563,0.3988,0.2077
+defense,Pull-up shooting lead guard,Driving forward who draws fouls,-0.1427,1.371,0.9171,False,5,-1.0238,1.7942,False,0.0192,0.4291,0.174
+defense,Pull-up shooting lead guard,Hook- and jump-shooting big man,3.5727,1.2215,0.0034,False,4,2.0048,1.5063,False,0.2791,0.4191,0.1736
+defense,Mid-range shot creator,Mid-range shot creator,0.9154,1.3957,0.5119,False,5,-0.0433,1.6225,False,0.0594,0.4469,0.1195
+defense,Mid-range shot creator,Three-point shooting big man,1.3772,1.2155,0.2572,False,5,1.5815,1.6061,False,0.2383,0.4282,0.1589
+defense,Mid-range shot creator,Driving forward who draws fouls,0.1283,1.4827,0.931,False,4,-0.2036,1.8225,False,0.0328,0.4449,0.1401
+defense,Mid-range shot creator,Hook- and jump-shooting big man,-2.729,1.2667,0.0312,False,4,-1.8194,1.5207,False,-0.3412,0.427,0.1543
+defense,Three-point shooting big man,Three-point shooting big man,-4.3728,2.3629,0.0642,False,5,-2.463,3.2758,False,-0.1652,0.4839,0.035
+defense,Three-point shooting big man,Driving forward who draws fouls,0.115,1.8239,0.9497,False,4,-1.7112,2.5829,False,0.0271,0.4613,0.0987
+defense,Three-point shooting big man,Hook- and jump-shooting big man,-2.1045,2.137,0.3247,False,5,-2.3816,2.8832,False,-0.0321,0.4785,0.0595
+defense,Driving forward who draws fouls,Driving forward who draws fouls,2.9244,3.5484,0.4099,False,5,10.3887,5.193,False,0.0649,0.4861,0.0443
+defense,Driving forward who draws fouls,Hook- and jump-shooting big man,0.0676,2.1355,0.9748,False,2,0.7716,2.7703,False,-0.0145,0.4704,0.081
+defense,Hook- and jump-shooting big man,Hook- and jump-shooting big man,-12.8465,4.733,0.0066,False,5,-12.2227,6.7587,False,-0.1597,0.4954,0.0182

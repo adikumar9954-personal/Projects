@@ -3,9 +3,39 @@
 Do certain *types* of players make each other better or worse, beyond how good
 they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 
-**Start here:** `reports/two_player_synergy_report.html`
+There are two versions. The **archetype version** uses the nine unsupervised archetypes
+from `../nba_player_archetypes`; the **skill version** uses ten hand-picked skills.
 
-## Findings
+**Start here:** `reports/archetype_synergy_report.html` (archetypes), then
+`reports/two_player_synergy_report.html` (skills)
+
+## Findings: archetypes
+
+Points per 100 possessions for two pure examples, best guess (raw estimate and standard error).
+Real players are blends, so real duos see a fraction of this.
+
+| Combination | Effect |
+|---|---|
+| Two pull-up shooting lead guards | -2.4 (-4.6 +/- 1.4) |
+| Pull-up shooting lead guard + mid-range shot creator | -2.3 (-2.9 +/- 0.9) |
+| Two spot-up three-point shooters | -2.1 (-3.0 +/- 0.9) |
+| Three-point shooting big man + hook- and jump-shooting big man (rare) | -1.8 (-6.3 +/- 2.2) |
+| Corner shooter who defends scorers + pull-up shooting lead guard | +1.3 (+1.8 +/- 0.7) |
+| Spot-up three-point shooter + pull-up shooting lead guard | +1.4 (+1.7 +/- 0.7) |
+| Spot-up three-point shooter + hook- and jump-shooting big man | +1.8 (+3.3 +/- 1.0) |
+
+- These seven of 45 passed rules fixed beforehand (`models/archetype_synergy_checks.py`). At this
+  strictness about one in ten could still be luck.
+- **The offensive pattern is real:** slope 1.17 +/- 0.16 on unseen seasons, better than all 200 reshuffles.
+- **2026-27 agrees but does not prove it:** frozen predictions have slope 1.06 +/- 0.76 (465 games).
+- **No defensive synergy found.** The archetypes say whom a player guards, not how well.
+- **Not independent of the skill version.** Same seasons, largely the same pattern: with either in the
+  model the other adds almost nothing. The hand-picked skills fit somewhat better (evidence 25 vs 15).
+- **Effects are relative.** Blends add up to 100%, so only "better or worse than these two archetypes'
+  usual combinations" can be measured, not whether an archetype pairs well with everyone.
+- With seven or ten archetypes the lineup predictions correlate 0.92 with these.
+
+## Findings: hand-picked skills
 
 1. **On-ball skills overlap.** Two teammates who both pull up, post/midrange,
    drive and playmake score less together than their individual impact implies:
@@ -34,6 +64,13 @@ stars can overlap and still be excellent.
 | `skill_pair_effects.csv` | Effect of each skill-with-skill pairing |
 | `duo_predicted_overlap.csv` | Predicted on-ball overlap, every duo with 500+ shared offensive possessions |
 | `player_skill_scores.csv` | Each player's ten skill scores by season |
+| `archetype_synergy_report.html` | Readable archetype report with a duo lookup |
+| `archetype_pair_effects.csv` | All 45 combinations, offense and defense, with every test |
+| `archetype_duo_predictions.csv` | Prediction and uncertainty for every duo with 500+ shared offensive possessions |
+| `archetype_duo_predictions_current_season.csv` | The same for 2026-27, from blends in earlier seasons |
+| `archetype_synergy_checks.json` | Whole-pattern tests, simulations and comparisons |
+| `archetype_synergy_current_season.json` | Frozen predictions tested on 2026-27 |
+| `archetype_pair_error_covariance.csv` | Lets duo uncertainty be computed without rerunning |
 | `validation_checks.json` | Results of the checks described below |
 | `current_season_check.json` | The overlap test on 2026-27 games so far |
 | `current_season_predicted_overlap.csv` | The same for 2026-27, from skills shown in earlier seasons |
@@ -48,6 +85,9 @@ stars can overlap and still be excellent.
 | One-label archetypes (k-means), kept for comparison | `models/player_archetypes.py` |
 | Player effects + pair terms, and the tests | `models/pair_synergy_model.py` |
 | Named duos | `models/duo_overlap.py` |
+| Archetype blends as pair terms, centred effects | `models/archetype_blend_pairs.py` |
+| What counts as a finding | `models/archetype_synergy_checks.py` |
+| Lineup-based inputs for `../nba_player_archetypes` | `data/export_archetype_inputs.py` |
 | 2026-27 lineup results and test | `data/download_current_season.py`, `models/current_season_check.py` |
 
 Points per possession = season x home x score margin + 5 offensive players +
@@ -76,6 +116,9 @@ teammates' quality. Here all ten players are controlled for.
 ```bash
 pip install -r requirements.txt
 python run.py              # about 2 minutes, needs ~4 GB RAM
+python run_archetype_synergy.py                      # about 8 minutes, needs ~8 GB RAM
+python check_archetype_synergy_current_season.py     # tests 2026-27; --offline skips new games
+python output/archetype_synergy_report.py            # builds the archetype report
 python -m pytest tests
 python check_current_season.py   # adds new 2026-27 games; slow server, first run ~45 min
 ```

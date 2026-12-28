@@ -1,0 +1,144 @@
+{
+ "possessions": 1431433,
+ "archetypes": [
+  "Spot-up three-point shooter",
+  "Corner shooter who defends scorers",
+  "Guard who defends playmakers",
+  "Lob-dunking big man",
+  "Pull-up shooting lead guard",
+  "Mid-range shot creator",
+  "Three-point shooting big man",
+  "Driving forward who draws fouls",
+  "Hook- and jump-shooting big man"
+ ],
+ "share_of_possessions_with_every_blend_measured": 0.890877183912904,
+ "typical_effect_size": {
+  "offense": 1.5000000000000002,
+  "defense": 0.5
+ },
+ "evidence_over_no_synergy": {
+  "offense": 14.776174193452892,
+  "defense": -1.2980705279877487e-06
+ },
+ "whole_pattern": {
+  "offense": {
+   "fit_improvement": 62.06634873425785,
+   "fit_improvement_shuffled_average": 25.576757350148753,
+   "fit_improvement_shuffled_highest": 45.97734367099847,
+   "share_of_shuffles_beaten": 1.0,
+   "unseen_season_slope": 1.1734960974687088,
+   "unseen_season_slope_error": 0.16139269138890774,
+   "passes": true
+  },
+  "defense": {
+   "fit_improvement": 5.108548283622398,
+   "fit_improvement_shuffled_average": 8.488004776003743,
+   "fit_improvement_shuffled_highest": 19.48861280004859,
+   "share_of_shuffles_beaten": 0.075,
+   "unseen_season_slope": -1.0729636909709976,
+   "unseen_season_slope_error": 1.0288773398297066,
+   "passes": false
+  }
+ },
+ "unseen_seasons": {
+  "offense": [
+   {
+    "season": 2020,
+    "slope": 0.6757804364969328,
+    "standard_error": 0.4004857842751216
+   },
+   {
+    "season": 2021,
+    "slope": 1.646093238254223,
+    "standard_error": 0.4273136811525624
+   },
+   {
+    "season": 2022,
+    "slope": 1.202786687631514,
+    "standard_error": 0.3904660744407378
+   },
+   {
+    "season": 2023,
+    "slope": 1.5131403396745013,
+    "standard_error": 0.40184331970362513
+   },
+   {
+    "season": 2024,
+    "slope": 0.790380693825088,
+    "standard_error": 0.36431262322184216
+   },
+   {
+    "season": 2025,
+    "slope": 1.3464926660937777,
+    "standard_error": 0.3954798674482034
+   }
+  ],
+  "defense": [
+   {
+    "season": 2020,
+    "slope": -1.0511876137800202,
+    "standard_error": 2.5334730288931855
+   },
+   {
+    "season": 2021,
+    "slope": 0.6450035143920632,
+    "standard_error": 2.4447784464220352
+   },
+   {
+    "season": 2022,
+    "slope": -1.9302976230679927,
+    "standard_error": 2.5579898408648636
+   },
+   {
+    "season": 2023,
+    "slope": -0.07737322964176585,
+    "standard_error": 2.886675189024324
+   },
+   {
+    "season": 2024,
+    "slope": -4.047830745470362,
+    "standard_error": 2.499101296278606
+   },
+   {
+    "season": 2025,
+    "slope": -0.028169143003983876,
+    "standard_error": 2.302685858565465
+   }
+  ]
+ },
+ "findings": 7,
+ "share_of_possessions_with_other_season_blends": 0.7431217528169324,
+ "simulations": {
+  "simulations": 200,
+  "planted_effect_average_error_in_standard_errors_worst": 0.2616775563883355,
+  "planted_effect_average_error_expected_by_chance": 0.1908832422519788,
+  "spread_of_errors_in_standard_errors": 0.9977076799963345,
+  "fit_improvement_without_synergy_average": {
+   "offense": 19.710029701128647,
+   "defense": 5.638762003685656
+  },
+  "fit_improvement_without_synergy_highest": {
+   "offense": 37.52215461675261,
+   "defense": 10.313685003699465
+  }
+ },
+ "compared_with_hand_picked_skills": {
+  "archetype_pairs_alone": 14.776174192656399,
+  "skill_pairs_alone": 25.138256388990527,
+  "archetype_pairs_after_skill_pairs": 0.4584593929247336,
+  "skill_pairs_after_archetype_pairs": 0.7478450195283304
+ },
+ "on_ball_overlap_implied_by_archetypes": -2.7312329601917766,
+ "other_numbers_of_archetypes": [
+  {
+   "number_of_archetypes": 7,
+   "evidence_offense": 18.13089838520145,
+   "correlation_of_lineup_predictions": 0.9151427262931612
+  },
+  {
+   "number_of_archetypes": 10,
+   "evidence_offense": 17.119825478918383,
+   "correlation_of_lineup_predictions": 0.9174413970449105
+  }
+ ]
+}

@@ -88,8 +88,9 @@ profile with correlation 0.04, and teammates' luck with 0.09.
   a small scorekeeper effect that is not corrected.
 - Passes that led to misses, screens, off-ball movement and defensive schemes are not in the data.
 - Left and right sides of the court are mirrored, so handedness is ignored.
-- `data/cache/` is not in the repository. Possessions, starters and shared floor time in it were derived
-  from play-by-play lineups by a separate step, so a fresh clone cannot rebuild them.
+- `data/cache/` is not in the repository. Copy the `cdnnba_*` and `matchups_*` archives for 2020 to 2025
+  from github.com/shufinskiy/nba_data (`datasets/`), then run
+  `python ../nba_synergy/data/export_archetype_inputs.py` for possessions, starters and shared floor time.
 
 ## Run
 
