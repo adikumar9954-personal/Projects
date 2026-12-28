@@ -155,6 +155,7 @@ def write_ratings(rated, table, players, directory):
     """One row per player-season beside the blends; returns what the page needs."""
     ratings, half = rated["ratings"], rated["half_believed_at"]
     output = table[["season", "player_id", "full_name"]].copy()
+    output["seasons_covered"] = rated["seasons_covered"]
     for name, rating in ratings.items():
         output[f"{name}: rating"] = rating.rating.round(2)
         output[f"{name}: low"], output[f"{name}: high"] = rating.low.round(2), rating.high.round(2)
@@ -164,12 +165,14 @@ def write_ratings(rated, table, players, directory):
     rated["by_season"].to_csv(directory / "player_results_by_season.csv", index=False)
     summary = {
         "unit": "points per 100 attempts above an average player on the same shots; plus is always good, also on defence",
+        "seasons_covered": "the season named and the two before it (data starts in 2020-21), every attempt counting equally",
         "clearly_different_share_of_seasons_with_enough_attempts": {
             name: float(rating.clearly_different[rating.attempts >= half[name]].mean()) for name, rating in ratings.items()},
         "checks": rated["checks"]}
     (directory / "results_ratings_checks.json").write_text(json.dumps(_json_ready(summary), indent=1, ensure_ascii=False, allow_nan=False))
     return {"names": list(ratings), "half_believed_at": [round(half[name]) for name in ratings], "summary": _json_ready(summary),
             # Per player-season: rating, half the width of its range (tenths of a point), attempts, clearly different.
+            "seasons_covered": [int(count) for count in rated["seasons_covered"]],
             "rows": [[[int(round(10 * r.rating[i])), int(round(5 * (r.high[i] - r.low[i]))), int(r.attempts[i]), int(r.clearly_different[i])]
                       for r in ratings.values()] for i in range(len(players))]}
 

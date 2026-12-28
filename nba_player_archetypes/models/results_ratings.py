@@ -1,13 +1,14 @@
 """How well each player does things, beside the archetype blend that says what he does.
 
-A rating is the difference in make rate from an average player on the same shots, pulled
-toward average by how much of it is usually luck. The pull is learned from how well odd
+A rating covers a season and the two before it. It is the difference in make rate from an
+average player on the same shots, every attempt counting equally, pulled toward average by how much of it is usually luck. The pull is learned from how well odd
 games agree with even games. Archetypes never see any of this.
 """
 from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
+import scipy.sparse as sparse
 
 from data.event_vocabulary import SHOT_ACTIONS
 from data.results import shuffle_within, usual_results
@@ -20,6 +21,7 @@ RATINGS = {"Free throws": ("free throws", 1), "Finishing at the rim": ("shots at
 LEFT_OUT = {"Defending three-point shots": ("opponents' threes when guarded", -1)}
 LIKELY_RANGE = 1.96                      # standard deviations either side, about 95%
 PLAYER_FOLDS = 5
+SEASONS_COVERED = 3                      # this season and the two before it
 
 
 @dataclass
@@ -61,6 +63,26 @@ def read_results(shooting, kind, sign, size):
     return Results(odd, even, full, odd_attempts, even_attempts, attempts)
 
 
+def rolling_window(player_seasons, seasons_covered=SEASONS_COVERED):
+    """Sparse player-season x player-season table: 1 where a rating includes that season of the same player."""
+    seasons = player_seasons.reset_index(drop=True)[["season", "player_id"]].rename_axis("row").reset_index()
+    pairs = seasons.merge(seasons, on="player_id", suffixes=("", "_included"))
+    age = pairs.season - pairs.season_included
+    pairs = pairs[(age >= 0) & (age < seasons_covered)]
+    return sparse.csr_matrix((np.ones(len(pairs)), (pairs.row, pairs.row_included)), (len(seasons), len(seasons)))
+
+
+def pool(results, window):
+    """The same results summed over each rating's seasons, attempts counting equally."""
+    pooled = []
+    for difference, attempts in ((results.odd, results.odd_attempts), (results.even, results.even_attempts),
+                                 (results.full, results.attempts)):
+        total = window @ attempts
+        pooled.append((window @ (difference * attempts) / np.maximum(total, 1), total))
+    (odd, odd_attempts), (even, even_attempts), (full, attempts) = pooled
+    return Results(odd, even, full, odd_attempts, even_attempts, attempts)
+
+
 def learn_pull(results, chosen=None):
     """Skill is what the two halves share; luck is what they do not."""
     both = (results.odd_attempts > 0) & (results.even_attempts > 0)
@@ -71,11 +93,11 @@ def learn_pull(results, chosen=None):
     return Pull(max(float(skill), 0.0), float(np.mean((odd - even) ** 2 * harmonic)))
 
 
-def rate_players(shooting, size):
+def rate_players(shooting, player_seasons):
     """{rating: table with rating, low, high, attempts, clear}, and the pulls. In points per 100 attempts."""
-    ratings, pulls = {}, {}
+    ratings, pulls, window = {}, {}, rolling_window(player_seasons)
     for name, (kind, sign) in RATINGS.items():
-        results = read_results(shooting, kind, sign, size)
+        results = pool(read_results(shooting, kind, sign, len(player_seasons)), window)
         pull = pulls[name] = learn_pull(results)
         rating, deviation = pull.rate(results.full, results.attempts)
         low, high = rating - LIKELY_RANGE * deviation, rating + LIKELY_RANGE * deviation
@@ -128,16 +150,19 @@ def _blend_prediction(blends, folds, results):
     return predicted
 
 
-def check_rating(results, player_seasons, blends, seed):
+def check_rating(one_season, player_seasons, blends, seed):
+    """`one_season` holds each season's own results; what is predicted is always one season."""
+    results = pool(one_season, rolling_window(player_seasons))
     ids = player_seasons.player_id.values
     unique, codes = np.unique(ids, return_inverse=True)
     folds = (np.random.default_rng(seed).permutation(len(unique)) % PLAYER_FOLDS)[codes]
     pull = learn_pull(results)
     rating, deviation, luck = _rate_by_other_players(results, folds, results.full, results.attempts)
+    one_season_rating, _, _ = _rate_by_other_players(one_season, folds, one_season.full, one_season.attempts)
     now, later, moved = _pairs_of_seasons(player_seasons)
-    seen = (results.attempts[now] > 0) & (results.attempts[later] > 0)
+    seen = (one_season.attempts[now] > 0) & (one_season.attempts[later] > 0)
     now, later, moved = now[seen], later[seen], moved[seen]
-    actual, weights = results.full[later], results.attempts[later]
+    actual, weights = one_season.full[later], one_season.attempts[later]
 
     def next_season(chosen):
         x, y, w = rating[now][chosen], actual[chosen], weights[chosen]
@@ -156,6 +181,12 @@ def check_rating(results, player_seasons, blends, seed):
     half_rating, half_deviation, _ = _rate_by_other_players(results, folds, results.odd, results.odd_attempts)
     halves = np.flatnonzero((results.odd_attempts >= 20) & (results.even_attempts >= 20))
     enough = weights >= 20
+    # Players whose latest season differed most from the ones before it: improving, declining or lucky.
+    earlier_attempts = results.attempts - one_season.attempts
+    earlier = (results.full * results.attempts - one_season.full * one_season.attempts) / np.maximum(earlier_attempts, 1)
+    comparable = enough & (one_season.attempts[now] >= 20) & (earlier_attempts[now] >= 20)
+    shift = np.abs(one_season.full - earlier)[now] / np.sqrt(1 / np.maximum(one_season.attempts, 1) + 1 / np.maximum(earlier_attempts, 1))[now]
+    shifted = comparable & (shift >= np.quantile(shift[comparable], .75)) if comparable.any() else comparable
     # How much of the lasting differences between players does the archetype blend already say?
     has = results.attempts > 0
     base = np.average(results.full[has] ** 2, weights=results.attempts[has])
@@ -165,12 +196,16 @@ def check_rating(results, player_seasons, blends, seed):
     return {
         "half_believed_at_attempts": pull.half_believed_at,
         "typical_skill_difference_points": 100 * float(np.sqrt(pull.skill_variance)),
-        "next_season": {"raw_percentage_explained": _explained(actual, results.full[now], weights), "rating": next_season(everyone),
+        "next_season": {"raw_percentage_explained": _explained(actual, results.full[now], weights),
+                        "one_season_raw_percentage_explained": _explained(actual, one_season.full[now], weights),
+                        "one_season_rating_explained": _explained(actual, one_season_rating[now], weights), "rating": next_season(everyone),
                         "rating_same_team": next_season(~moved), "rating_changed_team": next_season(moved)},
         "share_of_results_inside_95_percent_range": {
             "even_games_from_odd_games": coverage(half_rating[halves], half_deviation[halves], results.even[halves],
                                                   results.even_attempts[halves], halves),
-            "next_season": coverage(rating[now][enough], deviation[now][enough], actual[enough], weights[enough], now[enough])},
+            "next_season": coverage(rating[now][enough], deviation[now][enough], actual[enough], weights[enough], now[enough]),
+            "next_season_after_the_biggest_changes": coverage(rating[now][shifted], deviation[now][shifted], actual[shifted],
+                                                              weights[shifted], now[shifted]) if shifted.any() else None},
         "share_of_lasting_differences_the_blend_already_explains": float((base - left) / (base - noise)) if base > noise else None}
 
 
@@ -196,13 +231,14 @@ def shuffled_sources(sources, seed):
 
 
 def run_ratings_checks(shooting, shuffled_shooting, player_seasons, blends, seed):
-    size, result = len(player_seasons), {}
+    size, result, window = len(player_seasons), {}, rolling_window(player_seasons)
     for name, (kind, sign) in {**RATINGS, **LEFT_OUT}.items():
-        results = read_results(shooting, kind, sign, size)
-        chance = read_results(shuffled_shooting, kind, sign, size)
+        one_season = read_results(shooting, kind, sign, size)
+        results = pool(one_season, window)
+        chance = pool(read_results(shuffled_shooting, kind, sign, size), window)
         rating = learn_pull(results).rate(results.full, results.attempts)[0]
         by_luck = learn_pull(chance).rate(chance.full, chance.attempts)[0]
-        result[name] = {"used": name in RATINGS, **check_rating(results, player_seasons, blends, seed),
+        result[name] = {"used": name in RATINGS, **check_rating(one_season, player_seasons, blends, seed),
                         "spread_of_ratings_points": 100 * float(np.sqrt(np.average(rating ** 2, weights=results.attempts))),
                         "spread_with_shuffled_makes_points": 100 * float(np.sqrt(np.average(by_luck ** 2, weights=chance.attempts)))}
     return result

@@ -8,8 +8,9 @@ Adds the results ratings to the archetype pair model. Four patterns, each per
     archetype + teammate's rating   (offense: four shooting ratings; defense: one)
     rating + teammate's rating      (the same)
 
-Ratings come only from a player's OTHER seasons. This year's makes are part of
-this year's points, so using them would "find" synergy that is only the result.
+A rating is the player's three-year rating as of the season BEFORE. This year's
+makes are part of this year's points, so using them would "find" synergy that is
+only the result.
 
 Archetype pairs, every player's own value, the amount of each rating on the
 floor, and one player holding both sides himself are all controlled for.
@@ -30,6 +31,7 @@ RATINGS_BY_SIDE = {"offense": ["Free throws", "Finishing at the rim", "Other two
                    "defense": ["Defending two-point shots"]}
 RATINGS = [name for names in RATINGS_BY_SIDE.values() for name in names]
 WITH_ARCHETYPE, WITH_RATING = "archetype + teammate's rating", "rating + teammate's rating"
+SEASONS_COVERED = 3                      # must match results_ratings.py in nba_player_archetypes
 PATTERNS = [(side, kind) for side in RATINGS_BY_SIDE for kind in (WITH_ARCHETYPE, WITH_RATING)]
 
 
@@ -40,21 +42,26 @@ def load_results(reports=ARCHETYPE_REPORTS):
             {name: checks[name]["half_believed_at_attempts"] for name in RATINGS})
 
 
-def ratings_from_other_seasons(player_seasons, results, half_believed_at, also_without=None):
-    """(rating per player-season from every other season, whether the player had one).
+def ratings_before_season(player_seasons, results, half_believed_at, also_without=None):
+    """(three-year rating as of the season before, whether the player had one).
 
     `also_without` removes one more season, so that a test on that season learns
     from ratings that know nothing about it. Unknown players count as average.
     """
     if also_without is not None:
         results = results[results.season != also_without]
-    totals = results.groupby("player_id").agg({**{column: "sum" for column in results.columns[2:]}, "season": "count"})
-    keys = pd.MultiIndex.from_frame(player_seasons[["season", "player_id"]])
-    own = results.set_index(["season", "player_id"]).assign(season=1).reindex(keys).fillna(0)
-    others = totals.reindex(player_seasons.player_id.values).fillna(0).reset_index(drop=True) - own[totals.columns].reset_index(drop=True)
-    ratings = np.column_stack([others[f"{name}: makes above expected"]
-                               / (others[f"{name}: attempts"] + half_believed_at[name]) for name in RATINGS])
-    known = others.season.values > 0
+    columns = list(results.columns[2:])
+    totals = np.zeros((len(player_seasons), len(columns)))
+    known = np.zeros(len(player_seasons), bool)
+    by_key = results.set_index(["season", "player_id"])[columns]
+    for years_ago in range(1, SEASONS_COVERED + 1):
+        rows = by_key.index.get_indexer(pd.MultiIndex.from_arrays([player_seasons.season - years_ago, player_seasons.player_id]))
+        found = rows >= 0
+        totals[found] += by_key.values[rows[found]]
+        known |= found
+    before = pd.DataFrame(totals, columns=columns)
+    ratings = np.column_stack([before[f"{name}: makes above expected"]
+                               / (before[f"{name}: attempts"] + half_believed_at[name]) for name in RATINGS])
     return np.where(known[:, None], ratings, 0.0), known
 
 

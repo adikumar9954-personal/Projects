@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from models.results_ratings import RATINGS, Pull, Results, check_rating, learn_pull, rate_players
+from models.results_ratings import RATINGS, Pull, Results, check_rating, learn_pull, pool, rate_players, rolling_window
 
 
 def simulated(skill_points, players=1500, seed=0):
@@ -46,7 +46,7 @@ def test_plus_is_good_on_offence_and_defence():
         for unit, made in enumerate((70, 30)):
             rows += [(unit, half, kind, float(made), 50.0, 100.0) for half in ("odd", "even")]
     shooting = pd.DataFrame(rows, columns=["unit", "half", "kind", "made", "expected", "attempts"]).set_index(["unit", "half", "kind"])
-    ratings, _ = rate_players(shooting, 2)
+    ratings, _ = rate_players(shooting, pd.DataFrame({"season": 2020, "player_id": [1, 2]}))
     assert all(table.rating[0] > 0 > table.rating[1] for name, table in ratings.items() if name != "Defending two-point shots")
     assert ratings["Defending two-point shots"].rating[0] < 0 < ratings["Defending two-point shots"].rating[1]
 
@@ -73,3 +73,17 @@ def test_check_finds_skill_that_lasts_into_the_next_season():
         assert abs(check["share_of_lasting_differences_the_blend_already_explains"]) < .1
     for period in ("next_season", "even_games_from_odd_games"):
         assert .935 < np.mean([check["share_of_results_inside_95_percent_range"][period] for check in checks]) < .965
+
+
+def test_a_rating_covers_its_season_and_the_two_before_it():
+    # Player 1 misses 2022; player 2 shares no seasons with player 1's ratings.
+    seasons = pd.DataFrame({"season": [2020, 2021, 2023, 2024, 2020, 2023], "player_id": [1, 1, 1, 1, 2, 2]})
+    window = rolling_window(seasons).toarray()
+    assert [np.flatnonzero(row).tolist() for row in window] == [[0], [0, 1], [1, 2], [2, 3], [4], [5]]
+
+
+def test_pooling_counts_every_attempt_equally_and_ignores_later_seasons():
+    seasons = pd.DataFrame({"season": [2020, 2021, 2022], "player_id": 1})
+    full, attempts = np.array([.10, -.05, .30]), np.array([100.0, 300.0, 50.0])
+    pooled = pool(Results(full, full, full, attempts, attempts, attempts), rolling_window(seasons))
+    assert np.allclose(pooled.full, [.10, -5 / 400, 10 / 450]) and np.allclose(pooled.attempts, [100, 400, 450])

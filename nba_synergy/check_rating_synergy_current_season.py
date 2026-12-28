@@ -23,7 +23,7 @@ from models.current_season_check import NewSeasonModel, approximate_defender_sha
 from models.pair_synergy_model import PairEquations, PlayerEffectsModel, group_possessions
 from models.player_archetypes import assign_archetypes, build_player_seasons
 from models.rating_pairs import (RATINGS, RATINGS_BY_SIDE, WITH_ARCHETYPE, WITH_RATING, load_results, rating_terms,
-                                 ratings_from_other_seasons, typical_step)
+                                 ratings_before_season, typical_step)
 
 REPORTS_FOLDER = PROJECT_FOLDER / "reports"
 
@@ -42,13 +42,13 @@ def main():
     player_seasons = assign_archetypes(build_player_seasons(possessions, player_counts))
     blends, measured = load_blends(player_seasons)
     results, half_believed_at = load_results()
-    ratings, known = ratings_from_other_seasons(player_seasons, results, half_believed_at)
+    ratings, known = ratings_before_season(player_seasons, results, half_believed_at)
     step = typical_step(ratings, known, player_seasons.possessions.values)
     earlier_model = PlayerEffectsModel(group_possessions(possessions), player_seasons)
     archetypes = BlendSynergy(earlier_model, blends, measured)
     earlier_blends = average_earlier_blends(player_seasons, blends, measured)
     new_players = pd.DataFrame({"season": CURRENT_SEASON, "player_id": earlier_blends.index})
-    earlier_ratings = ratings_from_other_seasons(new_players, results, half_believed_at)[0] / step
+    earlier_ratings = ratings_before_season(new_players, results, half_believed_at)[0] / step
 
     shares, players = approximate_defender_shares(rows), np.array(rows.players.tolist())
     usable = (np.isin(players, earlier_blends.index.values).all(axis=1) & (rows.offensive_possessions > 0).values

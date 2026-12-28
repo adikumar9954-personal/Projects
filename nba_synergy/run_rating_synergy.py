@@ -25,9 +25,10 @@ from models.archetype_blend_pairs import BlendSynergy, load_blends
 from models.pair_synergy_model import PlayerEffectsModel, group_possessions
 from models.player_archetypes import assign_archetypes, build_player_seasons
 from models.rating_pairs import (PATTERNS, RATINGS, ArchetypePart, RatingSynergy, combination_effects, load_results,
-                                 ratings_from_other_seasons, typical_step)
+                                 ratings_before_season, typical_step)
 
 SEASONS = range(2020, 2026)          # 2020-21 .. 2025-26
+RATED_SEASONS = range(2021, 2026)    # a rating needs an earlier season
 REPORTS_FOLDER = PROJECT_FOLDER / "reports"
 
 
@@ -44,12 +45,12 @@ def earlier_findings(player_model, factorised_players, blends, measured, synergy
 
 
 def main():
-    print("--1. Possessions, blends and other-season ratings --", flush=True)
+    print("--1. Possessions, blends and three-year ratings --", flush=True)
     possessions, player_counts = load_all_seasons(SEASONS)
     player_seasons = assign_archetypes(build_player_seasons(possessions, player_counts))
     blends, measured = load_blends(player_seasons)
     results, half_believed_at = load_results()
-    ratings, known = ratings_from_other_seasons(player_seasons, results, half_believed_at)
+    ratings, known = ratings_before_season(player_seasons, results, half_believed_at)
     step = typical_step(ratings, known, player_seasons.possessions.values)
     player_model = PlayerEffectsModel(group_possessions(possessions), player_seasons)
     factorised_players = player_model.factorise()
@@ -64,11 +65,11 @@ def main():
     effects = combination_effects(synergy, equations)
 
     print("--3. Is it real? --", flush=True)
-    by_season_slopes, slopes = checks.unseen_season_slopes(archetypes, blends.values, results, half_believed_at, step, sizes, SEASONS)
+    by_season_slopes, slopes = checks.unseen_season_slopes(archetypes, blends.values, results, half_believed_at, step, sizes, RATED_SEASONS)
     improvements = checks.fit_improvements(synergy, equations, sizes)
     shuffled = checks.shuffled_improvements(archetype_part, player_seasons, blends.values, ratings / step, known, sizes)
     verdicts = checks.judge_patterns(improvements, shuffled, slopes)
-    judged = checks.judge_combinations(effects, checks.effects_by_season(archetypes, synergy, SEASONS), verdicts)
+    judged = checks.judge_combinations(effects, checks.effects_by_season(archetypes, synergy, RATED_SEASONS), verdicts)
     # Shrunken effects are the best guess for prediction; plain ones are for testing.
     shrunken = combination_effects(synergy, equations, sizes)
     judged["best_guess"], judged["best_guess_uncertainty"] = shrunken.effect, shrunken.standard_error
@@ -77,12 +78,13 @@ def main():
     print("--4. Simulations and earlier findings --", flush=True)
     chance, simulations = checks.simulated_checks(archetypes, synergy, factorised_players, equations, sizes)
     everyone = known[player_model.lineup_rows].all(axis=2)
+    weights = player_model.possessions * player_model.lineups.season.isin(RATED_SEASONS).values
     summary = {
-        "possessions": len(possessions), "archetypes": list(blends), "ratings": RATINGS,
+        "possessions": len(possessions), "possessions_in_rated_seasons": int(weights.sum()), "archetypes": list(blends), "ratings": RATINGS,
         "typical_step_in_makes_per_100_attempts": dict(zip(RATINGS, 100 * step)),
         "share_of_possessions_with_ratings": {
-            "all ten players": float(player_model.possessions[everyone.all(axis=0)].sum() / player_model.possessions.sum()),
-            "all five on offense": float(player_model.possessions[everyone[0]].sum() / player_model.possessions.sum())},
+            "all ten players": float(weights[everyone.all(axis=0)].sum() / weights.sum()),
+            "all five on offense": float(weights[everyone[0]].sum() / weights.sum())},
         "typical_effect_size_favoured": by_name({pattern: evidence[pattern][0] for pattern in PATTERNS}),
         "largest_typical_effect_size_not_ruled_out": by_name({pattern: evidence[pattern][2] for pattern in PATTERNS}),
         "typical_effect_size_tested": by_name(sizes),

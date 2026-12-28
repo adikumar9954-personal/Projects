@@ -127,8 +127,9 @@ def run_ratings(tables, sources, blends, settings):
     """How well each player shoots and defends shots, kept apart from the archetypes."""
     shooting = results_checks.shooting_table(tables, sources)
     chance = results_checks.shooting_table(tables, results_ratings.shuffled_sources(sources, SHUFFLED_RESULTS_SEED))
-    ratings, pulls = results_ratings.rate_players(shooting, len(tables.player_seasons))
+    ratings, pulls = results_ratings.rate_players(shooting, tables.player_seasons)
     return {"ratings": ratings, "by_season": results_ratings.results_by_season(shooting, tables.player_seasons),
+            "seasons_covered": np.asarray(results_ratings.rolling_window(tables.player_seasons).sum(axis=1)).ravel().astype(int),
             "half_believed_at": {name: pull.half_believed_at for name, pull in pulls.items()},
             "checks": results_ratings.run_ratings_checks(shooting, chance, tables.player_seasons, blends, settings.random_seed)}
 

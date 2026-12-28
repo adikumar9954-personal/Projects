@@ -9,7 +9,8 @@ A pattern is believed only if it
   * fits better than 95% of versions with ratings reshuffled between players.
 One combination is a finding only if its pattern passes and it
   * survives a 10% false-discovery-rate correction over all combinations on its side, and
-  * has the same sign in at least 5 of the 6 seasons.
+  * has the same sign in at least 4 of the 5 seasons.
+2020-21 has no earlier data, so it only helps measure the players themselves.
 Each pattern is judged with the archetype pairs and the other patterns in the model.
 """
 import numpy as np
@@ -19,15 +20,16 @@ from joblib import Parallel, delayed
 from scipy.stats import norm
 
 from models.archetype_blend_pairs import BlendSynergy, false_discovery_threshold
-from models.archetype_synergy_checks import (FALSE_DISCOVERY_RATE, SEASONS_WITH_SAME_SIGN, SHUFFLE_COUNT, SHUFFLE_PASS_SHARE,
+from models.archetype_synergy_checks import (FALSE_DISCOVERY_RATE, SHUFFLE_COUNT, SHUFFLE_PASS_SHARE,
                                              UNSEEN_SLOPE_STANDARD_ERRORS)
 from models.pair_synergy_model import PLAYER_EFFECT_SDS, POSSESSION_VARIANCE
 from models.rating_pairs import (PATTERNS, WITH_ARCHETYPE, WITH_RATING, ArchetypePart, RatingSynergy, combination_effects,
-                                 one_pattern, ratings_from_other_seasons, shuffle_ratings)
+                                 one_pattern, ratings_before_season, shuffle_ratings)
 
 EFFECT_SIZES = np.r_[1e-3, np.arange(.01, .2, .01), np.arange(.2, 3.01, .05)]
 # Used when the data favour no effect at all, so the tests still run.
 SMALLEST_TESTED_EFFECT_SIZE = {WITH_ARCHETYPE: .25, WITH_RATING: .05}
+SEASONS_WITH_SAME_SIGN = 4            # of the five with ratings
 NOT_RULED_OUT_DROP = 1.92             # fall in log-likelihood that marks a 95% range
 WORKERS = 4
 
@@ -61,7 +63,7 @@ def shuffled_improvements(archetype_part, player_seasons, blends, ratings, known
 def _unseen_season(archetypes, blends, results, half_believed_at, step, sizes, season):
     player_model = archetypes.player_model
     unseen = player_model.lineups.season.values == season
-    ratings, known = ratings_from_other_seasons(player_model.player_seasons, results, half_believed_at, also_without=season)
+    ratings, known = ratings_before_season(player_model.player_seasons, results, half_believed_at, also_without=season)
     synergy = RatingSynergy(player_model, blends, ratings / step, known)
     learned = ArchetypePart(player_model, player_model.factorise(~unseen), archetypes, ~unseen).add(synergy.controls, synergy.terms)
     test_part = ArchetypePart(player_model, player_model.factorise(unseen), archetypes, unseen)
@@ -77,7 +79,7 @@ def _unseen_season(archetypes, blends, results, half_believed_at, step, sizes, s
 
 
 def unseen_season_slopes(archetypes, blends, results, half_believed_at, step, sizes, seasons):
-    """(by season, {pattern: (slope, standard error)}): learned on five seasons, tested on the sixth."""
+    """(by season, {pattern: (slope, standard error)}): learned on the other seasons, tested on the one left out."""
     rows = Parallel(2, max_nbytes="1M")(delayed(_unseen_season)(
         archetypes, blends, results, half_believed_at, step, sizes, season) for season in seasons)
     by_season = pd.DataFrame([row for season in rows for row in season])

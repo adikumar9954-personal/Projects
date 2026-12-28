@@ -31,28 +31,33 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 
 ## Results ratings beside the blend
 
-The archetype says what a player does. `reports/player_results_ratings.csv` says how well, in makes per 100
-attempts above an average player on the same shots (season, shot type, distance; on defence, the shooters'
-own usual percentage). Plus is always good. Archetypes never see these ratings.
+The archetype says what a player did in a season. `reports/player_results_ratings.csv` says how well they do it, in
+makes per 100 attempts above an average player on the same shots (season, shot type, distance; on defence, the
+shooters' own usual percentage). Plus is always good. Archetypes never see these ratings.
 
-Each is pulled toward average by how much of it is luck, learned from how well odd games agree with even games.
+**Ratings are three-year rolling averages:** the season named and the two before it, every attempt counting
+equally. Blends stay by season. The data starts in 2020-21, so the first two seasons cover fewer years
+(`seasons_covered`).
+
+Each is then pulled toward average by how much of it is luck, learned from how well odd games agree with even games.
 "Explained" is the share of next season's differences accounted for; below 0 is worse than calling everyone average.
 
-| Rating | Half believed at | Explained, raw | Explained, rating | Carries over: same team | Changed team |
-|---|---|---|---|---|---|
-| Free throws | 27 attempts | 33% | 57% | 0.93 +/- 0.03 | 0.94 +/- 0.04 |
-| Finishing at the rim | 103 | -19% | 28% | 0.96 +/- 0.04 | **0.64 +/- 0.07** |
-| Other two-point shooting | 109 | -38% | 24% | 0.89 +/- 0.06 | 0.86 +/- 0.07 |
-| Three-point shooting | 201 | -78% | 13% | 0.76 +/- 0.06 | 0.82 +/- 0.09 |
-| Defending two-point shots | 303 | -33% | 23% | 0.92 +/- 0.05 | 0.86 +/- 0.08 |
+| Rating | Half believed at | Explained, raw 3 years | Explained, 1-year rating | Explained, 3-year rating | Carries over: same team | Changed team |
+|---|---|---|---|---|---|---|
+| Free throws | 29 attempts | 45% | 57% | 62% | 0.95 +/- 0.02 | 0.95 +/- 0.04 |
+| Finishing at the rim | 108 attempts | 0% | 28% | 32% | 0.94 +/- 0.04 | 0.69 +/- 0.06 |
+| Other two-point shooting | 114 attempts | -10% | 24% | 30% | 0.93 +/- 0.04 | 0.86 +/- 0.06 |
+| Three-point shooting | 213 attempts | -34% | 13% | 17% | 0.80 +/- 0.05 | 0.91 +/- 0.07 |
+| Defending two-point shots | 333 attempts | -9% | 23% | 26% | 0.94 +/- 0.04 | 0.79 +/- 0.08 |
 
-- **Rim finishing partly belongs to the team:** it carries over much less when a player moves.
-- **Most seasons cannot settle it.** Even with enough attempts, only 9% (threes) to 31% (free throws) of ratings
-  are clearly different from average.
-- **The blend already explains part of them:** from 14% (rim) to about half (free throws, defending twos).
-- The 95% ranges hold 95% of even-game and 93 to 94% of next-season results. With makes shuffled, ratings
-  collapse to 0.3 points or less.
-- **Left out:** defending threes. It explains 0.2% of next season.
+- **Rim finishing partly belongs to the team:** it carries over less when a player moves.
+- **Many players still cannot be told apart from average:** with enough attempts, 20% to 42% of ratings are clearly
+  different.
+- **The blend already explains part of them:** 16% to 54%, least at the rim.
+- The 95% ranges hold 94% to 96% of even-game and 92% to 93% of next-season results, and
+  90% to 93% after a player's results changed most: three years react slowly to real change.
+- With makes shuffled, ratings collapse to 0.2 points or less.
+- **Left out:** defending threes. It explains 0.7% of next season.
 - How closely a shot was guarded is not known, and there is deliberately no overall score.
 
 ## Version with makes and misses
@@ -155,8 +160,8 @@ definitions and every setting are in `config.py`.
 | `player_archetype_blends.csv` | one row per player-season; `blend_uncertainty` is the share of the blend that typically changes when games are redrawn |
 | `archetype_descriptions.csv` | evidence and closest players |
 | `nearest_players.csv` | ten closest other players, each at his closest season |
-| `player_results_ratings.csv` | five ratings per player-season, each with its likely range and attempts |
-| `player_results_by_season.csv` | attempts and makes above expected behind the ratings, for pooling seasons |
+| `player_results_ratings.csv` | five three-year ratings per player-season, each with its likely range and attempts |
+| `player_results_by_season.csv` | single-season attempts and makes above expected behind the ratings |
 | `results_ratings_checks.json` | tests of the ratings |
 | `validation_checks.json` | every test |
 | `player_archetypes_report.html` | the readable report |

@@ -12,7 +12,7 @@ from models import rating_synergy_checks as checks
 from models.archetype_blend_pairs import BlendSynergy
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, POSSESSION_VARIANCE, PairEquations, PlayerEffectsModel
 from models.rating_pairs import (PATTERNS, RATINGS, WITH_ARCHETYPE, WITH_RATING, ArchetypePart, RatingSynergy, combination_effects,
-                                 one_pattern, rating_terms, ratings_from_other_seasons, shuffle_ratings)
+                                 one_pattern, rating_terms, ratings_before_season, shuffle_ratings)
 
 ARCHETYPES = 3
 HALF = dict.fromkeys(RATINGS, 100.0)
@@ -25,17 +25,18 @@ def results_table(rows):
                                                            for what in ("attempts", "makes above expected")])
 
 
-def test_own_season_never_enters_the_rating():
-    seasons = pd.DataFrame({"season": [2020, 2021, 2022, 2020], "player_id": [1, 1, 1, 2]})
-    rows = [(2020, 1, 100, 10), (2021, 1, 300, -5), (2022, 1, 50, 2), (2020, 2, 80, 8)]
-    ratings, known = ratings_from_other_seasons(seasons, results_table(rows), HALF)
-    assert np.isclose(ratings[0, 0], (-5 + 2) / (350 + 100)) and np.isclose(ratings[1, 0], 12 / 250)
-    rows[0] = (2020, 1, 100, 90)                         # a different 2020 changes the other seasons only
-    changed, _ = ratings_from_other_seasons(seasons, results_table(rows), HALF)
-    assert np.allclose(changed[0], ratings[0]) and not np.allclose(changed[1], ratings[1])
-    assert known.tolist() == [True, True, True, False] and (ratings[3] == 0).all()
-    without, known = ratings_from_other_seasons(seasons, results_table(rows), HALF, also_without=2022)
-    assert np.isclose(without[0, 0], -5 / 400) and np.isclose(without[2, 0], 85 / 500) and known[:3].all()
+def test_ratings_use_only_the_three_seasons_before():
+    seasons = pd.DataFrame({"season": [2020, 2021, 2024, 2025, 2021], "player_id": [1, 1, 1, 1, 2]})
+    rows = [(2020, 1, 100, 10), (2021, 1, 300, -5), (2023, 1, 50, 2), (2024, 1, 80, 8), (2025, 1, 90, 9), (2021, 2, 80, 8)]
+    ratings, known = ratings_before_season(seasons, results_table(rows), HALF)
+    assert known.tolist() == [False, True, True, True, False] and (ratings[[0, 4]] == 0).all()
+    assert np.allclose(ratings[1:4, 0], [10 / 200, (-5 + 2) / 450, (2 + 8) / 230])     # 2020 is too old for 2024
+    for season in (2024, 2025):                          # the season itself and later ones never matter
+        changed = [(s, p, a, 70 if (s, p) == (season, 1) else e) for s, p, a, e in rows]
+        after, _ = ratings_before_season(seasons, results_table(changed), HALF)
+        assert np.allclose(after[seasons.season <= season], ratings[seasons.season <= season])
+    without, _ = ratings_before_season(seasons, results_table(rows), HALF, also_without=2024)
+    assert np.isclose(without[3, 0], 2 / 150) and np.allclose(without[2], ratings[2])
 
 
 def test_amounts_match_a_direct_count():
