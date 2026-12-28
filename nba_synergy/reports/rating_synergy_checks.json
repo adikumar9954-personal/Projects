@@ -35,6 +35,12 @@
   "defense: archetype + teammate's rating": 0.3,
   "defense: rating + teammate's rating": 0.001
  },
+ "largest_typical_effect_size_not_ruled_out": {
+  "offense: archetype + teammate's rating": 0.2,
+  "offense: rating + teammate's rating": 0.06999999999999999,
+  "defense: archetype + teammate's rating": 0.5999999999999999,
+  "defense: rating + teammate's rating": 0.39999999999999997
+ },
  "typical_effect_size_tested": {
   "offense: archetype + teammate's rating": 0.25,
   "offense: rating + teammate's rating": 0.05,

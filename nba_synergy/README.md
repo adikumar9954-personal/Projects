@@ -3,11 +3,11 @@
 Do certain *types* of players make each other better or worse, beyond how good
 they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
 
-There are two versions. The **archetype version** uses the nine unsupervised archetypes
+There are two versions, plus a test of whether shooting and defending ratings add anything. The **archetype version** uses the nine unsupervised archetypes
 from `../nba_player_archetypes`; the **skill version** uses ten hand-picked skills.
 
 **Start here:** `reports/archetype_synergy_report.html` (archetypes), then
-`reports/two_player_synergy_report.html` (skills)
+`reports/rating_synergy_report.html` (ratings) and `reports/two_player_synergy_report.html` (skills)
 
 ## Findings: archetypes
 
@@ -34,6 +34,27 @@ Real players are blends, so real duos see a fraction of this.
 - **Effects are relative.** Blends add up to 100%, so only "better or worse than these two archetypes'
   usual combinations" can be measured, not whether an archetype pairs well with everyone.
 - With seven or ten archetypes the lineup predictions correlate 0.92 with these.
+
+## Findings: does a better teammate change the fit?
+
+**Not shown.** Nine archetypes x five results ratings (from `../nba_player_archetypes`), 56 combinations, on top
+of player values and archetype pairs. None of the four patterns passed rules fixed beforehand
+(`models/rating_synergy_checks.py`), so there are no findings and no new duo list.
+
+| Pattern | Slope on unseen seasons | Shuffles beaten | Largest typical effect still possible |
+|---|---|---|---|
+| Archetype + teammate's shooting rating | -0.15 +/- 0.30 | 67% | 0.20 |
+| Shooting rating + teammate's shooting rating | -0.37 +/- 0.64 | 65% | 0.07 |
+| Archetype + teammate's defending rating | 0.77 +/- 0.41 | 97% | 0.60 |
+| Defending rating + teammate's defending rating | -5.0 +/- 4.6 | 22% | 0.40 |
+
+Points per 100 possessions for a teammate one typical step better (threes: 2.4 makes per 100 attempts).
+
+- Good shooters still matter; their own value is counted. What is missing is a reliable sign that they help
+  some archetypes more than others.
+- **Defense by archetype is a near miss** (needed 2 standard errors, got 1.9). Recheck with more seasons.
+- The seven archetype findings keep their direction with ratings in the model; six stay clearly nonzero.
+- Ratings come from a player's other seasons only, because this season's makes are part of this season's points.
 
 ## Findings: hand-picked skills
 
@@ -71,6 +92,9 @@ stars can overlap and still be excellent.
 | `archetype_synergy_checks.json` | Whole-pattern tests, simulations and comparisons |
 | `archetype_synergy_current_season.json` | Frozen predictions tested on 2026-27 |
 | `archetype_pair_error_covariance.csv` | Lets duo uncertainty be computed without rerunning |
+| `rating_synergy_report.html` | Readable report on the ratings test |
+| `rating_pair_effects.csv` | All 56 combinations with every test |
+| `rating_synergy_checks.json`, `rating_synergy_current_season.json` | Whole-pattern tests, simulations, and 2026-27 |
 | `validation_checks.json` | Results of the checks described below |
 | `current_season_check.json` | The overlap test on 2026-27 games so far |
 | `current_season_predicted_overlap.csv` | The same for 2026-27, from skills shown in earlier seasons |
@@ -87,6 +111,7 @@ stars can overlap and still be excellent.
 | Named duos | `models/duo_overlap.py` |
 | Archetype blends as pair terms, centred effects | `models/archetype_blend_pairs.py` |
 | What counts as a finding | `models/archetype_synergy_checks.py` |
+| Ratings as pair terms, and what counts as a finding | `models/rating_pairs.py`, `models/rating_synergy_checks.py` |
 | Lineup-based inputs for `../nba_player_archetypes` | `data/export_archetype_inputs.py` |
 | 2026-27 lineup results and test | `data/download_current_season.py`, `models/current_season_check.py` |
 
@@ -119,6 +144,9 @@ python run.py              # about 2 minutes, needs ~4 GB RAM
 python run_archetype_synergy.py                      # about 8 minutes, needs ~8 GB RAM
 python check_archetype_synergy_current_season.py     # tests 2026-27; --offline skips new games
 python output/archetype_synergy_report.py            # builds the archetype report
+python run_rating_synergy.py                         # about 7 minutes, needs ~12 GB RAM
+python check_rating_synergy_current_season.py        # tests 2026-27; --offline skips new games
+python output/rating_synergy_report.py               # builds the ratings report
 python -m pytest tests
 python check_current_season.py   # adds new 2026-27 games; slow server, first run ~45 min
 ```
