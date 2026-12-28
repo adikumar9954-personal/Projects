@@ -14,3 +14,10 @@ NAMES_BY_ANCHOR_PLAYER_SEASON = {
     ("Zion Williamson", 2023): "Driving forward who draws fouls",
     ("Nikola Jokić", 2020): "Hook- and jump-shooting big man",
 }
+
+# The version that also sees makes and misses. It found the same nine (blend correlations with the
+# style-only ones are in its validation_checks.json), so they keep their names. One anchor differs.
+NAMES_WITH_RESULTS_BY_ANCHOR_PLAYER_SEASON = {
+    **{anchor: name for anchor, name in NAMES_BY_ANCHOR_PLAYER_SEASON.items() if anchor[0] != "Nikola Jokić"},
+    ("Alperen Sengun", 2023): "Hook- and jump-shooting big man",
+}

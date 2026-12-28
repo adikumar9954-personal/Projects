@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 
-from config import EXCLUDED_CONTEXT
+from config import EXCLUDED_CONTEXT, RESULT_CONTEXT_TAGS
+from data.results import ROLES_WITH_RESULTS, result_roles, split_by_result
 
 SEPARATOR = " | "
 SHOT_ACTIONS = ("2pt", "3pt")
@@ -70,12 +71,16 @@ def build_role_events(events, definitions):
                                     "subType": "missed_subType", "personId": "missed_by"})
     rebounds = events[(events.actionType == "rebound") & (events.personId > 0)]
     rebounds = rebounds.merge(missed, on=["season", "gameId", "shotActionNumber"], how="left")
-    rebounds = rebounds[rebounds.missed_by != rebounds.personId]
     rebounds["context"] = ""
+    own_rebounds = rebounds[rebounds.missed_by == rebounds.personId]
+    rebounds = rebounds[rebounds.missed_by != rebounds.personId]
     roles["rebounds"] = _with_player(rebounds, "personId", "rebounds")
 
     fouls = events[events.actionType == "foul"].copy()
-    fouls["context"] = context_label(fouls.qualifiers, definitions.context_tags)
+    foul_tags = definitions.context_tags
+    if definitions.shuffle_results_seed is not None:      # the tags say whether the fouled shot went in
+        foul_tags = tuple(tag for tag in foul_tags if tag not in RESULT_CONTEXT_TAGS)
+    fouls["context"] = context_label(fouls.qualifiers, foul_tags)
     turnovers = events[events.actionType == "turnover"]
     roles.update({
         "turns_over": _with_player(turnovers, "personId", "turns_over"),
@@ -84,6 +89,8 @@ def build_role_events(events, definitions):
         "draws_foul": _with_player(fouls, "foulDrawnPersonId", "draws_foul"),
         "violates": _with_player(events[events.actionType == "violation"], "personId", "violates"),
     })
+    if definitions.include_results:
+        roles.update(result_roles(shots, events, own_rebounds, _with_player, definitions.shuffle_results_seed))
     return roles
 
 
@@ -173,9 +180,12 @@ def build_event_words(roles, definitions, season_count):
             records += [merged, kept]
         else:
             words = back_off_rare(levels, minimum_events)
-        tables.append(pd.DataFrame({
+        table = pd.DataFrame({
             "season": role_events.season, "game_id": role_events.gameId, "player_id": role_events.player_id,
             "word": words.astype("category"),
             "general_word": levels[2].astype(object).astype("category"),
-            "role": role}))
+            "role": role})
+        if definitions.include_results and role in ROLES_WITH_RESULTS:
+            table = split_by_result(table, role_events, definitions.results_encoding, definitions.shuffle_results_seed)
+        tables.append(table)
     return tables, pd.concat(records, ignore_index=True)

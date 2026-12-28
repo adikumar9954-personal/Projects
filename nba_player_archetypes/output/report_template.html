@@ -35,17 +35,33 @@ canvas,svg{display:block;width:100%;touch-action:pan-y}
 summary{cursor:pointer;margin:10px 0}
 #knowledge li{margin:8px 0;max-width:75ch}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink)}
+#results h3{margin-top:28px}#changed th,#changed td{text-align:left}
 </style>
 </head>
 <body>
 <main>
-<h1>What kinds of NBA players are there?</h1>
+<h1 id="title">What kinds of NBA players are there?</h1>
 <p id="intro"></p>
 <div class="tiles" id="tiles"></div>
 
 <h2>The archetypes</h2>
 <p>Each archetype is an extreme mix of real players. The names were written last, from the evidence shown. “1.0×” means the same rate as the average player; SD means standard deviations from average. “Set” threes are those not tagged as pull-up, step-back or running. Distances are approximate because the court is cut into squares.</p>
 <div class="cards" id="cards"></div>
+
+<section id="results" hidden>
+<h2>What makes and misses changed</h2>
+<p id="resultsnote"></p>
+<p id="example"></p>
+<h3>Do close players also shoot alike?</h3>
+<p class="quiet">Players are matched on their odd-numbered games. The table shows how well their ten matches' accuracy predicts their own accuracy in even-numbered games, compared with an average player on the same shots. 0 is no link, 1 is perfect. “Accuracy shuffled” keeps every player's shots but deals the makes out at random, so a real gain must beat it.</p>
+<div class="scroll"><table id="alike"></table></div>
+<h3>Accuracy by archetype</h3>
+<p class="quiet">For pure examples of each archetype. The last column is how opponents' two-point percentage compares with those same shooters' usual percentage; lower is better defense.</p>
+<div class="scroll"><table id="accuracy"></table></div>
+<h3>Players whose blend changed most</h3>
+<p class="quiet">Heavy-minute seasons where adding results moved the blend furthest from what style alone suggests. Some of this is chance.</p>
+<div class="scroll"><table id="changed"></table></div>
+</section>
 
 <h2>Look up a player</h2>
 <p>Every player is a blend that adds to 100%. “Moves by” is how much of the blend typically changes when their games are redrawn at random: small is certain, large is not.</p>
@@ -81,8 +97,8 @@ const tip=$('tip');function showTip(x,y,head,body){tip.replaceChildren();el('b',
 const hideTip=()=>tip.style.display='none';
 const mix=w=>w.map((v,i)=>[v,i]).filter(a=>a[0]>=5).sort((a,b)=>b[0]-a[0]).map(a=>a[0]+'% '+D.names[a[1]]).join(' · ');
 
-const N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
-$('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. It was not given shooting percentages, points, position, height, who starts, team results or reputation. Everything is a rate or a share, never a season total. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
+const M=C.makes_and_misses,N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
+$('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. ${M?"This version also saw whether each shot, free throw and guarded opponent's shot went in. It was not given":"It was not given shooting percentages, points,"} position, height, who starts, team results or reputation. Everything is a rate or a share, never a season total. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
 for(const [v,t] of [[K,'archetypes, chosen by a rule written in advance'+(N.clear_winner?'':`; not a clear winner over ${N.runner_up}`)],[pct(ID.rate),`of unseen players matched to their own other half-season (chance: ${pct(ID.chance,1)})`],[C.counts.used_to_find_archetypes.toLocaleString('en-US'),`player-seasons used, from ${C.counts.distinct_players_used} players, 2020-21 to 2025-26`],[pct(DI.share_of_players_above_80_percent_one_archetype),'of those are nearly pure examples (above 80% one archetype)']]){const t1=el('div',null,$('tiles'),'box tile');el('b',v,t1);el('span',t,t1,'quiet')}
 
 const ev=e=>e.times_average!=null?`${e.plain}: ${e.times_average.toFixed(1)}×`:e.share!=null?`${e.plain}: ${pct(e.share)} vs ${pct(e.average_share)}`:`${e.plain}: ${e.standard_deviations_from_average>0?'+':'−'}${Math.abs(e.standard_deviations_from_average).toFixed(1)} SD`;
@@ -127,13 +143,22 @@ s(g,'line',{x1:X(K),x2:X(K),y1:20,y2:200,stroke:'var(--ink2)','stroke-width':1.5
 c.forEach(r=>s(g,'text',{x:X(r.count),y:217,'text-anchor':'middle','font-size':11,fill:'var(--ink2)'},r.count));
 for(const [f,line] of lines){if(line)s(g,'polyline',{points:c.map(r=>X(r.count)+','+Y(r[f])).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-linejoin':'round'});c.forEach(r=>s(g,'circle',{cx:X(r.count),cy:Y(r[f]),r:4,fill:line?'var(--accent)':'var(--ink2)',stroke:'var(--surface)','stroke-width':2}))}
 c.forEach(r=>{const z=s(g,'rect',{x:X(r.count)-14,y:0,width:28,height:210,fill:'transparent',tabindex:0});const f=e=>{const b=z.getBoundingClientRect();showTip(b.left,b.top+60,`${r.count} archetypes`,lines.map(l=>`${l[2]} ${r[l[0]].toFixed(3)}`).join(', ')+(r.eligible?', passes stability':', fails stability'))};z.onpointermove=f;z.onfocus=f;z.onpointerleave=z.onblur=hideTip})}
-chart('fit',[['held_out_distance_fit',1,'fit']],.84,.94,[.84,.86,.88,.9,.92,.94],'Held-out fit by number of archetypes');
+chart('fit',[['held_out_distance_fit',1,'fit']],M?.8:.84,.94,M?[.8,.84,.88,.92]:[.84,.86,.88,.9,.92,.94],'Held-out fit by number of archetypes');
 chart('stable',[['average_stability',1,'average'],['worst_archetype_stability',0,'least stable']],0,1,[0,.25,.5,.75,1],'Stability by number of archetypes');
 const votes=N.share_of_bootstrap_votes;
 $('countnote').textContent=`The rule, fixed before these archetypes were seen: discard numbers whose archetypes change when players are resampled, then take the smallest whose fit is as good as the best survivor's, within normal error. It picks ${K}. `+(N.clear_winner?'':`This is not a clear winner. Rerunning the rule on resampled results picks ${K} in ${pct(votes[K])} of reruns and ${N.runner_up} in ${pct(votes[N.runner_up])}; 80% was the bar for “clear”. `)+`Three archetypes already explain most of the picture, and the gain after that is gradual.`;
 function table(id,head,body){const t=$(id),h=el('tr',null,el('thead',null,t));head.forEach(x=>el('th',x,h));const b=el('tbody',null,t);body.forEach(r=>{const q=el('tr',null,b);r.forEach(x=>el('td',x,q))})}
 table('counttable',['Archetypes','Held-out fit','Average stability','Least stable archetype','Passes stability'],N.curve.map(r=>[r.count,r.held_out_distance_fit.toFixed(3),r.average_stability.toFixed(3),r.worst_archetype_stability.toFixed(3),r.eligible?'yes':'no']));
 table('variants',['Change','Self-match rate','Distance correlation','Blend correlation, average','Blend correlation, worst'],C.sensitivity.map(v=>[v.variant,pct(v.self_identification_held_out,1),v.distance_correlation_with_main_run.toFixed(3),v.average_blend_correlation.toFixed(3),v.worst_blend_correlation.toFixed(3)]));
+
+if(M){const A=M.closeness_reflects_results,V=M.compared_with_style_only,F=A['free throws'],ALL=A['all shots'],best=V.correlation.map(r=>Math.max(...r)),two=x=>x.toFixed(2),err=g=>`${g[0]>=0?'+':'−'}${Math.abs(g[0]).toFixed(2)} ± ${two(g[1])}`;
+$('results').hidden=false;document.title='NBA player archetypes, with makes and misses';$('title').textContent='Adding makes and misses finds the same nine kinds of player';
+$('resultsnote').textContent=`Almost nothing. All nine archetypes match a style-only one, with blend correlations of ${two(Math.min(...best))} to ${two(Math.max(...best))}, and results changed only ${pct(V.average_share_of_blend_changed_by_results)} of the average blend. Good and poor shooters with the same style still land close together: players differ far more, and more repeatably, in which shots they take than in how often those shots go in. Free throws are the clearest exception.`;
+const Q=M.accurate_and_inaccurate_players,hi=Q.most_accurate_quarter,lo=Q.least_accurate_quarter,q=Q.archetype_position;$('example').textContent=`An example: among players who are at least half “${D.names[q]}”, the most accurate quarter made ${pct(hi.odd_games)} of their threes in odd-numbered games and the least accurate quarter ${pct(lo.odd_games)}. In their even-numbered games that gap shrank to ${pct(hi.even_games)} against ${pct(lo.even_games)}. Most of the difference was luck, and both groups get similar blends: ${pct(hi.average_blend[q])} and ${pct(lo.average_blend[q])} of that archetype.`;
+table('alike',['Accuracy on','Style only','Accuracy shuffled','With makes and misses','Gain over style only'],['free throws','shots at the rim','other twos','threes','all shots',"opponents' twos when guarded","opponents' threes when guarded"].map(k=>[k[0].toUpperCase()+k.slice(1),two(A[k].correlation.style_only),two(A[k].correlation.style_and_shuffled_results),two(A[k].correlation.style_and_results),err(A[k].gain_over_style_only.style_and_results)]));
+const kinds=['shots at the rim','other twos','threes','free throws'],opp="opponents' twos when guarded",R0=M.results_by_archetype;
+table('accuracy',['Archetype','At the rim','Other twos','Threes','Free throws',"Opponents' twos"],R0.map((r,i)=>[D.names[i],...kinds.map(k=>pct(r[k].accuracy)),`${r[opp].above_expected>=0?'+':'−'}${Math.abs(100*r[opp].above_expected).toFixed(1)} points`]).concat([['All players',...kinds.map(k=>pct(R0[0][k].league)),'']]));
+table('changed',['Player','Blend changed','More','Less'],V.most_changed_players.map(p=>[`${p.full_name} (${p.season})`,pct(p.share_changed),`${p.more} +${pct(p.more_by)}`,`${p.less} −${pct(p.less_by)}`]))}
 
 const RD=C.distance_relearned_from_other_players.runs,bad=n=>RD.filter(r=>r.count===n&&r.worst<.75).length,runs=RD.filter(r=>r.count===K).length,wr=n=>Math.min(...RD.filter(r=>r.count===n).map(r=>r.worst)).toFixed(2);
 const B=C.blend_agreement,G=C.contamination,R=C.result_leakage_by_player,Z=C.null_comparison,U=C.small_sample_bias,ST=C.starting,NC=Z.curve.find(r=>r.count===K),MC=N.curve.find(r=>r.count===K),worst=C.sensitivity.reduce((a,b)=>a.worst_blend_correlation<b.worst_blend_correlation?a:b);
@@ -153,9 +178,9 @@ block('What weakens it',[
 `Home scorekeepers leave a small mark. Teammates are ${G.teammates_home_games_only.ratio.toFixed(2)} times as likely as chance to be neighbours using home games, and ${G.teammates_road_games_only.ratio.toFixed(2)} times using road games.`]);
 block('What we cannot see',[
 `Passing volume is approximate. The file's potential-assist field is empty in every season, so passing is measured as the share of teammates' made shots a player assisted. Passes that led to misses are invisible.`,
-`Defence is thin. The switch counter is also empty. Defence here means whom a player guards, plus blocks, steals, fouls and rebounds, not how well or in what scheme they defend.`,
+M?`Defence is thin. It means whom a player guards, blocks, steals, fouls, rebounds, and how opponents shoot when guarded. That shooting also depends on help from teammates, though it mostly follows the player: its next-season correlation is ${M.team_effects_on_defence.opponents_twos_next_season_correlation.same_team.correlation.toFixed(2)} for players who stayed and ${M.team_effects_on_defence.opponents_twos_next_season_correlation.changed_team.correlation.toFixed(2)} for players who changed teams.`:`Defence is thin. The switch counter is also empty. Defence here means whom a player guards, plus blocks, steals, fouls and rebounds, not how well or in what scheme they defend.`,
 `Screens, cuts without the ball, and passes that do not lead to a shot are not recorded.`,
-`Some shot labels depended on whether the shot went in, so they were merged into broader ones. A small link between shooting luck and profile remains (correlation ${R.own_shooting_luck_predicted_from_profile_change.toFixed(2)}; 0 would be none; for teammates' shooting luck it is ${R.teammates_shooting_luck_predicted_from_profile_change.toFixed(2)}).`]);
+M?`Makes partly depend on teammates, who create open shots. This version therefore needs extra care before it is used to study how players fit together.`:`Some shot labels depended on whether the shot went in, so they were merged into broader ones. A small link between shooting luck and profile remains (correlation ${R.own_shooting_luck_predicted_from_profile_change.toFixed(2)}; 0 would be none; for teammates' shooting luck it is ${R.teammates_shooting_luck_predicted_from_profile_change.toFixed(2)}).`]);
 </script>
 </body>
 </html>

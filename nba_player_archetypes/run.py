@@ -2,6 +2,8 @@
 
     python run.py                          everything (about an hour on 4 cores)
     python run.py --stages reports         only rewrite the reports from saved stages
+    python run.py --include-results        archetypes from style and shot results together;
+                                           needs the saved stages of the style-only run
 """
 import argparse
 import os
@@ -16,18 +18,20 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from config import PROJECT_DIRECTORY, REPORTS_DIRECTORY, SEASONS, Settings
+from config import PROJECT_DIRECTORY, REPORTS_DIRECTORY, RESULTS_REPORTS_DIRECTORY, SEASONS, Settings
 from data.load_sources import load_player_names
 from data.player_game_tables import build_player_game_tables, load_sources
-from models import validation
+from data.results import ENCODINGS
+from models import results_checks, validation
 from models.archetypal_analysis import DistanceSpace, fit_archetypes, match_archetypes
 from models.archetype_count import FittedPlayers, blends_from_distances, choose_count
 from models.learned_distance import squared_distances
-from models.player_profiles import build_profiles
+from models.player_profiles import build_profiles, feature_names
 from models.style_space import build_style_space
 
 STAGES = ("sources", "tables", "count", "final", "checks", "null", "sensitivity", "redraws", "reports")
 NULL_SEED = 1
+SHUFFLED_RESULTS_SEED = 2
 
 
 class SavedStages:
@@ -76,6 +80,49 @@ def fit_final(tables, settings, count_result, space):
             "blends": blends, "uncertainty": movement}
 
 
+def tables_with_encoding(encoding, saved, settings):
+    settings = settings.with_events(results_encoding=encoding)
+    tables = build_player_game_tables(saved.load("sources"), settings)
+    return tables, build_style_space(tables, settings).candidate_scores
+
+
+def choose_results_encoding(saved, settings):
+    """The same rule that picks the distance also picks how makes and misses are written down."""
+    built = Parallel(2)(delayed(tables_with_encoding)(encoding, saved, settings) for encoding in ENCODINGS)
+    rates = {encoding: float(scores[scores.players == "choose"].rate.max()) for encoding, (_, scores) in zip(ENCODINGS, built)}
+    chosen = max(ENCODINGS, key=rates.get)         # a tie goes to the first
+    saved.save("encoding", {"chosen": chosen, "self_identification_of_choosing_players": rates})
+    return built[ENCODINGS.index(chosen)][0]
+
+
+def run_results_checks(saved, style, settings, count_result, space, final):
+    """Do makes and misses matter, are they skill, and is an archetype only 'good player'?"""
+    tables, sources = saved.load("tables"), saved.load("sources")
+    style_space, style_final = style.load("space"), style.load("final")
+    if not tables.player_seasons.equals(style.load("tables").player_seasons):
+        raise ValueError("the style-only run covers other player-seasons; rerun it")
+    dealt = settings.with_events(shuffle_results_seed=SHUFFLED_RESULTS_SEED)
+    shuffled_tables = build_player_game_tables(sources, dealt)
+    shuffled_space = build_style_space(shuffled_tables, dealt, None, space.minimum_possessions)
+    shooting = results_checks.shooting_table(tables, sources)
+    size, fitted = len(tables.player_seasons), space.fitted
+    efficient = results_checks.efficiency(shooting, size)
+    spaces = {"style_only": style_space, "style_and_shuffled_results": shuffled_space, "style_and_results": space}
+    return {
+        "encoding": saved.load("encoding"),
+        "closeness_reflects_results": results_checks.closeness_reflects_results(spaces, tables, shooting, settings.random_seed),
+        "self_identification_held_out": {label: validation.self_identification_tests(each, tables)["among_all_players_of_the_season"]
+                                         for label, each in spaces.items()},
+        "share_of_distance_removed_without": results_checks.share_of_distance(space, feature_names(tables)),
+        "good_against_bad": {
+            "style_and_results": results_checks.good_against_bad(final["blends"][fitted], efficient[fitted], space.possessions[fitted]),
+            "style_only": results_checks.good_against_bad(style_final["blends"][fitted], efficient[fitted], space.possessions[fitted])},
+        "results_by_archetype": results_checks.results_by_archetype(final["fit"].archetype_recipes, fitted, shooting, size),
+        "accurate_and_inaccurate_players": results_checks.accurate_and_inaccurate_players(shooting, final["blends"], fitted),
+        "team_effects_on_defence": results_checks.team_effects_on_defence(space, tables, shooting, final["blends"]),
+    }
+
+
 def home_game_flags(tables, sources):
     home = sources.matchups.drop_duplicates("game_id").set_index("game_id").home_team_id
     games = tables.player_games
@@ -98,7 +145,8 @@ def run_checks(tables, sources, settings, count_result, space, final):
             delayed(validation.leave_season_out)(space, count, fitted_blends, season, settings) for season in SEASONS),
         "contamination": validation.contamination_tests(space, tables, settings, home_game_flags(tables, sources)),
         "discreteness": validation.discreteness_tests(space, fitted_blends, final["fit"].explained_share, count, settings),
-        "result_leakage_by_player": validation.result_leakage_tests(space, tables, sources, settings),
+        **({} if settings.events.include_results else
+           {"result_leakage_by_player": validation.result_leakage_tests(space, tables, sources, settings)}),
         "small_sample_bias": validation.small_sample_bias_test(space, tables, place, settings),
         "starting": validation.starting_test(space, tables, place, settings),
         "playing_time_by_archetype": validation.playing_time_by_archetype(space, fitted_blends),
@@ -138,6 +186,12 @@ def run_sensitivity(saved, settings, count_result, space, final):
                 ("different learning players", {}, 101, 1, ()), ("different learning players, second draw", {}, 202, 1, ()),
                 ("different random starts only", {}, None, 987654, ()),
                 ("no defensive assignments at all", {}, None, 1, ("guarding pattern", "guards players who"))]
+    if settings.events.include_results:
+        other = next(name for name in ENCODINGS if name != settings.events.results_encoding)
+        variants = [variant for variant in variants if "leakage" not in variant[0]] + [
+            ("the other way of recording makes and misses", {"results_encoding": other}, None, 1, ()),
+            ("no opponents' shooting when guarded", {}, None, 1, ("opponents' results",)),
+            ("no free throws", {}, None, 1, ("shoots_free_throw",))]
     return Parallel(2)(delayed(sensitivity_variant)(label, changes, split, start, excluded, saved.directory, reference, settings)
                        for label, changes, split, start, excluded in variants)
 
@@ -166,18 +220,29 @@ def run_redraws(saved, settings, count_result, space, final):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--stages", nargs="+", choices=STAGES, default=list(STAGES))
-    parser.add_argument("--work-directory", default=PROJECT_DIRECTORY / "intermediate",
+    parser.add_argument("--include-results", action="store_true", help="style and shot results together")
+    parser.add_argument("--work-directory", type=Path,
                         help="where stages are saved between steps (safe to delete)")
+    parser.add_argument("--style-only-directory", type=Path, default=PROJECT_DIRECTORY / "intermediate",
+                        help="with --include-results: saved stages of the style-only run")
+    parser.add_argument("--reports-directory", type=Path)
     arguments = parser.parse_args()
-    settings, saved = Settings(), SavedStages(arguments.work_directory)
-    REPORTS_DIRECTORY.mkdir(exist_ok=True)
+    with_results = arguments.include_results
+    settings = Settings().with_results() if with_results else Settings()
+    saved = SavedStages(arguments.work_directory or PROJECT_DIRECTORY / ("intermediate_with_results" if with_results else "intermediate"))
+    style = SavedStages(arguments.style_only_directory) if with_results else None
+    reports = arguments.reports_directory or (RESULTS_REPORTS_DIRECTORY if with_results else REPORTS_DIRECTORY)
+    reports.mkdir(exist_ok=True, parents=True)
 
     for stage in (name for name in STAGES if name in arguments.stages):
         started = time.time()
+        if with_results and stage not in ("sources", "tables"):
+            settings = settings.with_events(results_encoding=saved.load("encoding")["chosen"])
         if stage == "sources":
             saved.save("sources", load_sources(settings))
         elif stage == "tables":
-            saved.save("tables", build_player_game_tables(saved.load("sources"), settings))
+            saved.save("tables", choose_results_encoding(saved, settings) if with_results
+                       else build_player_game_tables(saved.load("sources"), settings))
         elif stage in ("count", "null"):
             if stage == "null":
                 tables = build_player_game_tables(saved.load("sources"), settings, NULL_SEED)
@@ -200,6 +265,9 @@ def main():
         elif stage == "checks":
             saved.save("checks", run_checks(saved.load("tables"), saved.load("sources"), settings, saved.load("count"),
                                             saved.load("space"), saved.load("final")))
+            if with_results:
+                saved.save("results_checks", run_results_checks(saved, style, settings, saved.load("count"),
+                                                                saved.load("space"), saved.load("final")))
         elif stage == "sensitivity":
             saved.save("sensitivity", run_sensitivity(saved, settings, saved.load("count"), saved.load("space"),
                                                       saved.load("final")))
@@ -207,7 +275,7 @@ def main():
             saved.save("redraws", run_redraws(saved, settings, saved.load("count"), saved.load("space"), saved.load("final")))
         elif stage == "reports":
             from output.write_reports import write_reports
-            write_reports(saved, settings, load_player_names(), REPORTS_DIRECTORY)
+            write_reports(saved, settings, load_player_names(), reports, style)
         print(f"{stage}: {time.time() - started:.0f} seconds", flush=True)
 
 

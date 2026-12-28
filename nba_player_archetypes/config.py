@@ -9,6 +9,7 @@ from pathlib import Path
 PROJECT_DIRECTORY = Path(__file__).resolve().parent
 SOURCE_DIRECTORY = PROJECT_DIRECTORY / "data" / "cache"
 REPORTS_DIRECTORY = PROJECT_DIRECTORY / "reports"
+RESULTS_REPORTS_DIRECTORY = REPORTS_DIRECTORY / "style_and_results"
 SEASONS = (2020, 2021, 2022, 2023, 2024, 2025)
 RANDOM_SEED = 20261228
 
@@ -27,6 +28,10 @@ class EventDefinitions:
         "shoots": ("actionType", "subType", "descriptor_first", "descriptor_second", "descriptor_third", "location", "context"),
         "blocks": ("actionType", "subType", "descriptor_first", "descriptor_second", "descriptor_third", "location", "context"),
         "assists": ("actionType", "subType", "descriptor_first", "descriptor_second", "descriptor_third", "location", "context"),
+        # The next three reveal results and are filled only with `include_results`.
+        "is_blocked": ("actionType", "subType", "descriptor_first", "descriptor_second", "descriptor_third", "location", "context"),
+        "rebounds_own_miss": ("subType", "missed_actionType", "missed_subType", "location", "context"),
+        "shoots_free_throw": ("actionType", "subType", "descriptor"),
         "rebounds": ("subType", "missed_actionType", "missed_subType", "location", "context"),
         "turns_over": ("actionType", "subType", "descriptor"),
         "steals": ("actionType", "subType", "descriptor"),
@@ -41,6 +46,13 @@ class EventDefinitions:
     location_cell_feet: float = 8.0
     minimum_events_per_season: int = 400       # average per season, else back off
     maximum_make_rate_gap: float = 0.10        # result-leakage limit, see README
+    include_results: bool = False              # the style-and-results version, see data/results.py
+    results_encoding: str = "made and missed"
+    shuffle_results_seed: int | None = None    # a check: deal makes out at random, keep style
+
+
+# Tags that reveal a result. Used as context only with `include_results`.
+RESULT_CONTEXT_TAGS = ("defensivegoaltending", "1freethrow", "2freethrow", "3freethrow")
 
 
 EXCLUDED_CONTEXT = {
@@ -100,3 +112,8 @@ class Settings:
 
     def with_events(self, **changes):
         return replace(self, events=replace(self.events, **changes))
+
+    def with_results(self):
+        """Style and results together: nothing is merged or left out for revealing a make."""
+        return self.with_events(include_results=True, maximum_make_rate_gap=float("inf"),
+                                context_tags=self.events.context_tags + RESULT_CONTEXT_TAGS)

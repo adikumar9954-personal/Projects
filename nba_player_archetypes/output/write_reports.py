@@ -7,8 +7,9 @@ from scipy.optimize import linear_sum_assignment
 
 from models.learned_distance import squared_distances
 from models.player_profiles import feature_names
-from models.validation import nearest_neighbours
-from output.archetype_names import NAMES_BY_ANCHOR_PLAYER_SEASON
+from models.results_checks import compare_with_style_only
+from models.validation import blend_overlap, nearest_neighbours
+from output.archetype_names import NAMES_BY_ANCHOR_PLAYER_SEASON, NAMES_WITH_RESULTS_BY_ANCHOR_PLAYER_SEASON
 from output.plain_language import describe_feature
 from output.report_page import write_report_page
 
@@ -91,11 +92,11 @@ def evidence_text(entry):
     return f"{entry['plain']} ({entry['standard_deviations_from_average']:+.1f} SD)"
 
 
-def name_archetypes(closest_rows, players):
+def name_archetypes(closest_rows, players, names_by_anchor=NAMES_BY_ANCHOR_PLAYER_SEASON):
     names = []
     for index, rows in enumerate(closest_rows):
         near = {(players.full_name.iloc[row], int(players.season.iloc[row])) for row in rows}
-        found = [name for anchor, name in NAMES_BY_ANCHOR_PLAYER_SEASON.items() if anchor in near]
+        found = [name for anchor, name in names_by_anchor.items() if anchor in near]
         names.append(found[0] if len(found) == 1 else f"Archetype {index + 1}")
     return names if len(set(names)) == len(names) else [f"Archetype {index + 1}" for index in range(len(names))]
 
@@ -118,7 +119,39 @@ def compare_with_runner_up(count_result, runner_up, blends, names, players, fitt
                                            for column in extra]}
 
 
-def write_reports(saved, settings, full_names, directory):
+def closest_fifteen(final, fitted_rows):
+    distances = squared_distances(final["fit"].archetype_coordinates, final["distance_space"].coordinates)
+    return [fitted_rows[np.argsort(row)[:15]] for row in distances]
+
+
+def results_section(saved, style, players, names, blends, space):
+    """What makes and misses changed, compared with the style-only archetypes."""
+    other, other_space = style.load("final"), style.load("space")
+    other_names = name_archetypes(closest_fifteen(other, np.flatnonzero(other_space.fitted)), players)
+    both = space.fitted & other_space.fitted
+    # What the new blend would be if style alone decided it; the gap is what results did.
+    link = np.linalg.lstsq(other["blends"][both], blends[both], rcond=None)[0]
+    expected = np.maximum(other["blends"] @ link, 0)
+    expected /= expected.sum(1, keepdims=True)
+    changed = 1 - blend_overlap(blends, expected)
+    changers, seen = [], set()
+    for row in np.argsort(-np.where(both & (space.possessions >= 4000), changed, -1)):
+        if players.player_id[row] in seen:
+            continue
+        seen.add(players.player_id[row])
+        gap = blends[row] - expected[row]
+        changers.append({"full_name": players.full_name[row], "season": season_label(int(players.season[row])),
+                         "share_changed": float(changed[row]), "more": names[gap.argmax()], "more_by": float(gap.max()),
+                         "less": names[gap.argmin()], "less_by": float(-gap.min())})
+        if len(changers) == 12:
+            break
+    comparison = compare_with_style_only(blends, other["blends"], both, other_names)
+    comparison["average_share_of_blend_changed_by_results"] = float(changed[both].mean())
+    comparison["most_changed_players"] = changers
+    return {**saved.load("results_checks"), "compared_with_style_only": comparison}
+
+
+def write_reports(saved, settings, full_names, directory, style=None):
     tables, space, final = saved.load("tables"), saved.load("space"), saved.load("final")
     count_result, checks = saved.load("count"), saved.load("checks")
     null, sensitivity, redraws = saved.load("null"), saved.load("sensitivity"), saved.load("redraws")
@@ -127,8 +160,9 @@ def write_reports(saved, settings, full_names, directory):
     fitted_rows = np.flatnonzero(space.fitted)
     cell_feet = settings.events.location_cell_feet
 
-    archetype_distances = squared_distances(final["fit"].archetype_coordinates, final["distance_space"].coordinates)
-    names = name_archetypes([fitted_rows[np.argsort(row)[:15]] for row in archetype_distances], players)
+    with_results = settings.events.include_results
+    names = name_archetypes(closest_fifteen(final, fitted_rows), players,
+                            NAMES_WITH_RESULTS_BY_ANCHOR_PLAYER_SEASON if with_results else NAMES_BY_ANCHOR_PLAYER_SEASON)
     closest = closest_players(final, fitted_rows, players, 12)
     evidence = archetype_evidence(tables, space, final, cell_feet)
     blends = final["blends"]
@@ -210,6 +244,9 @@ def write_reports(saved, settings, full_names, directory):
                                    "being blocked (misses only)", "rebounds of one's own miss (misses only)"]},
         "requested_players": requested,
     }
+    if with_results:                       # nothing is left out for revealing a make
+        everything.pop("event_word_result_leakage")
+        everything["makes_and_misses"] = results_section(saved, style, players, names, blends, space)
     everything = _json_ready(everything)
     (directory / "validation_checks.json").write_text(json.dumps(everything, indent=1, ensure_ascii=False, allow_nan=False))
 

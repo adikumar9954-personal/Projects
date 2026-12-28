@@ -29,6 +29,27 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 | Driving forward who draws fouls | Zion Williamson, Jaime Jaquez Jr., Pascal Siakam |
 | Hook- and jump-shooting big man | Nikola Jokić, Alperen Sengun, Nikola Vučević |
 
+## Version with makes and misses
+
+`python run.py --include-results` repeats everything with results added: every shot and free throw split
+into made and missed, own shots blocked, rebounds of one's own miss, and how opponents shoot when guarded,
+relative to those shooters' usual. Reports are in `reports/style_and_results/`.
+
+- **It finds the same nine archetypes** (blend correlations 0.94 to 1.00 with the style-only ones), so they
+  keep their names. The blend changes by 9% on average. The rule picks nine in 77% of reruns.
+- **Accuracy hardly affects who is close to whom.** Players differ far more, and more repeatably, in which
+  shots they take. Only free-throw accuracy clearly beats a control with shuffled makes.
+- **Example:** among players at least half "spot-up three-point shooter", the best and worst quarters shot
+  44% and 33% on threes in odd games but 40% and 37% in even games, and get nearly the same blend.
+- **Guarding results mostly follow the player.** Opponents' two-point accuracy correlates 0.49 from one
+  season to the next for players who stayed and 0.42 for players who changed teams. Opponents' threes are
+  nearly all luck.
+- **Stable, with one weak spot.** Relearning the distance gives a worst match of 0.98 in six tries, and the
+  other changes tested stay at 0.98 or above. Without any defensive assignments it falls to 0.32 (0.68 for style only).
+- It uses 2,407 player-seasons rather than 2,683, because reliable profiles need 1,508 possessions, not 807.
+- **Recommendation:** keep the style-only nine. To tell good from poor players of one kind, rate results
+  separately beside the blend.
+
 ## Method
 
 1. **Events become words** (`data/event_vocabulary.py`). Raw fields are crossed mechanically; combinations
@@ -96,6 +117,7 @@ profile with correlation 0.04, and teammates' luck with 0.09.
 
     pip install -r requirements.txt
     python run.py                      # about 50 minutes on 4 cores
+    python run.py --include-results    # with makes and misses; needs the run above first
     python run.py --stages reports     # rewrite reports from saved stages
     python -m pytest
 

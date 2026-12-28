@@ -5,7 +5,9 @@ import numpy as np
 
 SHOT_NAMES = {"DUNK": "dunks", "Layup": "layups", "Hook": "hook shots", "Jump Shot": "jump shots"}
 CONTEXT_NAMES = {"fastbreak": "on fast breaks", "2ndchance": "after offensive rebounds",
-                 "fromturnover": "after turnovers", "inpenalty": "in the penalty"}
+                 "fromturnover": "after turnovers", "inpenalty": "in the penalty",
+                 "1freethrow": "with one free throw", "2freethrow": "with two free throws",
+                 "3freethrow": "with three free throws", "defensivegoaltending": "counted for goaltending"}
 TURNOVER_NAMES = {"bad pass": "bad-pass turnovers", "lost ball": "lost-ball turnovers", "offensive foul": "offensive-foul turnovers",
                   "out-of-bounds": "out-of-bounds turnovers", "traveling": "traveling violations", "backcourt": "backcourt violations"}
 
@@ -41,6 +43,16 @@ def _shot(parts, cell_feet):
 
 def describe_event(name, cell_feet):
     role, *parts = name.split(" | ")
+    if parts[-1:] in (["made"], ["missed"]):
+        return f"{parts[-1]} {describe_event(' | '.join([role] + parts[:-1]), cell_feet)}"
+    if role == "shoots_free_throw":
+        trip = [part for part in parts[1:] if part != "technical"]
+        return ("technical " if "technical" in parts else "") + "free throws" + (f" ({', '.join(trip)})" if trip else "")
+    if role == "is_blocked":
+        return "own " + _shot(parts, cell_feet) + " that were blocked"
+    if role == "rebounds_own_miss":
+        kind, *missed = parts
+        return "rebounds of their own missed " + (_shot(missed, cell_feet) if missed else "shots")
     if role == "shoots":
         return _shot(parts, cell_feet)
     if role == "blocks":
@@ -68,6 +80,9 @@ def describe_feature(name, cell_feet):
         return f"guards opponents with many {text}"
     if group == "share of own makes that were assisted":
         return f"share of made {_shot(item.split(' | '), cell_feet).replace('set threes', 'threes')} that were assisted"
+    if group == "opponents' results when guarded":
+        result, value = item.split(" ")
+        return f"opponents' {result} {'threes' if value == '3pt' else 'twos'} when guarded, against their usual"
     if group == "guarding pattern":
         return item
     return describe_event(item, cell_feet)

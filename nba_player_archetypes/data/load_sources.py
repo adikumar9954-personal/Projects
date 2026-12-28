@@ -14,6 +14,8 @@ PLAY_BY_PLAY_COLUMNS = [
 # models/validation.py re-checks that against play-by-play attempts and blocks.
 MATCHUP_COLUMNS = ["game_id", "home_team_id", "team_id", "person_id", "matchups_person_id", "partial_possessions"]
 MATCHUP_DIRECTION_CHECK_COLUMNS = ["matchup_field_goals_attempted", "matchup_blocks"]
+# Read always, used only by the style-and-results version.
+MATCHUP_RESULT_COLUMNS = ["matchup_field_goals_made", "matchup_three_pointers_made", "matchup_three_pointers_attempted"]
 
 
 def _stream_csv(archive_path, columns):
@@ -36,7 +38,7 @@ def load_play_by_play(season):
 
 def load_matchups(season):
     matchups = _stream_csv(SOURCE_DIRECTORY / f"matchups_{season}.tar.xz",
-                           MATCHUP_COLUMNS + MATCHUP_DIRECTION_CHECK_COLUMNS
+                           MATCHUP_COLUMNS + MATCHUP_DIRECTION_CHECK_COLUMNS + MATCHUP_RESULT_COLUMNS
                            + ["switches_on", "matchup_potential_assists"])
     matchups.insert(0, "season", season)
     return matchups.rename(columns={

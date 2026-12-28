@@ -10,7 +10,9 @@ def feature_names(tables):
             + [f"share of teammates' made shots: {name}" for name in tables.assist_word_names]
             + [f"share of own makes that were assisted: {name}" for name in tables.assisted_type_names]
             + [f"guards players who: {name}" for name in tables.guarded_type_names]
-            + [f"guarding pattern: {name}" for name in tables.guarding_pattern_names])
+            + [f"guarding pattern: {name}" for name in tables.guarding_pattern_names]
+            + [f"makes above league average: {name}" for name in tables.extra_make_names]
+            + [f"opponents' results when guarded: {name}" for name in tables.opponent_result_names])
 
 
 def _shrunk_rates(counts, exposure, seasons, prior):
@@ -42,6 +44,11 @@ def build_profiles(tables, settings, game_weights=None):
                             settings.prior_matchup_possessions)
     # Square roots even out the noise of rare and common events.
     features = np.hstack([np.sqrt(100 * event_rates), np.sqrt(100 * assist_rates), assisted_share, guarded, pattern])
+    if tables.extra_make_names:
+        extra = total(tables.extra_make_sums) / (possessions + settings.prior_possessions)[:, None]
+        features = np.hstack([features, 100 * extra])
+    if tables.opponent_result_names:
+        features = np.hstack([features, 100 * total(tables.opponent_result_sums) / shrink])
     return features, possessions
 
 

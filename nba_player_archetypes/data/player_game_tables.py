@@ -1,5 +1,5 @@
 """Additive player-by-game tables, so any subset of games can be summed into a profile."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -8,6 +8,7 @@ from scipy import sparse
 
 from config import SEASONS
 from data.event_vocabulary import SHOT_ACTIONS, build_event_words, build_role_events
+from data.results import OPPONENT_RESULTS, opponent_result_sums, usual_results
 from data.load_sources import (load_matchups, load_play_by_play, load_possessions,
                                load_shared_floor_possessions, load_starts)
 
@@ -42,6 +43,11 @@ class PlayerGameTables:
     guarding_pattern_sums: np.ndarray
     matchup_possessions: np.ndarray
     result_leakage: pd.DataFrame
+    # Filled only in the style-and-results version.
+    extra_make_names: list = field(default_factory=list)
+    extra_make_sums: sparse.csr_matrix = None        # makes above the league average for the same shot word
+    opponent_result_names: list = field(default_factory=list)
+    opponent_result_sums: np.ndarray = None          # when guarded, minus what the same shooters usually do
 
 
 def load_sources(settings):
@@ -163,7 +169,7 @@ def build_player_game_tables(sources, settings, shuffle_seed=None):
         group = words.season.values * 2 + is_assist
         order = np.argsort(group, kind="stable")
         shuffled = np.lexsort((random.random(len(words)), group))
-        for column in ("word", "general_word", "role"):
+        for column in ("word", "general_word", "role", *(["extra_makes"] if "extra_makes" in words else [])):
             values = words[column].values.copy()
             values[order] = values[shuffled]
             words[column] = values
@@ -199,7 +205,8 @@ def build_player_game_tables(sources, settings, shuffle_seed=None):
     offensive = words[words.role.isin(OFFENSIVE_ROLES)]
     tendencies, guarded_names = _opponent_tendencies(
         player_games, player_seasons, offensive.general_word, offensive.row.values, settings.prior_possessions)
-    matchups = sources.matchups
+    matchups, with_results = sources.matchups, settings.events.include_results
+    usual = usual_results(matchups) if with_results else None
     if shuffle_seed is not None:
         # Within a game, each defender keeps his matchup sizes but gets random opponents.
         matchups = matchups.copy()
@@ -213,8 +220,20 @@ def build_player_game_tables(sources, settings, shuffle_seed=None):
                                     as_index=False).partial_possessions.sum()
     guarded, pattern, matchup_total = _guarding_tables(matchups, sources.shared_floor, tendencies, lookup, player_games, row_count)
 
+    result_tables = {}
+    if with_results:
+        luck_seed = settings.events.shuffle_results_seed if shuffle_seed is None else shuffle_seed
+        luck = None if luck_seed is None else np.random.default_rng([luck_seed, 3])
+        result_tables = {"opponent_result_names": list(OPPONENT_RESULTS),
+                         "opponent_result_sums": opponent_result_sums(matchups, usual, lookup, row_count, luck)}
+        scored = event_rows[(event_rows.extra_makes.fillna(0) != 0) & (event_rows.row >= 0) & event_rows.word.notna()]
+        if len(scored):
+            codes, names = pd.factorize(scored.word, sort=True)
+            result_tables.update(extra_make_names=list(names), extra_make_sums=sparse.csr_matrix(
+                (scored.extra_makes.values, (scored.row.values, codes)), shape=(row_count, len(names))))
+
     return PlayerGameTables(
         player_games, player_seasons, word_names, word_counts, assist_word_names, assist_counts, teammate_made,
         type_names, own_made, own_assisted, guarded_names, guarded,
         ["variety of opponent types guarded"],
-        pattern, matchup_total, leakage)
+        pattern, matchup_total, leakage, **result_tables)
