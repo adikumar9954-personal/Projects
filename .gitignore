@@ -34,3 +34,7 @@ nba_valuation/data/cache/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ── nba_player_archetypes ────────────────────────────────────────────────────
+# Downloaded play-by-play and matchup archives, and derived tables
+nba_player_archetypes/data/cache/

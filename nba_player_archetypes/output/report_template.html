@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA player archetypes</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--accent:#257de0;--low:#cce3fd;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--accent:#338ced;--low:#0e3d7e;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:44px 0 6px}h3{font-size:17px;margin:0}
+p{margin:6px 0 12px;max-width:70ch}.quiet{color:var(--ink2);font-size:14px}
+.tiles,.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.cards{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.box{background:var(--surface);border:1px solid var(--grid);border-radius:10px;padding:14px;min-width:0}
+.tile b{display:block;font-size:26px;font-weight:600}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px;flex:none}
+.box h4{font-size:14px;margin:12px 0 2px}.box ul{margin:0;padding-left:18px;font-size:14px}.box li{margin:2px 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;max-width:100%;min-width:0}
+input{flex:1 1 200px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin:8px 0}
+.row{padding:10px 0;border-top:1px solid var(--grid)}.row:first-child{border-top:0}
+.row .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{display:flex;gap:2px;height:8px;margin:6px 0}.bar span{border-radius:4px;min-width:2px}
+.row .mix{font-size:14px;color:var(--ink2)}
+canvas,svg{display:block;width:100%;touch-action:pan-y}
+#tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;font-size:13px;display:none;max-width:250px;z-index:5}
+#tip b{display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;margin:10px 0}
+#knowledge li{margin:8px 0;max-width:75ch}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>What kinds of NBA players are there?</h1>
+<p id="intro"></p>
+<div class="tiles" id="tiles"></div>
+
+<h2>The archetypes</h2>
+<p>Each archetype is an extreme mix of real players. The names were written last, from the evidence shown. “1.0×” means the same rate as the average player; SD means standard deviations from average. “Set” threes are those not tagged as pull-up, step-back or running. Distances are approximate because the court is cut into squares.</p>
+<div class="cards" id="cards"></div>
+
+<h2>Look up a player</h2>
+<p>Every player is a blend that adds to 100%. “Moves by” is how much of the blend typically changes when their games are redrawn at random: small is certain, large is not.</p>
+<div class="controls"><input id="search" type="search" placeholder="Player name" aria-label="Player name"><select id="season" aria-label="Season"></select><select id="order" aria-label="Sort by"></select></div>
+<div class="legend" id="legend"></div>
+<div class="box" id="rows"></div>
+<p class="quiet" id="shown"></p><button id="more">Show more</button>
+
+<h2>A map of the distances</h2>
+<p id="mapnote"></p>
+<div class="controls"><select id="shade" aria-label="Shade by archetype"></select><input id="find" type="search" placeholder="Highlight a player" aria-label="Highlight a player"></div>
+<div class="box"><canvas id="map" height="460" role="img" aria-label="Two-dimensional map of player-seasons"></canvas></div>
+<p class="quiet">Darker (in dark mode, brighter) dots hold more of the chosen archetype. Rings with numbers mark the archetypes, numbered as in the cards above.</p>
+
+<h2>Why this number of archetypes</h2>
+<p id="countnote"></p>
+<div class="cards"><div class="box"><h3>Fit to distances not used in fitting</h3><p class="quiet">Share of variation explained, held-out players and games</p><svg id="fit" viewBox="0 0 440 230" role="img"></svg></div>
+<div class="box"><h3>Stability when players are resampled</h3><p class="quiet">Correlation of blends; line is the average, dots the least stable archetype</p><svg id="stable" viewBox="0 0 440 230" role="img"></svg></div></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table id="counttable"></table></div></details>
+
+<h2>How we know, and what we don't</h2>
+<div id="knowledge"></div>
+<details><summary>Results when one choice is changed</summary><div class="scroll"><table id="variants"></table></div></details>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__REPORT_DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),C=D.checks,K=D.names.length,$=id=>document.getElementById(id);
+const pct=(x,d=0)=>(100*x).toFixed(d)+'%',season=s=>s+'-'+String((s+1)%100).padStart(2,'0');
+function el(tag,text,parent,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e}
+function key(i,parent){const k=el('span',null,parent,'key');k.style.background=`var(--s${i+1})`;return k}
+const tip=$('tip');function showTip(x,y,head,body){tip.replaceChildren();el('b',head,tip);el('span',body,tip);tip.style.display='block';tip.style.left=Math.max(6,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(6,y-tip.offsetHeight-12)+'px'}
+const hideTip=()=>tip.style.display='none';
+const mix=w=>w.map((v,i)=>[v,i]).filter(a=>a[0]>=5).sort((a,b)=>b[0]-a[0]).map(a=>a[0]+'% '+D.names[a[1]]).join(' · ');
+
+const N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
+$('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. It was not given shooting percentages, points, position, height, team results or reputation. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
+for(const [v,t] of [[K,'archetypes, chosen by a rule written in advance'+(N.clear_winner?'':`; not a clear winner over ${N.runner_up}`)],[pct(ID.rate),`of unseen players matched to their own other half-season (chance: ${pct(ID.chance,1)})`],[C.counts.used_to_find_archetypes.toLocaleString('en-US'),`player-seasons used, from ${C.counts.distinct_players_used} players, 2020-21 to 2025-26`],[pct(DI.share_of_players_above_80_percent_one_archetype),'of those are nearly pure examples (above 80% one archetype)']]){const t1=el('div',null,$('tiles'),'box tile');el('b',v,t1);el('span',t,t1,'quiet')}
+
+const ev=e=>e.times_average!=null?`${e.plain}: ${e.times_average.toFixed(1)}×`:e.share!=null?`${e.plain}: ${pct(e.share)} vs ${pct(e.average_share)}`:`${e.plain}: ${e.standard_deviations_from_average>0?'+':'−'}${Math.abs(e.standard_deviations_from_average).toFixed(1)} SD`;
+D.names.forEach((name,i)=>{const c=el('article',null,$('cards'),'box'),h=el('h3',null,c);key(i,h);h.append(`${i+1}. ${name}`);el('p',`${pct(D.average_share[i])} of the average player`,c,'quiet');
+for(const [title,list] of [['Much more than average',D.evidence[i].more],['Much less than average',D.evidence[i].less]]){el('h4',title,c);const u=el('ul',null,c);list.slice(0,title.includes('more')?8:4).forEach(e=>el('li',ev(e),u))}
+el('h4','Closest players',c);el('p',D.closest[i].slice(0,8).map(p=>`${p.n} (${p.s})`).join(', '),c,'quiet');
+const l=el('span',null,$('legend'));key(i,l);l.append(name)});
+
+const seasons=[...new Set(D.players.map(p=>p[1]))].sort((a,b)=>b-a);
+const opt=(s,v,t)=>{const o=el('option',t,s);o.value=v};
+opt($('season'),'','All seasons');seasons.forEach(s=>opt($('season'),s,season(s)));$('season').value=seasons[0];
+opt($('order'),'p','Most possessions');opt($('order'),'n','Name');D.names.forEach((n,i)=>opt($('order'),i,'Most: '+n));
+let limit=20;const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function rows(){const q=plain($('search').value.trim()),s=$('season').value,o=$('order').value;
+let list=D.players.filter(p=>(!s||p[1]==s)&&(!q||plain(p[0]).includes(q))&&(o==='p'||o==='n'||p[5]));
+list.sort(o==='p'?(a,b)=>b[2]-a[2]:o==='n'?(a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]:(a,b)=>b[3][o]-a[3][o]);
+const box=$('rows');box.replaceChildren();if(!list.length)el('p','No player matches. Try another season or spelling.',box);
+list.slice(0,limit).forEach(p=>{const r=el('div',null,box,'row'),t=el('div',null,r,'top');el('strong',`${p[0]}, ${season(p[1])}`,t);el('span',`moves by ${p[4]}%`+(p[5]?'':' · few possessions, treat with care'),t,'quiet');
+const b=el('div',null,r,'bar');b.setAttribute('role','img');b.setAttribute('aria-label',mix(p[3]));p[3].forEach((v,i)=>{if(v<1)return;const g=el('span',null,b);g.style.cssText=`flex:${v} 0 0;background:var(--s${i+1})`;g.onpointermove=e=>showTip(e.clientX,e.clientY,v+'%',D.names[i]);g.onpointerleave=hideTip});el('div',mix(p[3]),r,'mix')});
+$('shown').textContent=`Showing ${Math.min(limit,list.length)} of ${list.length.toLocaleString('en-US')} player-seasons`;$('more').hidden=limit>=list.length}
+for(const id of ['search','season','order'])$(id).addEventListener('input',()=>{limit=20;rows()});$('more').onclick=()=>{limit+=40;rows()};rows();
+
+$('mapnote').textContent=`This is only a picture. Flattening everything to two directions keeps ${pct(D.map_share)} of the variation in distance, so players who look close here can be far apart in the full comparison. Nothing was calculated from it.`;
+D.names.forEach((n,i)=>opt($('shade'),i,`Shade by: ${i+1}. ${n}`));
+const mapped=D.players.filter(p=>p[5]),map=$('map');let screen=[];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function drawMap(){const w=map.clientWidth,h=w<560?380:460,r=devicePixelRatio||1;map.width=w*r;map.height=h*r;map.style.height=h+'px';const g=map.getContext('2d');g.scale(r,r);
+const all=D.map_players.concat(D.map_archetypes),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+const X=v=>18+(v-x0)/(x1-x0)*(w-36),Y=v=>h-18-(v-y0)/(y1-y0)*(h-36),k=+$('shade').value||0,a=hex(css('--grid')),b=hex(css('--accent')),q=plain($('find').value.trim());
+screen=D.map_players.map(p=>[X(p[0]),Y(p[1])]);const order=screen.map((_,i)=>i).sort((i,j)=>mapped[i][3][k]-mapped[j][3][k]);
+for(const i of order){const t=Math.sqrt(mapped[i][3][k]/100);g.fillStyle=`rgb(${a.map((v,c)=>Math.round(v+(b[c]-v)*(0.12+0.88*t)))})`;g.beginPath();g.arc(...screen[i],3.2,0,7);g.fill()}
+if(q.length>2)screen.forEach((p,i)=>{if(plain(mapped[i][0]).includes(q)){g.strokeStyle=css('--ink');g.lineWidth=2;g.beginPath();g.arc(...p,7,0,7);g.stroke()}});
+g.font='600 13px system-ui';g.textAlign='center';g.textBaseline='middle';D.map_archetypes.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);g.fillStyle=css('--surface');g.strokeStyle=css('--ink');g.lineWidth=1.5;g.beginPath();g.arc(x,y,11,0,7);g.fill();g.stroke();g.fillStyle=css('--ink');g.fillText(i+1,x,y)})}
+map.addEventListener('pointermove',e=>{const b=map.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=-1,d=400;screen.forEach((p,i)=>{const v=(p[0]-x)**2+(p[1]-y)**2;if(v<d){d=v;best=i}});best<0?hideTip():showTip(e.clientX,e.clientY,`${mapped[best][0]}, ${season(mapped[best][1])}`,mix(mapped[best][3]))});map.addEventListener('pointerleave',hideTip);
+$('shade').addEventListener('input',drawMap);$('find').addEventListener('input',drawMap);addEventListener('resize',drawMap);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',drawMap);drawMap();
+
+const NS='http://www.w3.org/2000/svg';function s(p,t,a,text){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;p.append(e);return e}
+function chart(id,lines,lo,hi,ticks,label){const g=$(id),c=N.curve,X=n=>40+(n-c[0].count)/(c[c.length-1].count-c[0].count)*380,Y=v=>200-(v-lo)/(hi-lo)*180;g.setAttribute('aria-label',label);
+ticks.forEach(t=>{s(g,'line',{x1:40,x2:425,y1:Y(t),y2:Y(t),stroke:'var(--grid)'});s(g,'text',{x:34,y:Y(t)+4,'text-anchor':'end','font-size':11,fill:'var(--ink2)'},t.toFixed(2))});
+s(g,'line',{x1:X(K),x2:X(K),y1:20,y2:200,stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'});s(g,'text',{x:X(K),y:13,'text-anchor':'middle','font-size':12,fill:'var(--ink)'},`${K} chosen`);
+c.forEach(r=>s(g,'text',{x:X(r.count),y:217,'text-anchor':'middle','font-size':11,fill:'var(--ink2)'},r.count));
+for(const [f,line] of lines){if(line)s(g,'polyline',{points:c.map(r=>X(r.count)+','+Y(r[f])).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-linejoin':'round'});c.forEach(r=>s(g,'circle',{cx:X(r.count),cy:Y(r[f]),r:4,fill:line?'var(--accent)':'var(--ink2)',stroke:'var(--surface)','stroke-width':2}))}
+c.forEach(r=>{const z=s(g,'rect',{x:X(r.count)-14,y:0,width:28,height:210,fill:'transparent',tabindex:0});const f=e=>{const b=z.getBoundingClientRect();showTip(b.left,b.top+60,`${r.count} archetypes`,lines.map(l=>`${l[2]} ${r[l[0]].toFixed(3)}`).join(', ')+(r.eligible?', passes stability':', fails stability'))};z.onpointermove=f;z.onfocus=f;z.onpointerleave=z.onblur=hideTip})}
+chart('fit',[['held_out_distance_fit',1,'fit']],.84,.94,[.84,.86,.88,.9,.92,.94],'Held-out fit by number of archetypes');
+chart('stable',[['average_stability',1,'average'],['worst_archetype_stability',0,'least stable']],0,1,[0,.25,.5,.75,1],'Stability by number of archetypes');
+const votes=N.share_of_bootstrap_votes;
+$('countnote').textContent=`The rule, fixed before looking at any player: discard numbers whose archetypes change when players are resampled, then take the smallest whose fit is as good as the best survivor's, within normal error. It picks ${K}. `+(N.clear_winner?'':`This is not a clear winner. Rerunning the rule on resampled results picks ${K} in ${pct(votes[K])} of reruns and ${N.runner_up} in ${pct(votes[N.runner_up])}; 80% was the bar for “clear”. `)+`Three archetypes already explain most of the picture, and the gain after that is gradual.`;
+function table(id,head,body){const t=$(id),h=el('tr',null,el('thead',null,t));head.forEach(x=>el('th',x,h));const b=el('tbody',null,t);body.forEach(r=>{const q=el('tr',null,b);r.forEach(x=>el('td',x,q))})}
+table('counttable',['Archetypes','Held-out fit','Average stability','Least stable archetype','Passes stability'],N.curve.map(r=>[r.count,r.held_out_distance_fit.toFixed(3),r.average_stability.toFixed(3),r.worst_archetype_stability.toFixed(3),r.eligible?'yes':'no']));
+table('variants',['Change','Self-match rate','Distance correlation','Blend correlation, average','Blend correlation, worst'],C.sensitivity.map(v=>[v.variant,pct(v.self_identification_held_out,1),v.distance_correlation_with_main_run.toFixed(3),v.average_blend_correlation.toFixed(3),v.worst_blend_correlation.toFixed(3)]));
+
+const RD=C.distance_relearned_from_other_players.runs,bad=n=>RD.filter(r=>r.count===n&&r.worst<.75).length,runs=RD.filter(r=>r.count===K).length,wr=n=>Math.min(...RD.filter(r=>r.count===n).map(r=>r.worst)).toFixed(2),RU=N.runner_up_compared;
+const B=C.blend_agreement,G=C.contamination,R=C.result_leakage_by_player,Z=C.null_comparison,U=C.small_sample_bias,NC=Z.curve.find(r=>r.count===K),MC=N.curve.find(r=>r.count===K),worst=C.sensitivity.reduce((a,b)=>a.worst_blend_correlation<b.worst_blend_correlation?a:b);
+function block(title,items){el('h3',title,$('knowledge')).style.marginTop='18px';const u=el('ul',null,$('knowledge'));items.filter(Boolean).forEach(t=>el('li',t,u))}
+block('What supports it',[
+`Styles are personal and repeatable. An unseen player's odd-numbered games point to their own even-numbered games ${pct(ID.rate)} of the time, out of about ${Math.round(1/ID.chance)} candidates.`,
+`Blends repeat. Odd and even games give ${pct(B.odd_versus_even_games_players_not_used_for_learning.average_blend_overlap)} the same blend for unseen players, against ${pct(B.odd_versus_even_games_players_not_used_for_learning.average_overlap_of_random_pairs)} for random pairs. The next season gives ${pct(B.consecutive_seasons.average_blend_overlap)}.`,
+`No single season drives it. Leaving out any season gives nearly the same archetypes (lowest correlation ${Math.min(...C.leave_one_season_out.map(x=>x.worst)).toFixed(3)}).`,
+`Shuffled data, which keeps only how much each player does, does worse: a ${pct(Z.self_identification.among_all_players_of_the_season.rate)} self-match rate, and a held-out fit of ${NC.held_out_distance_fit.toFixed(2)} at ${K} archetypes against ${MC.held_out_distance_fit.toFixed(2)} for real players.`]);
+block('What weakens it',[
+`The set of ${K} is more fragile than the rule could see. The rule kept the learned distance fixed. When the distance was relearned from other random halves of the players, ${bad(K)} of ${runs} tries reorganised the ${K} archetypes (worst match ${wr(K)}); with ${N.runner_up} archetypes, ${bad(N.runner_up)} did (worst match ${wr(N.runner_up)}). This check was added afterwards, so it did not change the choice, but it is a point in favour of ${N.runner_up}.`,
+RU&&RU.archetypes_without_a_match.length?`With ${N.runner_up}, the extra archetype is typified by ${RU.archetypes_without_a_match[0].closest_players.slice(0,6).join(', ')}.`:'',
+`Removing opening tip-offs, which carry about 7% of the distance between players, also reorganises them (worst match ${C.sensitivity.find(v=>v.variant.startsWith('no jump')).worst_blend_correlation.toFixed(2)}). Tip-offs mostly mark which big man starts, so the split between the two rim-scoring big men partly reflects who starts. “${D.names[5]}” is the least dependable archetype. Using 9 does not fix this: its worst match without tip-offs is 0.17.`,
+`There are no clean groups. ${pct(DI.share_of_players_with_no_archetype_above_50_percent)} of players have no archetype above 50%. A smooth cloud with no corners at all is described almost as well by ${K} archetypes (${pct(DI.explained_share_smooth_cloud)} against ${pct(DI.explained_share_players)}). Treat archetypes as landmarks, not categories.`,
+`Similar players also have similar playing time (correlation ${G.playing_time.correlation_of_log_possessions_with_neighbours_average.toFixed(2)}). Part of that is real, since stars and reserves do different things, but some may come from having fewer games to measure.`,
+`When heavy-minute players are cut to about ${U.games_kept_worth_possessions.toLocaleString('en-US')} possessions, ${pct(U.average_blend_overlap)} of the blend survives.`,
+`Home scorekeepers leave a small mark. Teammates are ${G.teammates_home_games_only.ratio.toFixed(2)} times as likely as chance to be neighbours using home games, and ${G.teammates_road_games_only.ratio.toFixed(2)} times using road games.`]);
+block('What we cannot see',[
+`Passing volume is approximate. The file's potential-assist field is empty in every season, so passing is measured as the share of teammates' made shots a player assisted. Passes that led to misses are invisible.`,
+`Defence is thin. The switch counter is also empty. Defence here means whom a player guards, plus blocks, steals, fouls and rebounds, not how well or in what scheme they defend.`,
+`Screens, cuts without the ball, and passes that do not lead to a shot are not recorded.`,
+`Some shot labels depended on whether the shot went in, so they were merged into broader ones. A small link between shooting luck and profile remains (correlation ${R.own_shooting_luck_predicted_from_profile_change.toFixed(2)}; 0 would be none; for teammates' shooting luck it is ${R.teammates_shooting_luck_predicted_from_profile_change.toFixed(2)}).`]);
+</script>
+</body>
+</html>
