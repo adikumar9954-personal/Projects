@@ -5,14 +5,14 @@
  "share_of_possessions_used": 0.6216723149391479,
  "patterns": {
   "archetype + teammate's rating": {
-   "prediction_slope": -0.41495875272898886,
-   "prediction_slope_error": 1.2240787638395718,
-   "spread_of_lineup_predictions": 0.6219946169924206
+   "prediction_slope": 0.3164039299477235,
+   "prediction_slope_error": 1.2622956943607269,
+   "spread_of_lineup_predictions": 0.5707530810844598
   },
   "rating + teammate's rating": {
-   "prediction_slope": 1.7502303103299774,
-   "prediction_slope_error": 2.549728969915873,
-   "spread_of_lineup_predictions": 0.3312117830044755
+   "prediction_slope": -0.1972980927736605,
+   "prediction_slope_error": 1.9653296138624785,
+   "spread_of_lineup_predictions": 0.3824246666655962
   }
  }
 }

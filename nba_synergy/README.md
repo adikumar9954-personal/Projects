@@ -37,24 +37,26 @@ Real players are blends, so real duos see a fraction of this.
 
 ## Findings: does a better teammate change the fit?
 
-**Not shown.** Nine archetypes x five results ratings (from `../nba_player_archetypes`), 56 combinations, on top
-of player values and archetype pairs. None of the four patterns passed rules fixed beforehand
-(`models/rating_synergy_checks.py`), so there are no findings and no new duo list.
+**Not shown.** Nine archetypes x five results ratings (three-year rolling averages from `../nba_player_archetypes`),
+56 combinations, on top of player values and archetype pairs. None of the four patterns passed rules fixed
+beforehand (`models/rating_synergy_checks.py`), so there are no findings and no new duo list.
 
 | Pattern | Slope on unseen seasons | Shuffles beaten | Largest typical effect still possible |
 |---|---|---|---|
-| Archetype + teammate's shooting rating | -0.15 +/- 0.30 | 67% | 0.20 |
-| Shooting rating + teammate's shooting rating | -0.37 +/- 0.64 | 65% | 0.07 |
-| Archetype + teammate's defending rating | 0.77 +/- 0.41 | 97% | 0.60 |
-| Defending rating + teammate's defending rating | -5.0 +/- 4.6 | 22% | 0.40 |
+| Archetype + teammate's shooting rating | 0.04 +/- 0.36 | 61% | 0.20 |
+| Shooting rating + teammate's shooting rating | 0.88 +/- 0.64 | 87% | 0.09 |
+| Archetype + teammate's defending rating | 0.67 +/- 0.67 | 76% | 0.35 |
+| Defending rating + teammate's defending rating | -2.52 +/- 4.17 | 28% | 0.40 |
 
-Points per 100 possessions for a teammate one typical step better (threes: 2.4 makes per 100 attempts).
+Points per 100 possessions for a teammate one typical step better (threes: 2.2 makes per 100 attempts).
 
 - Good shooters still matter; their own value is counted. What is missing is a reliable sign that they help
   some archetypes more than others.
-- **Defense by archetype is a near miss** (needed 2 standard errors, got 1.9). Recheck with more seasons.
-- The seven archetype findings keep their direction with ratings in the model; six stay clearly nonzero.
-- Ratings come from a player's other seasons only, because this season's makes are part of this season's points.
+- **Ratings are taken as of the season before,** because this season's makes are part of this season's points.
+  2020-21 therefore has none, and the test covers the other five seasons.
+- **An earlier version had a defensive near miss** (slope 0.77 +/- 0.41, 97% of shuffles beaten, ratings pooled
+  from all other seasons). It did not hold up with three-year ratings.
+- The seven archetype findings keep their direction with ratings in the model; all stay clearly nonzero.
 
 ## Findings: hand-picked skills
 
