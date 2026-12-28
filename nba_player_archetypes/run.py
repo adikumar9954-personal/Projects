@@ -22,14 +22,14 @@ from config import PROJECT_DIRECTORY, REPORTS_DIRECTORY, RESULTS_REPORTS_DIRECTO
 from data.load_sources import load_player_names
 from data.player_game_tables import build_player_game_tables, load_sources
 from data.results import ENCODINGS
-from models import results_checks, validation
+from models import results_checks, results_ratings, validation
 from models.archetypal_analysis import DistanceSpace, fit_archetypes, match_archetypes
 from models.archetype_count import FittedPlayers, blends_from_distances, choose_count
 from models.learned_distance import squared_distances
 from models.player_profiles import build_profiles, feature_names
 from models.style_space import build_style_space
 
-STAGES = ("sources", "tables", "count", "final", "checks", "null", "sensitivity", "redraws", "reports")
+STAGES = ("sources", "tables", "count", "final", "checks", "null", "sensitivity", "redraws", "ratings", "reports")
 NULL_SEED = 1
 SHUFFLED_RESULTS_SEED = 2
 
@@ -121,6 +121,15 @@ def run_results_checks(saved, style, settings, count_result, space, final):
         "accurate_and_inaccurate_players": results_checks.accurate_and_inaccurate_players(shooting, final["blends"], fitted),
         "team_effects_on_defence": results_checks.team_effects_on_defence(space, tables, shooting, final["blends"]),
     }
+
+
+def run_ratings(tables, sources, blends, settings):
+    """How well each player shoots and defends shots, kept apart from the archetypes."""
+    shooting = results_checks.shooting_table(tables, sources)
+    chance = results_checks.shooting_table(tables, results_ratings.shuffled_sources(sources, SHUFFLED_RESULTS_SEED))
+    ratings, pulls = results_ratings.rate_players(shooting, len(tables.player_seasons))
+    return {"ratings": ratings, "half_believed_at": {name: pull.half_believed_at for name, pull in pulls.items()},
+            "checks": results_ratings.run_ratings_checks(shooting, chance, tables.player_seasons, blends, settings.random_seed)}
 
 
 def home_game_flags(tables, sources):
@@ -273,6 +282,8 @@ def main():
                                                       saved.load("final")))
         elif stage == "redraws":
             saved.save("redraws", run_redraws(saved, settings, saved.load("count"), saved.load("space"), saved.load("final")))
+        elif stage == "ratings" and not with_results:        # they sit beside the style-only blends
+            saved.save("ratings", run_ratings(saved.load("tables"), saved.load("sources"), saved.load("final")["blends"], settings))
         elif stage == "reports":
             from output.write_reports import write_reports
             write_reports(saved, settings, load_player_names(), reports, style)

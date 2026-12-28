@@ -29,6 +29,32 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 | Driving forward who draws fouls | Zion Williamson, Jaime Jaquez Jr., Pascal Siakam |
 | Hook- and jump-shooting big man | Nikola Jokić, Alperen Sengun, Nikola Vučević |
 
+## Results ratings beside the blend
+
+The archetype says what a player does. `reports/player_results_ratings.csv` says how well, in makes per 100
+attempts above an average player on the same shots (season, shot type, distance; on defence, the shooters'
+own usual percentage). Plus is always good. Archetypes never see these ratings.
+
+Each is pulled toward average by how much of it is luck, learned from how well odd games agree with even games.
+"Explained" is the share of next season's differences accounted for; below 0 is worse than calling everyone average.
+
+| Rating | Half believed at | Explained, raw | Explained, rating | Carries over: same team | Changed team |
+|---|---|---|---|---|---|
+| Free throws | 27 attempts | 33% | 57% | 0.93 +/- 0.03 | 0.94 +/- 0.04 |
+| Finishing at the rim | 103 | -19% | 28% | 0.96 +/- 0.04 | **0.64 +/- 0.07** |
+| Other two-point shooting | 109 | -38% | 24% | 0.89 +/- 0.06 | 0.86 +/- 0.07 |
+| Three-point shooting | 201 | -78% | 13% | 0.76 +/- 0.06 | 0.82 +/- 0.09 |
+| Defending two-point shots | 303 | -33% | 23% | 0.92 +/- 0.05 | 0.86 +/- 0.08 |
+
+- **Rim finishing partly belongs to the team:** it carries over much less when a player moves.
+- **Most seasons cannot settle it.** Even with enough attempts, only 9% (threes) to 31% (free throws) of ratings
+  are clearly different from average.
+- **The blend already explains part of them:** from 14% (rim) to about half (free throws, defending twos).
+- The 95% ranges hold 95% of even-game and 93 to 94% of next-season results. With makes shuffled, ratings
+  collapse to 0.3 points or less.
+- **Left out:** defending threes. It explains 0.2% of next season.
+- How closely a shot was guarded is not known, and there is deliberately no overall score.
+
 ## Version with makes and misses
 
 `python run.py --include-results` repeats everything with results added: every shot and free throw split
@@ -129,5 +155,7 @@ definitions and every setting are in `config.py`.
 | `player_archetype_blends.csv` | one row per player-season; `blend_uncertainty` is the share of the blend that typically changes when games are redrawn |
 | `archetype_descriptions.csv` | evidence and closest players |
 | `nearest_players.csv` | ten closest other players, each at his closest season |
+| `player_results_ratings.csv` | five ratings per player-season, each with its likely range and attempts |
+| `results_ratings_checks.json` | tests of the ratings |
 | `validation_checks.json` | every test |
 | `player_archetypes_report.html` | the readable report |

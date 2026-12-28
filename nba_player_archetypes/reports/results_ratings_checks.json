@@ -1,0 +1,210 @@
+{
+ "unit": "points per 100 attempts above an average player on the same shots; plus is always good, also on defence",
+ "clearly_different_share_of_seasons_with_enough_attempts": {
+  "Free throws": 0.31473,
+  "Finishing at the rim": 0.16667,
+  "Other two-point shooting": 0.14504,
+  "Three-point shooting": 0.08542,
+  "Defending two-point shots": 0.12419
+ },
+ "checks": {
+  "Free throws": {
+   "used": true,
+   "half_believed_at_attempts": 26.8753,
+   "typical_skill_difference_points": 8.23752,
+   "next_season": {
+    "raw_percentage_explained": 0.33071,
+    "rating": {
+     "player_seasons": 2135,
+     "explained": 0.56978,
+     "slope": 0.93445,
+     "slope_error": 0.02195
+    },
+    "rating_same_team": {
+     "player_seasons": 1388,
+     "explained": 0.59229,
+     "slope": 0.93211,
+     "slope_error": 0.02812
+    },
+    "rating_changed_team": {
+     "player_seasons": 747,
+     "explained": 0.50721,
+     "slope": 0.94224,
+     "slope_error": 0.04179
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.95215,
+    "next_season": 0.92805
+   },
+   "share_of_lasting_differences_the_blend_already_explains": 0.50744,
+   "spread_of_ratings_points": 7.38919,
+   "spread_with_shuffled_makes_points": 0.25257
+  },
+  "Finishing at the rim": {
+   "used": true,
+   "half_believed_at_attempts": 103.23888,
+   "typical_skill_difference_points": 4.59292,
+   "next_season": {
+    "raw_percentage_explained": -0.19454,
+    "rating": {
+     "player_seasons": 2186,
+     "explained": 0.28334,
+     "slope": 0.89038,
+     "slope_error": 0.04235
+    },
+    "rating_same_team": {
+     "player_seasons": 1397,
+     "explained": 0.36646,
+     "slope": 0.95929,
+     "slope_error": 0.04385
+    },
+    "rating_changed_team": {
+     "player_seasons": 789,
+     "explained": 0.07727,
+     "slope": 0.64124,
+     "slope_error": 0.071
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.94532,
+    "next_season": 0.93653
+   },
+   "share_of_lasting_differences_the_blend_already_explains": 0.1395,
+   "spread_of_ratings_points": 3.63442,
+   "spread_with_shuffled_makes_points": 0.33376
+  },
+  "Other two-point shooting": {
+   "used": true,
+   "half_believed_at_attempts": 108.9819,
+   "typical_skill_difference_points": 4.64004,
+   "next_season": {
+    "raw_percentage_explained": -0.3827,
+    "rating": {
+     "player_seasons": 2185,
+     "explained": 0.24326,
+     "slope": 0.88065,
+     "slope_error": 0.04668
+    },
+    "rating_same_team": {
+     "player_seasons": 1394,
+     "explained": 0.27137,
+     "slope": 0.88626,
+     "slope_error": 0.05786
+    },
+    "rating_changed_team": {
+     "player_seasons": 791,
+     "explained": 0.17279,
+     "slope": 0.86008,
+     "slope_error": 0.06973
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.9474,
+    "next_season": 0.93739
+   },
+   "share_of_lasting_differences_the_blend_already_explains": 0.2917,
+   "spread_of_ratings_points": 3.58205,
+   "spread_with_shuffled_makes_points": 0.0
+  },
+  "Three-point shooting": {
+   "used": true,
+   "half_believed_at_attempts": 200.61604,
+   "typical_skill_difference_points": 3.20899,
+   "next_season": {
+    "raw_percentage_explained": -0.77554,
+    "rating": {
+     "player_seasons": 2119,
+     "explained": 0.1254,
+     "slope": 0.77051,
+     "slope_error": 0.05079
+    },
+    "rating_same_team": {
+     "player_seasons": 1349,
+     "explained": 0.13435,
+     "slope": 0.75554,
+     "slope_error": 0.05595
+    },
+    "rating_changed_team": {
+     "player_seasons": 770,
+     "explained": 0.10618,
+     "slope": 0.82172,
+     "slope_error": 0.08925
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.94732,
+    "next_season": 0.93909
+   },
+   "share_of_lasting_differences_the_blend_already_explains": 0.40434,
+   "spread_of_ratings_points": 2.22442,
+   "spread_with_shuffled_makes_points": 0.0
+  },
+  "Defending two-point shots": {
+   "used": true,
+   "half_believed_at_attempts": 302.53777,
+   "typical_skill_difference_points": 2.8363,
+   "next_season": {
+    "raw_percentage_explained": -0.32784,
+    "rating": {
+     "player_seasons": 2228,
+     "explained": 0.22739,
+     "slope": 0.90466,
+     "slope_error": 0.04443
+    },
+    "rating_same_team": {
+     "player_seasons": 1412,
+     "explained": 0.2669,
+     "slope": 0.91776,
+     "slope_error": 0.04992
+    },
+    "rating_changed_team": {
+     "player_seasons": 816,
+     "explained": 0.13734,
+     "slope": 0.85533,
+     "slope_error": 0.08261
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.95821,
+    "next_season": 0.94351
+   },
+   "share_of_lasting_differences_the_blend_already_explains": 0.48371,
+   "spread_of_ratings_points": 2.17755,
+   "spread_with_shuffled_makes_points": 0.0
+  },
+  "Defending three-point shots": {
+   "used": false,
+   "half_believed_at_attempts": 2855.13388,
+   "typical_skill_difference_points": 0.87848,
+   "next_season": {
+    "raw_percentage_explained": -1.62454,
+    "rating": {
+     "player_seasons": 2212,
+     "explained": 0.00156,
+     "slope": 0.66144,
+     "slope_error": 0.29218
+    },
+    "rating_same_team": {
+     "player_seasons": 1408,
+     "explained": 0.00089,
+     "slope": 0.57395,
+     "slope_error": 0.34371
+    },
+    "rating_changed_team": {
+     "player_seasons": 804,
+     "explained": 0.0027,
+     "slope": 0.97123,
+     "slope_error": 0.63655
+    }
+   },
+   "share_of_results_inside_95_percent_range": {
+    "even_games_from_odd_games": 0.94167,
+    "next_season": 0.95341
+   },
+   "share_of_lasting_differences_the_blend_already_explains": -0.01462,
+   "spread_of_ratings_points": 0.24121,
+   "spread_with_shuffled_makes_points": 0.22904
+  }
+ }
+}

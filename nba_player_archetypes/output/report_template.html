@@ -35,7 +35,8 @@ canvas,svg{display:block;width:100%;touch-action:pan-y}
 summary{cursor:pointer;margin:10px 0}
 #knowledge li{margin:8px 0;max-width:75ch}
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink)}
-#results h3{margin-top:28px}#changed th,#changed td{text-align:left}
+.rates{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;margin-top:5px}.rates b{font-variant-numeric:tabular-nums}.rates .unclear,.rates .unclear b{color:var(--ink2);font-weight:400}#spread th,#spread td{text-align:left;vertical-align:top}
+#results h3,#howwell h3{margin-top:28px}#changed th,#changed td{text-align:left}
 </style>
 </head>
 <body>
@@ -64,11 +65,22 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--ax
 </section>
 
 <h2>Look up a player</h2>
-<p>Every player is a blend that adds to 100%. “Moves by” is how much of the blend typically changes when their games are redrawn at random: small is certain, large is not.</p>
+<p>Every player is a blend that adds to 100%. “Moves by” is how much of the blend typically changes when their games are redrawn at random: small is certain, large is not.<span id="ratehelp"></span></p>
 <div class="controls"><input id="search" type="search" placeholder="Player name" aria-label="Player name"><select id="season" aria-label="Season"></select><select id="order" aria-label="Sort by"></select></div>
 <div class="legend" id="legend"></div>
 <div class="box" id="rows"></div>
 <p class="quiet" id="shown"></p><button id="more">Show more</button>
+
+<section id="howwell" hidden>
+<h2>Same style, different results</h2>
+<p id="ratingnote"></p>
+<div class="controls"><select id="rating" aria-label="Rating"></select></div>
+<p class="quiet">Players at least half made of each archetype, with enough attempts for the rating to be at least half believed. Each player appears once, at the season with the most attempts. Grey: not clearly different from average.</p>
+<div class="scroll"><table id="spread"></table></div>
+<h3>How far to trust each rating</h3>
+<div class="scroll"><table id="trust"></table></div>
+<ul id="ratinglimits"></ul>
+</section>
 
 <h2>A map of the distances</h2>
 <p id="mapnote"></p>
@@ -90,6 +102,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--ax
 <script id="data" type="application/json">__REPORT_DATA__</script>
 <script>
 const D=JSON.parse(document.getElementById('data').textContent),C=D.checks,K=D.names.length,$=id=>document.getElementById(id);
+const signed=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
 const pct=(x,d=0)=>(100*x).toFixed(d)+'%',season=s=>s+'-'+String((s+1)%100).padStart(2,'0');
 function el(tag,text,parent,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(parent)parent.append(e);return e}
 function key(i,parent){const k=el('span',null,parent,'key');k.style.background=`var(--s${i+1})`;return k}
@@ -97,7 +110,7 @@ const tip=$('tip');function showTip(x,y,head,body){tip.replaceChildren();el('b',
 const hideTip=()=>tip.style.display='none';
 const mix=w=>w.map((v,i)=>[v,i]).filter(a=>a[0]>=5).sort((a,b)=>b[0]-a[0]).map(a=>a[0]+'% '+D.names[a[1]]).join(' · ');
 
-const M=C.makes_and_misses,N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
+const Y=D.ratings,M=C.makes_and_misses,N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
 $('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. ${M?"This version also saw whether each shot, free throw and guarded opponent's shot went in. It was not given":"It was not given shooting percentages, points,"} position, height, who starts, team results or reputation. Everything is a rate or a share, never a season total. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
 for(const [v,t] of [[K,'archetypes, chosen by a rule written in advance'+(N.clear_winner?'':`; not a clear winner over ${N.runner_up}`)],[pct(ID.rate),`of unseen players matched to their own other half-season (chance: ${pct(ID.chance,1)})`],[C.counts.used_to_find_archetypes.toLocaleString('en-US'),`player-seasons used, from ${C.counts.distinct_players_used} players, 2020-21 to 2025-26`],[pct(DI.share_of_players_above_80_percent_one_archetype),'of those are nearly pure examples (above 80% one archetype)']]){const t1=el('div',null,$('tiles'),'box tile');el('b',v,t1);el('span',t,t1,'quiet')}
 
@@ -110,16 +123,34 @@ const l=el('span',null,$('legend'));key(i,l);l.append(name)});
 const seasons=[...new Set(D.players.map(p=>p[1]))].sort((a,b)=>b-a);
 const opt=(s,v,t)=>{const o=el('option',t,s);o.value=v};
 opt($('season'),'','All seasons');seasons.forEach(s=>opt($('season'),s,season(s)));$('season').value=seasons[0];
-opt($('order'),'p','Most possessions');opt($('order'),'n','Name');D.names.forEach((n,i)=>opt($('order'),i,'Most: '+n));
+opt($('order'),'p','Most possessions');opt($('order'),'n','Name');D.names.forEach((n,i)=>opt($('order'),i,'Most: '+n));if(Y)Y.names.forEach((n,i)=>opt($('order'),'r'+i,'Best: '+n));D.players.forEach((p,i)=>p.row=i);
 let limit=20;const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function rows(){const q=plain($('search').value.trim()),s=$('season').value,o=$('order').value;
-let list=D.players.filter(p=>(!s||p[1]==s)&&(!q||plain(p[0]).includes(q))&&(o==='p'||o==='n'||p[5]));
-list.sort(o==='p'?(a,b)=>b[2]-a[2]:o==='n'?(a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]:(a,b)=>b[3][o]-a[3][o]);
+let list=D.players.filter(p=>(!s||p[1]==s)&&(!q||plain(p[0]).includes(q))&&(o==='p'||o==='n'||p[5])&&(o[0]!=='r'||Y.rows[p.row][o[1]][2]>=Y.half_believed_at[o[1]]));
+list.sort(o==='p'?(a,b)=>b[2]-a[2]:o==='n'?(a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]:o[0]==='r'?(a,b)=>Y.rows[b.row][o[1]][0]-Y.rows[a.row][o[1]][0]:(a,b)=>b[3][o]-a[3][o]);
 const box=$('rows');box.replaceChildren();if(!list.length)el('p','No player matches. Try another season or spelling.',box);
 list.slice(0,limit).forEach(p=>{const r=el('div',null,box,'row'),t=el('div',null,r,'top');el('strong',`${p[0]}, ${season(p[1])}`,t);el('span',`moves by ${p[4]}%`+(p[5]?'':' · few possessions, treat with care'),t,'quiet');
-const b=el('div',null,r,'bar');b.setAttribute('role','img');b.setAttribute('aria-label',mix(p[3]));p[3].forEach((v,i)=>{if(v<1)return;const g=el('span',null,b);g.style.cssText=`flex:${v} 0 0;background:var(--s${i+1})`;g.onpointermove=e=>showTip(e.clientX,e.clientY,v+'%',D.names[i]);g.onpointerleave=hideTip});el('div',mix(p[3]),r,'mix')});
+const b=el('div',null,r,'bar');b.setAttribute('role','img');b.setAttribute('aria-label',mix(p[3]));p[3].forEach((v,i)=>{if(v<1)return;const g=el('span',null,b);g.style.cssText=`flex:${v} 0 0;background:var(--s${i+1})`;g.onpointermove=e=>showTip(e.clientX,e.clientY,v+'%',D.names[i]);g.onpointerleave=hideTip});el('div',mix(p[3]),r,'mix');if(Y){const g=el('div',null,r,'rates');Y.names.forEach((n,i)=>{const [v,w,a,clear]=Y.rows[p.row][i],c=el('span',n+' ',g,clear?'':'unclear');el('b',a?signed(v/10):'no attempts',c);c.onpointermove=e=>showTip(e.clientX,e.clientY,`${signed(v/10)} per 100 attempts`,`${n}: likely between ${signed((v-w)/10)} and ${signed((v+w)/10)}, from ${a.toLocaleString('en-US')} attempts. ${clear?'':'Not clearly different from average.'}`);c.onpointerleave=hideTip})}});
 $('shown').textContent=`Showing ${Math.min(limit,list.length)} of ${list.length.toLocaleString('en-US')} player-seasons`;$('more').hidden=limit>=list.length}
+if(Y)$('ratehelp').textContent=' Under each blend are ratings of how well the player does things, in makes per 100 attempts above an average player on the same shots. Grey means not clearly different from average.';
 for(const id of ['search','season','order'])$(id).addEventListener('input',()=>{limit=20;rows()});$('more').onclick=()=>{limit+=40;rows()};rows();
+
+if(Y){$('howwell').hidden=false;Y.names.forEach((n,i)=>opt($('rating'),i,n));$('rating').value=Y.names.indexOf('Three-point shooting');
+const CK=Y.summary.checks,share=Y.summary.clearly_different_share_of_seasons_with_enough_attempts;
+$('ratingnote').textContent='The archetype says what a player does; these ratings say how well. +3.0 means three more makes per 100 attempts than an average player on the same kinds of shots. For defense, plus means opponents made fewer than they usually do. Every rating is pulled toward average by how much of it is usually luck, so small samples stay near zero.';
+const drawSpread=()=>{const k=+$('rating').value,t=$('spread');t.replaceChildren();const lists=D.names.map((_,a)=>{const best={};D.players.forEach((p,i)=>{const r=Y.rows[i][k];if(p[5]&&p[3][a]>=50&&r[2]>=Y.half_believed_at[k]&&(!best[p[0]]||best[p[0]][1][2]<r[2]))best[p[0]]=[p,r]});return Object.values(best).sort((x,y)=>y[1][0]-x[1][0])});
+table('spread',['Archetype','Best','Worst'],D.names.map((n,a)=>[lists[a].length<6?`${n} (too few players)`:`${n} (${lists[a].length} players)`,'','']));
+[...t.querySelectorAll('tbody tr')].forEach((tr,a)=>{if(lists[a].length<6)return;const put=(cell,rows)=>rows.forEach(([p,r])=>{const d=el('div',`${p[0]} (${season(p[1])}) ${signed(r[0]/10)}`,cell);if(!r[3])d.style.color='var(--ink2)'});put(tr.children[1],lists[a].slice(0,3));put(tr.children[2],lists[a].slice(-3).reverse())})};
+$('rating').addEventListener('input',drawSpread);drawSpread();
+table('trust',['Rating','Attempts to be half believed','Next season explained: raw percentage','Next season explained: rating','Clearly different from average','Already explained by the archetype'],Y.names.map((n,i)=>[n,Y.half_believed_at[i],pct(CK[n].next_season.raw_percentage_explained).replace('-','−'),pct(CK[n].next_season.rating.explained),pct(share[n]),pct(CK[n].share_of_lasting_differences_the_blend_already_explains)]));
+const T=n=>CK[n].next_season,pm=x=>`${x.slope.toFixed(2)} ± ${x.slope_error.toFixed(2)}`,left=CK['Defending three-point shots'],rim='Finishing at the rim';
+[`“Explained” compares each number with calling everyone average. Below 0% is worse than calling everyone average, which is what most raw percentages do.`,
+`“Clearly different” counts seasons with enough attempts for the rating to be half believed. For most players a single season cannot settle the question.`,
+`Ratings mostly follow the player to a new team, except at the rim. A rim rating carries over at ${pm(T(rim).rating_changed_team)} for players who changed teams and ${pm(T(rim).rating_same_team)} for those who stayed (1 is fully). So part of it probably reflects teammates, for example their passing and spacing.`,
+`Opponents' three-point shooting has no rating because it is nearly all luck: even with the pull toward average it explains ${pct(left.next_season.rating.explained,1)} of the next season.`,
+`Shot difficulty covers type and distance, not how closely a shot was guarded. Stars who take contested shots can look worse than they are, and players who get open looks can look better.`,
+`Defense covers only shots where the player was listed as the defender, and help from teammates matters.`,
+`There is no overall score. Adding these up would need a judgement about what matters most.`].forEach(x=>el('li',x,$('ratinglimits')))}
 
 $('mapnote').textContent=`This is only a picture. Flattening everything to two directions keeps ${pct(D.map_share)} of the variation in distance, so players who look close here can be far apart in the full comparison. Nothing was calculated from it.`;
 D.names.forEach((n,i)=>opt($('shade'),i,`Shade by: ${i+1}. ${n}`));

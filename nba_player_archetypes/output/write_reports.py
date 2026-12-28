@@ -151,6 +151,28 @@ def results_section(saved, style, players, names, blends, space):
     return {**saved.load("results_checks"), "compared_with_style_only": comparison}
 
 
+def write_ratings(rated, table, players, directory):
+    """One row per player-season beside the blends; returns what the page needs."""
+    ratings, half = rated["ratings"], rated["half_believed_at"]
+    output = table[["season", "player_id", "full_name"]].copy()
+    for name, rating in ratings.items():
+        output[f"{name}: rating"] = rating.rating.round(2)
+        output[f"{name}: low"], output[f"{name}: high"] = rating.low.round(2), rating.high.round(2)
+        output[f"{name}: attempts"] = rating.attempts
+        output[f"{name}: clearly different from average"] = rating.clearly_different
+    output.to_csv(directory / "player_results_ratings.csv", index=False)
+    summary = {
+        "unit": "points per 100 attempts above an average player on the same shots; plus is always good, also on defence",
+        "clearly_different_share_of_seasons_with_enough_attempts": {
+            name: float(rating.clearly_different[rating.attempts >= half[name]].mean()) for name, rating in ratings.items()},
+        "checks": rated["checks"]}
+    (directory / "results_ratings_checks.json").write_text(json.dumps(_json_ready(summary), indent=1, ensure_ascii=False, allow_nan=False))
+    return {"names": list(ratings), "half_believed_at": [round(half[name]) for name in ratings], "summary": _json_ready(summary),
+            # Per player-season: rating, half the width of its range (tenths of a point), attempts, clearly different.
+            "rows": [[[int(round(10 * r.rating[i])), int(round(5 * (r.high[i] - r.low[i]))), int(r.attempts[i]), int(r.clearly_different[i])]
+                      for r in ratings.values()] for i in range(len(players))]}
+
+
 def write_reports(saved, settings, full_names, directory, style=None):
     tables, space, final = saved.load("tables"), saved.load("space"), saved.load("final")
     count_result, checks = saved.load("count"), saved.load("checks")
@@ -263,4 +285,6 @@ def write_reports(saved, settings, full_names, directory, style=None):
         "players": [[row.full_name, int(row.season), int(row.possessions), [int(round(100 * w)) for w in blends[i]],
                      int(round(100 * final["uncertainty"][i])), int(space.fitted[i])]
                     for i, row in enumerate(players.itertuples())]}
+    if not with_results:
+        page["ratings"] = write_ratings(saved.load("ratings"), table, players, directory)
     write_report_page(page, directory / "player_archetypes_report.html")
