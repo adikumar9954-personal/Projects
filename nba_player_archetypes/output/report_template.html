@@ -6,9 +6,9 @@
 <title>NBA player archetypes</title>
 <style>
 :root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--accent:#257de0;--low:#cce3fd;
---s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--s9:repeating-linear-gradient(135deg,var(--s1) 0 3px,var(--surface) 3px 5px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--accent:#338ced;--low:#0e3d7e;
---s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--s9:repeating-linear-gradient(135deg,var(--s1) 0 3px,var(--surface) 3px 5px)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
@@ -82,7 +82,7 @@ const hideTip=()=>tip.style.display='none';
 const mix=w=>w.map((v,i)=>[v,i]).filter(a=>a[0]>=5).sort((a,b)=>b[0]-a[0]).map(a=>a[0]+'% '+D.names[a[1]]).join(' · ');
 
 const N=C.number_of_archetypes,ID=C.self_identification.among_all_players_of_the_season,DI=C.discreteness;
-$('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. It was not given shooting percentages, points, position, height, team results or reputation. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
+$('intro').textContent=`Nobody told the computer what a “point guard” or a “big man” is. It compared how players play, from ${C.counts.features} mechanically built measures of what they attempt and whom they guard, and looked for the extreme styles that everyone else is a mixture of. It was not given shooting percentages, points, position, height, who starts, team results or reputation. Everything is a rate or a share, never a season total. The answer is a continuum with recognisable corners, not a set of separate boxes.`;
 for(const [v,t] of [[K,'archetypes, chosen by a rule written in advance'+(N.clear_winner?'':`; not a clear winner over ${N.runner_up}`)],[pct(ID.rate),`of unseen players matched to their own other half-season (chance: ${pct(ID.chance,1)})`],[C.counts.used_to_find_archetypes.toLocaleString('en-US'),`player-seasons used, from ${C.counts.distinct_players_used} players, 2020-21 to 2025-26`],[pct(DI.share_of_players_above_80_percent_one_archetype),'of those are nearly pure examples (above 80% one archetype)']]){const t1=el('div',null,$('tiles'),'box tile');el('b',v,t1);el('span',t,t1,'quiet')}
 
 const ev=e=>e.times_average!=null?`${e.plain}: ${e.times_average.toFixed(1)}×`:e.share!=null?`${e.plain}: ${pct(e.share)} vs ${pct(e.average_share)}`:`${e.plain}: ${e.standard_deviations_from_average>0?'+':'−'}${Math.abs(e.standard_deviations_from_average).toFixed(1)} SD`;
@@ -135,8 +135,8 @@ function table(id,head,body){const t=$(id),h=el('tr',null,el('thead',null,t));he
 table('counttable',['Archetypes','Held-out fit','Average stability','Least stable archetype','Passes stability'],N.curve.map(r=>[r.count,r.held_out_distance_fit.toFixed(3),r.average_stability.toFixed(3),r.worst_archetype_stability.toFixed(3),r.eligible?'yes':'no']));
 table('variants',['Change','Self-match rate','Distance correlation','Blend correlation, average','Blend correlation, worst'],C.sensitivity.map(v=>[v.variant,pct(v.self_identification_held_out,1),v.distance_correlation_with_main_run.toFixed(3),v.average_blend_correlation.toFixed(3),v.worst_blend_correlation.toFixed(3)]));
 
-const RD=C.distance_relearned_from_other_players.runs,bad=n=>RD.filter(r=>r.count===n&&r.worst<.75).length,runs=RD.filter(r=>r.count===K).length,wr=n=>Math.min(...RD.filter(r=>r.count===n).map(r=>r.worst)).toFixed(2),RU=N.runner_up_compared;
-const B=C.blend_agreement,G=C.contamination,R=C.result_leakage_by_player,Z=C.null_comparison,U=C.small_sample_bias,NC=Z.curve.find(r=>r.count===K),MC=N.curve.find(r=>r.count===K),worst=C.sensitivity.reduce((a,b)=>a.worst_blend_correlation<b.worst_blend_correlation?a:b);
+const RD=C.distance_relearned_from_other_players.runs,bad=n=>RD.filter(r=>r.count===n&&r.worst<.75).length,runs=RD.filter(r=>r.count===K).length,wr=n=>Math.min(...RD.filter(r=>r.count===n).map(r=>r.worst)).toFixed(2);
+const B=C.blend_agreement,G=C.contamination,R=C.result_leakage_by_player,Z=C.null_comparison,U=C.small_sample_bias,ST=C.starting,NC=Z.curve.find(r=>r.count===K),MC=N.curve.find(r=>r.count===K),worst=C.sensitivity.reduce((a,b)=>a.worst_blend_correlation<b.worst_blend_correlation?a:b);
 function block(title,items){el('h3',title,$('knowledge')).style.marginTop='18px';const u=el('ul',null,$('knowledge'));items.filter(Boolean).forEach(t=>el('li',t,u))}
 block('What supports it',[
 `Styles are personal and repeatable. An unseen player's odd-numbered games point to their own even-numbered games ${pct(ID.rate)} of the time, out of about ${Math.round(1/ID.chance)} candidates.`,
@@ -144,9 +144,9 @@ block('What supports it',[
 `No single season drives it. Leaving out any season gives nearly the same archetypes (lowest correlation ${Math.min(...C.leave_one_season_out.map(x=>x.worst)).toFixed(3)}).`,
 `Shuffled data, which keeps only how much each player does, does worse: a ${pct(Z.self_identification.among_all_players_of_the_season.rate)} self-match rate, and a held-out fit of ${NC.held_out_distance_fit.toFixed(2)} at ${K} archetypes against ${MC.held_out_distance_fit.toFixed(2)} for real players.`]);
 block('What weakens it',[
-`The set of ${K} is more fragile than the rule could see. The rule kept the learned distance fixed. When the distance was relearned from other random halves of the players, ${bad(K)} of ${runs} tries reorganised the ${K} archetypes (worst match ${wr(K)}); with ${N.runner_up} archetypes, ${bad(N.runner_up)} did (worst match ${wr(N.runner_up)}). This check was added afterwards, so it did not change the choice, but it is a point in favour of ${N.runner_up}.`,
-RU&&RU.archetypes_without_a_match.length?`With ${N.runner_up}, the extra archetype is typified by ${RU.archetypes_without_a_match[0].closest_players.slice(0,6).join(', ')}.`:'',
-`Removing opening tip-offs, which carry about 7% of the distance between players, also reorganises them (worst match ${C.sensitivity.find(v=>v.variant.startsWith('no jump')).worst_blend_correlation.toFixed(2)}). Tip-offs mostly mark which big man starts, so the split between the two rim-scoring big men partly reflects who starts. “${D.names[5]}” is the least dependable archetype. Using 9 does not fix this: its worst match without tip-offs is 0.17.`,
+`The number ${K} is a judgement call. ${N.clear_winner?'':`The rule picks it in ${pct(votes[K])} of reruns; the others go to ${Object.keys(votes).filter(k=>+k!==K).join(', ')}. `}Relearning the distance from other random halves of the players reorganised the ${K} in ${bad(K)} of ${runs} tries (worst match ${wr(K)}).`,
+`The archetypes depend on some choices. The most sensitive one tested is “${worst.variant}”: the least stable archetype then matches at only ${worst.worst_blend_correlation.toFixed(2)}, and the average at ${worst.average_blend_correlation.toFixed(2)}.`,
+`Starting leaves a small trace. A player's starts and bench games give ${pct(ST.started_versus_bench_games.average_blend_overlap)} the same blend, against ${pct(ST.random_split_of_the_same_games.average_blend_overlap)} when the same games are split at random (${ST.player_seasons.toLocaleString('en-US')} player-seasons).`,
 `There are no clean groups. ${pct(DI.share_of_players_with_no_archetype_above_50_percent)} of players have no archetype above 50%. A smooth cloud with no corners at all is described almost as well by ${K} archetypes (${pct(DI.explained_share_smooth_cloud)} against ${pct(DI.explained_share_players)}). Treat archetypes as landmarks, not categories.`,
 `Similar players also have similar playing time (correlation ${G.playing_time.correlation_of_log_possessions_with_neighbours_average.toFixed(2)}). Part of that is real, since stars and reserves do different things, but some may come from having fewer games to measure.`,
 `When heavy-minute players are cut to about ${U.games_kept_worth_possessions.toLocaleString('en-US')} possessions, ${pct(U.average_blend_overlap)} of the blend survives.`,

@@ -58,8 +58,6 @@ def describe_event(name, cell_feet):
     if role in ("commits_foul", "draws_foul"):
         detail = [CONTEXT_NAMES.get(part, part) for part in parts[1:]]
         return ("fouls committed" if role == "commits_foul" else "fouls drawn") + f" ({', '.join(detail)})"
-    if role == "contests_jump_ball":
-        return "opening tip-offs taken" if parts[-1] == "startperiod" else "other jump balls contested"
     return f"{parts[-1]} violations"
 
 
