@@ -1,50 +1,62 @@
 # NBA player archetypes
 
-> **Being recalculated.** The code now ignores starting status and uses rates only: no jump balls, no
-> counts of opponents guarded, defenders compared with the opponents on the floor, and a lighter pull
-> toward the average. The findings below and everything in `reports/` still describe the earlier version.
-
 Finds what kinds of NBA players exist, without being told, and describes every player-season
-from 2020-21 to 2025-26 as a blend of those kinds. Open `reports/player_archetypes_report.html` first.
+from 2020-21 to 2025-26 as a blend of those kinds. It compares playing style only, as rates and
+shares: starting status and season totals are kept out. Open `reports/player_archetypes_report.html` first.
 
 ## Findings
 
-- **Playing style is very identifiable.** For players not used in learning, odd-numbered games
-  match the same player's even-numbered games 97% of the time, against 0.3% by chance and 10%
-  on shuffled data.
-- **Players form a continuum with recognisable corners, not separate groups.** 43% have no archetype
-  above 50%, and a smooth cloud without corners is described almost as well (69% against 71%).
-- **The rule picks eight archetypes, but not clearly.** It picks eight in 72% of bootstrap reruns and
-  nine in 28%; the bar for a clear winner was 80%.
-- **Eight is more fragile than the rule could see.** Relearning the distance from other random halves of
-  the players reorganised the eight in 1 of 6 tries (worst matched correlation 0.14). Nine held in
-  all six (worst 0.97). Nine adds slashing forwards such as Tari Eason and Jaime Jaquez Jr.
+- **Nine archetypes.** They hold up when the distance is relearned from other players (worst match
+  0.97 in six tries), when a season is left out (0.985), and when cell sizes and thresholds change (0.97).
+- **Nine is still a judgement call.** The rule picks it in 52% of bootstrap reruns, seven and ten in
+  about 24% each; the bar for a clear winner was 80%.
+- **Style is very identifiable.** For players not used in learning, odd-numbered games match the same
+  player's even-numbered games 93% of the time, against 0.3% by chance and 7% on shuffled data.
+- **Players form a continuum with recognisable corners, not separate groups.** 48% have no archetype
+  above 50%, and a smooth cloud without corners is described almost as well (77% against 78%).
+- **Starting barely matters now.** A player's starts and bench games share 78% of the blend, against
+  83% for a random split of the same games (1,000 player-seasons).
 
 | Archetype | Typical players |
 |---|---|
-| Corner shooter who defends scorers | Herbert Jones, Jaden McDaniels, Isaac Okoro |
-| Spot-up three-point shooter | Duncan Robinson, Sam Hauser, Joe Harris |
+| Spot-up three-point shooter | Doug McDermott, Joe Harris, Sam Hauser |
+| Corner shooter who defends scorers | Isaac Okoro, Derrick Jones Jr., Herbert Jones |
+| Guard who defends playmakers | Eric Bledsoe, Dennis Schröder, Davion Mitchell |
+| Lob-dunking big man | Daniel Gafford, Rudy Gobert, Walker Kessler |
 | Pull-up shooting lead guard | Donovan Mitchell, Damian Lillard, Tyrese Maxey |
-| Guard who defends playmakers | Davion Mitchell, Tre Jones, Jose Alvarado |
 | Mid-range shot creator | Brandon Ingram, Kevin Durant, Kawhi Leonard |
-| Offensive-rebounding big man (least dependable) | Alex Len, Day'Ron Sharpe, Andre Drummond |
-| Lob-dunking big man | Rudy Gobert, Daniel Gafford, Walker Kessler |
-| Hook- and jump-shooting big man | Nikola Vučević, Jonas Valančiūnas, Karl-Anthony Towns |
+| Three-point shooting big man | Brook Lopez, Myles Turner, Mike Muscala |
+| Driving forward who draws fouls | Zion Williamson, Jaime Jaquez Jr., Pascal Siakam |
+| Hook- and jump-shooting big man | Nikola Jokić, Alperen Sengun, Nikola Vučević |
 
 ## Method
 
 1. **Events become words** (`data/event_vocabulary.py`). Raw fields are crossed mechanically; combinations
-   rarer than 400 a season fall back to their parent. This gives 286 words, plus assisted shares and
-   guarding features: 312 measures.
-2. **Defence** uses whom a player guards, relative to everyone his team had to guard in that game.
+   rarer than 400 a season fall back to their parent. With assisted shares and guarding features this
+   gives 308 measures, all rates or shares.
+2. **Defence** uses whom a player guards, relative to the opponents on the floor at the same time.
 3. **Seasons** are centred separately.
 4. **The distance is learned** (`models/learned_distance.py`) from odd/even-game differences on half the
    players, chosen among 15 candidates on a quarter, and confirmed on the last quarter.
 5. **Kernel archetypal analysis** (`models/archetypal_analysis.py`) receives only the distance matrix.
-   It is fitted on player-seasons above 1,044 offensive plus defensive possessions, the point where
+   It is fitted on player-seasons with at least 807 offensive plus defensive possessions, the point where
    season reliability reaches 0.80. Everyone else is placed afterwards from their distances.
 6. **The number of archetypes** follows the rule in `config.py`, using 24 resamples of players.
 7. **Names** were written last, from the evidence, and feed nothing.
+
+## What changed
+
+The first version found eight archetypes that partly reflected who starts and how much. Changes made
+because of that, before the new archetypes were seen:
+
+- Jump balls are left out. Opening tip-offs mark the starting big man, and removing them reorganised the eight.
+- The number of opponents guarded and the specialisation of assignments are left out; both depend on minutes.
+- Defenders are compared with the opponents on the floor, not with everyone the other team used, because
+  starters mostly face starters.
+- The pull toward the league average is a quarter of what it was. It made low-minute players look alike.
+- Each resample now relearns the distance, so the rule for the number of archetypes sees that instability.
+
+Similarity in playing time between neighbours fell from 0.74 to 0.62, and self-identification from 97% to 93%.
 
 ## Where the data differed from expectations
 
@@ -61,31 +73,23 @@ free-throw counts, being blocked, and rebounds of one's own miss. A shot word is
 when its make rate differs by more than 10 points from what shot type and distance predict. Merged
 words include cutting, tip and finger-roll layups and bank shots; some may be merged because those
 shots are easier or harder, not because the label leaks. Keeping them all changes almost nothing (blend
-correlation 0.999). The full list is in `reports/validation_checks.json`.
+correlation above 0.99). The full list is in `reports/validation_checks.json`.
 
 A small link remains. Changes in a player's own shooting luck can be predicted from changes in his
-profile with correlation 0.06, and his teammates' luck with 0.12.
+profile with correlation 0.04, and teammates' luck with 0.09.
 
 ## Limits
 
-- Removing opening tip-offs reorganises the eight (worst matched correlation 0.02). Tip-offs mostly
-  mark which big man starts, yet carry about 7% of the distance between players. Nine archetypes do not
-  fix this (worst 0.17).
-- Whom a player guards carries about a third of the distance, so it shapes the archetypes heavily.
-- Removing all defensive assignments lowers the worst match to 0.70.
-- Similar players have similar playing time (correlation 0.74), partly real and partly possible bias.
-  Cutting heavy-minute players to about 1,200 possessions keeps 84% of the blend.
-- Teammates are neighbours 1.48 times as often as chance in home games and 1.07 times in road games,
+- Removing all defensive assignments lowers the worst match to 0.68 and the average to 0.84.
+- Similar players still have similar playing time (correlation 0.62), partly real and partly possible bias.
+  Cutting heavy-minute players to about 1,200 possessions keeps 83% of the blend and adds about 5 points
+  of "spot-up three-point shooter".
+- Teammates are neighbours 1.38 times as often as chance in home games and 0.99 times in road games,
   a small scorekeeper effect that is not corrected.
 - Passes that led to misses, screens, off-ball movement and defensive schemes are not in the data.
 - Left and right sides of the court are mirrored, so handedness is ignored.
-- Possessions are offensive plus defensive throughout.
-
-## Changes after first results
-
-No feature, distance, threshold or number was changed after players were seen. Added afterwards:
-the variants without tip-offs or guarding features, the relearned-distance check, the small-sample and
-playing-time checks, and the adjustment for shot type and distance in the shooting-luck test.
+- `data/cache/` is not in the repository. Possessions, starters and shared floor time in it were derived
+  from play-by-play lineups by a separate step, so a fresh clone cannot rebuild them.
 
 ## Run
 

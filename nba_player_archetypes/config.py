@@ -1,7 +1,7 @@
 """Every choice in the project, in one place.
 
-The decision rules below were written before any player's archetype blend was looked at.
-Changes made afterwards are listed in README.md under "Changes after first results".
+The first version was written before any player's archetype blend was looked at. What was
+changed for the second version, and why, is in README.md under "What changed".
 """
 from dataclasses import dataclass, field, replace
 from pathlib import Path
