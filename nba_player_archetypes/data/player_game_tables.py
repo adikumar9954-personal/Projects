@@ -8,7 +8,8 @@ from scipy import sparse
 
 from config import SEASONS
 from data.event_vocabulary import SHOT_ACTIONS, build_event_words, build_role_events
-from data.load_sources import load_matchups, load_play_by_play, load_possessions
+from data.load_sources import (load_matchups, load_play_by_play, load_possessions,
+                               load_shared_floor_possessions, load_starts)
 
 OFFENSIVE_ROLES = ("shoots", "assists", "turns_over", "draws_foul")
 
@@ -18,6 +19,8 @@ class SourceTables:
     events: pd.DataFrame
     matchups: pd.DataFrame
     possessions: pd.DataFrame
+    shared_floor: pd.DataFrame
+    starts: pd.DataFrame
 
 
 @dataclass
@@ -34,7 +37,7 @@ class PlayerGameTables:
     own_made_shots: np.ndarray                # by shot type
     own_assisted_made_shots: np.ndarray
     guarded_type_names: list
-    guarded_sums: np.ndarray                  # matchup possessions x (opponent - opponents' average)
+    guarded_sums: np.ndarray                  # matchup possessions x (opponent - average opponent on the floor)
     guarding_pattern_names: list
     guarding_pattern_sums: np.ndarray
     matchup_possessions: np.ndarray
@@ -45,7 +48,7 @@ def load_sources(settings):
     workers = min(3, settings.parallel_workers)
     events = pd.concat(Parallel(workers)(delayed(load_play_by_play)(season) for season in SEASONS), ignore_index=True)
     matchups = pd.concat(Parallel(workers)(delayed(load_matchups)(season) for season in SEASONS), ignore_index=True)
-    return SourceTables(events, matchups, load_possessions())
+    return SourceTables(events, matchups, load_possessions(), load_shared_floor_possessions(), load_starts())
 
 
 def _row_lookup(player_games):
@@ -98,33 +101,32 @@ def _opponent_tendencies(player_games, player_seasons, general_events, rows, pri
     return standardised, names
 
 
-def _guarding_tables(matchups, tendencies, lookup, player_games, row_count):
-    """Who each defender guarded, relative to everyone his team had to guard that game."""
-    offence_rows = lookup(matchups.game_id, matchups.offensive_player_id)
-    defence_rows = lookup(matchups.game_id, matchups.defender_id)
-    usable = (offence_rows >= 0) & (defence_rows >= 0) & (matchups.partial_possessions.values > 0)
-    offence_rows, defence_rows = offence_rows[usable], defence_rows[usable]
-    weight = matchups.partial_possessions.values[usable].astype(float)
-    side = pd.factorize(pd.MultiIndex.from_frame(matchups.loc[usable, ["game_id", "offensive_team_id"]]))[0]
-    opponent = tendencies[player_games.unit.values[offence_rows]]
+def _guarding_tables(matchups, shared_floor, tendencies, lookup, player_games, row_count):
+    """Who each defender guarded, relative to the opponents on the floor with him.
 
-    side_adder = sparse.csr_matrix((weight, (side, np.arange(len(side)))))
-    side_total = np.bincount(side, weight)
-    centred = opponent - ((side_adder @ opponent) / side_total[:, None])[side]
+    Starters mostly face starters. Comparing with the opponents actually on the floor,
+    rather than with everyone the other team used, keeps that out of the profile.
+    """
+    unit = player_games.unit.values
 
-    defender_adder = sparse.csr_matrix((weight, (defence_rows, np.arange(len(side)))), shape=(row_count, len(side)))
-    guarded = defender_adder @ centred
-    total = np.bincount(defence_rows, weight, minlength=row_count)
+    def by_defender(table, weight_column):
+        offence = lookup(table.game_id, table.offensive_player_id)
+        defence = lookup(table.game_id, table.defender_id)
+        usable = (offence >= 0) & (defence >= 0) & (table[weight_column].values > 0)
+        return offence[usable], defence[usable], table[weight_column].values[usable].astype(float)
 
-    share = weight / total[defence_rows]
-    offence_total = np.bincount(offence_rows, weight, minlength=row_count)
-    exposure = offence_total[offence_rows] / side_total[side]
-    pattern = np.column_stack([
-        np.bincount(defence_rows, weight * -np.log(share), minlength=row_count),            # how many opponents
-        np.bincount(defence_rows, weight * np.log(share / exposure), minlength=row_count),  # how specialised
-        np.bincount(defence_rows, weight * (centred ** 2).sum(1), minlength=row_count),     # variety, raw
-    ])
-    return guarded, pattern, total
+    offence, defence, shared = by_defender(shared_floor, "shared_possessions")
+    adder = sparse.csr_matrix((shared, (defence, np.arange(len(defence)))), shape=(row_count, len(defence)))
+    faced_total = np.bincount(defence, shared, minlength=row_count)
+    faced = (adder @ tendencies[unit[offence]]) / np.maximum(faced_total, 1)[:, None]
+
+    offence, defence, weight = by_defender(matchups, "partial_possessions")
+    known = faced_total[defence] > 0
+    offence, defence, weight = offence[known], defence[known], weight[known]
+    centred = tendencies[unit[offence]] - faced[defence]
+    adder = sparse.csr_matrix((weight, (defence, np.arange(len(defence)))), shape=(row_count, len(defence)))
+    variety = np.bincount(defence, weight * (centred ** 2).sum(1), minlength=row_count)
+    return adder @ centred, variety[:, None], np.bincount(defence, weight, minlength=row_count)
 
 
 def build_player_game_tables(sources, settings, shuffle_seed=None):
@@ -135,6 +137,8 @@ def build_player_game_tables(sources, settings, shuffle_seed=None):
     teams = _player_teams(sources.events)
     player_games["team_id"] = teams.reindex(pd.MultiIndex.from_frame(player_games[["game_id", "player_id"]])).values
     player_games = player_games.sort_values(["season", "player_id", "game_id"]).reset_index(drop=True)
+    started = pd.MultiIndex.from_frame(sources.starts[["game_id", "player_id"]])
+    player_games["started"] = pd.MultiIndex.from_frame(player_games[["game_id", "player_id"]]).isin(started)
     # Odd and even are the player's own first, second, third ... games of the season.
     player_games["is_odd_game"] = player_games.groupby(["season", "player_id"]).cumcount() % 2 == 0
     player_games["unit"] = player_games.groupby(["season", "player_id"]).ngroup()
@@ -207,10 +211,10 @@ def build_player_game_tables(sources, settings, shuffle_seed=None):
         matchups["offensive_player_id"] = opponents
         matchups = matchups.groupby(["season", "game_id", "offensive_team_id", "offensive_player_id", "defender_id"],
                                     as_index=False).partial_possessions.sum()
-    guarded, pattern, matchup_total = _guarding_tables(matchups, tendencies, lookup, player_games, row_count)
+    guarded, pattern, matchup_total = _guarding_tables(matchups, sources.shared_floor, tendencies, lookup, player_games, row_count)
 
     return PlayerGameTables(
         player_games, player_seasons, word_names, word_counts, assist_word_names, assist_counts, teammate_made,
         type_names, own_made, own_assisted, guarded_names, guarded,
-        ["number of different opponents guarded", "specialisation of guarding assignments", "variety of opponent types guarded"],
+        ["variety of opponent types guarded"],
         pattern, matchup_total, leakage)

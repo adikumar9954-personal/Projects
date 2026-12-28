@@ -33,8 +33,8 @@ class EventDefinitions:
         "commits_foul": ("actionType", "subType", "descriptor", "context"),
         "draws_foul": ("actionType", "subType", "descriptor", "context"),
         "violates": ("actionType", "subType"),
-        "contests_jump_ball": ("actionType", "descriptor"),
     })
+    # Jump balls are left out: opening tip-offs record who starts, not how anyone plays.
     # Context tags that are used. Every other tag found in the data is listed in
     # EXCLUDED_CONTEXT with the reason; an unknown tag raises an error.
     context_tags: tuple = ("fastbreak", "2ndchance", "fromturnover", "inpenalty")
@@ -60,11 +60,14 @@ EXCLUDED_CONTEXT = {
 class Settings:
     events: EventDefinitions = EventDefinitions()
 
-    # Pseudo-observations that pull small samples to the league rate.
-    prior_possessions: float = 200.0           # offensive plus defensive
-    prior_teammate_made_shots: float = 20.0
-    prior_own_made_shots: float = 20.0
-    prior_matchup_possessions: float = 200.0
+    # Pseudo-observations that pull small samples to the league rate. Kept light, so that
+    # how far a player sits from average does not depend on how much he played: cutting
+    # heavy-minute players to 1,200 possessions leaves their average distance from the
+    # middle at 0.99 of its full size (0.86 with four times this pull, 1.07 with none).
+    prior_possessions: float = 50.0            # offensive plus defensive
+    prior_teammate_made_shots: float = 5.0
+    prior_own_made_shots: float = 5.0
+    prior_matchup_possessions: float = 50.0
 
     # Learning the distance.
     minimum_possessions_per_half: int = 1000   # offensive plus defensive, for learning
@@ -76,7 +79,7 @@ class Settings:
     required_reliability: float = 0.80
 
     # Rule for the number of archetypes. A number is eligible when, across resamples
-    # of players, matched blends correlate with the full fit at least this much on
+    # of players (each relearning the distance from half of them), matched blends correlate with the full fit at least this much on
     # average, and the least stable archetype at least this much. Among eligible
     # numbers take the smallest whose held-out distance fit is within one standard
     # error of the best eligible one. It is a clear winner only if the same rule,

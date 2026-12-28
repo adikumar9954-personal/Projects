@@ -1,5 +1,9 @@
 # NBA player archetypes
 
+> **Being recalculated.** The code now ignores starting status and uses rates only: no jump balls, no
+> counts of opponents guarded, defenders compared with the opponents on the floor, and a lighter pull
+> toward the average. The findings below and everything in `reports/` still describe the earlier version.
+
 Finds what kinds of NBA players exist, without being told, and describes every player-season
 from 2020-21 to 2025-26 as a blend of those kinds. Open `reports/player_archetypes_report.html` first.
 
@@ -66,7 +70,7 @@ profile with correlation 0.06, and his teammates' luck with 0.12.
 
 - Removing opening tip-offs reorganises the eight (worst matched correlation 0.02). Tip-offs mostly
   mark which big man starts, yet carry about 7% of the distance between players. Nine archetypes do not
-  fix this (worst 0.17). See `check_without_tip_offs.py` and `reports/tip_off_check.json`, added in review.
+  fix this (worst 0.17).
 - Whom a player guards carries about a third of the distance, so it shapes the archetypes heavily.
 - Removing all defensive assignments lowers the worst match to 0.70.
 - Similar players have similar playing time (correlation 0.74), partly real and partly possible bias.
@@ -88,7 +92,6 @@ playing-time checks, and the adjustment for shot type and distance in the shooti
     pip install -r requirements.txt
     python run.py                      # about 50 minutes on 4 cores
     python run.py --stages reports     # rewrite reports from saved stages
-    python check_without_tip_offs.py   # optional review check, a few minutes
     python -m pytest
 
 Stages are saved in `intermediate/` (safe to delete; change it with `--work-directory`). Event

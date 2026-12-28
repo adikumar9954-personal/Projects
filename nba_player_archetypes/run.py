@@ -21,7 +21,7 @@ from data.load_sources import load_player_names
 from data.player_game_tables import build_player_game_tables, load_sources
 from models import validation
 from models.archetypal_analysis import DistanceSpace, fit_archetypes, match_archetypes
-from models.archetype_count import blends_from_distances, choose_count
+from models.archetype_count import FittedPlayers, blends_from_distances, choose_count
 from models.learned_distance import squared_distances
 from models.player_profiles import build_profiles
 from models.style_space import build_style_space
@@ -100,6 +100,7 @@ def run_checks(tables, sources, settings, count_result, space, final):
         "discreteness": validation.discreteness_tests(space, fitted_blends, final["fit"].explained_share, count, settings),
         "result_leakage_by_player": validation.result_leakage_tests(space, tables, sources, settings),
         "small_sample_bias": validation.small_sample_bias_test(space, tables, place, settings),
+        "starting": validation.starting_test(space, tables, place, settings),
         "playing_time_by_archetype": validation.playing_time_by_archetype(space, fitted_blends),
     }
 
@@ -136,8 +137,6 @@ def run_sensitivity(saved, settings, count_result, space, final):
                 ("no result-leakage removal", {"maximum_make_rate_gap": 1.0}, None, 1, ()),
                 ("different learning players", {}, 101, 1, ()), ("different learning players, second draw", {}, 202, 1, ()),
                 ("different random starts only", {}, None, 987654, ()),
-                ("no jump balls (they mark starters)", {}, None, 1, ("jumpball",)),
-                ("no guarding pattern (it depends on time played)", {}, None, 1, ("guarding pattern",)),
                 ("no defensive assignments at all", {}, None, 1, ("guarding pattern", "guards players who"))]
     return Parallel(2)(delayed(sensitivity_variant)(label, changes, split, start, excluded, saved.directory, reference, settings)
                        for label, changes, split, start, excluded in variants)
@@ -155,8 +154,7 @@ def redraw_learning_players(count, draw, saved, settings, minimum_possessions, f
 
 
 def run_redraws(saved, settings, count_result, space, final):
-    """Added after the first results: the stability rule holds the learned distance fixed,
-    so this asks how each number of archetypes fares when the distance is relearned."""
+    """How each number of archetypes fares when only the learned distance changes."""
     jobs = [(count, draw) for count in range(10, 2, -1) for draw in (101, 202, 303, 404, 505, 606)]
     references = {count: result[0].blends for count, result in count_result["references"].items()}
     references[count_result["used"]] = final["blends"][space.fitted]
@@ -187,9 +185,7 @@ def main():
             else:
                 tables = saved.load("tables")
                 space = build_style_space(tables, settings)
-            fitted = space.fitted
-            result = choose_count(space.full[fitted], space.odd[fitted], space.even[fitted],
-                                  tables.player_seasons.player_id.values[fitted], settings)
+            result = choose_count(FittedPlayers.from_space(space, tables), settings)
             # If nothing passes the stability rule, use the most stable number and say so.
             result["used"] = result["chosen"] or int(result["curve"].average_stability.idxmax())
             if stage == "null":

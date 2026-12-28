@@ -9,7 +9,6 @@ PLAY_BY_PLAY_COLUMNS = [
     "gameId", "orderNumber", "actionNumber", "actionType", "subType", "descriptor", "qualifiers",
     "personId", "teamId", "xLegacy", "yLegacy", "shotDistance", "shotResult", "assistPersonId",
     "stealPersonId", "blockPersonId", "foulDrawnPersonId", "shotActionNumber",
-    "jumpBallWonPersonId", "jumpBallLostPersonId",
 ]
 # In this file person_id is the OFFENSIVE player and matchups_person_id the DEFENDER.
 # models/validation.py re-checks that against play-by-play attempts and blocks.
@@ -47,6 +46,16 @@ def load_matchups(season):
 
 def load_possessions():
     return pd.read_parquet(SOURCE_DIRECTORY / "player_game_possessions.parquet")
+
+
+def load_shared_floor_possessions():
+    """How often each defender and offensive player were on the floor together, per game."""
+    return pd.read_parquet(SOURCE_DIRECTORY / "shared_floor_possessions.parquet")
+
+
+def load_starts():
+    """The ten starters of each game. Used to remove and test starting effects, never as a style."""
+    return pd.read_parquet(SOURCE_DIRECTORY / "player_game_starts.parquet")
 
 
 def load_player_names():

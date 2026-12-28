@@ -77,17 +77,12 @@ def build_role_events(events, definitions):
     fouls = events[events.actionType == "foul"].copy()
     fouls["context"] = context_label(fouls.qualifiers, definitions.context_tags)
     turnovers = events[events.actionType == "turnover"]
-    jump_balls = events[events.actionType == "jumpball"]
     roles.update({
         "turns_over": _with_player(turnovers, "personId", "turns_over"),
         "steals": _with_player(turnovers, "stealPersonId", "steals"),
         "commits_foul": _with_player(fouls, "personId", "commits_foul"),
         "draws_foul": _with_player(fouls, "foulDrawnPersonId", "draws_foul"),
         "violates": _with_player(events[events.actionType == "violation"], "personId", "violates"),
-        # Both jumpers count, whoever won it.
-        "contests_jump_ball": pd.concat([
-            _with_player(jump_balls, "jumpBallWonPersonId", "contests_jump_ball"),
-            _with_player(jump_balls, "jumpBallLostPersonId", "contests_jump_ball")]),
     })
     return roles
 

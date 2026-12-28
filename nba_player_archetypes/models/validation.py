@@ -155,6 +155,34 @@ def small_sample_bias_test(space, tables, place, settings, target_possessions=12
             "average_blend_shift_by_archetype": np.mean(shift, 0).tolist(), "average_blend_overlap": float(np.mean(overlap))}
 
 
+def starting_test(space, tables, place, settings, minimum_possessions=700):
+    """Does the same player look different in games he starts and games he comes off the bench?
+
+    Compared with a random split of the same player's games into two sets of the same sizes.
+    """
+    games = tables.player_games
+    unit, started = games.unit.values, games.started.values
+    possessions, size = games.possessions.values.astype(float), len(tables.player_seasons)
+    both = ((np.bincount(unit, possessions * started, size) >= minimum_possessions)
+            & (np.bincount(unit, possessions * ~started, size) >= minimum_possessions))
+    random = np.random.default_rng(settings.random_seed)
+    shuffled = np.empty(len(games), bool)
+    shuffled[np.lexsort((random.random(len(games)), unit))] = started[np.argsort(unit, kind="stable")]
+    means = np.stack([space.season_means[season] for season in space.season])
+    typical_gap = 2 * space.full[space.fitted].var(0).sum()
+
+    def compare(flags):
+        points = [((build_profiles(tables, settings, weights.astype(float))[0] - means) @ space.projection)[both]
+                  for weights in (flags, ~flags)]
+        blends = [place(side) for side in points]
+        return {"squared_distance_relative_to_two_random_players": float(((points[0] - points[1]) ** 2).sum(1).mean() / typical_gap),
+                "average_blend_overlap": float(blend_overlap(*blends).mean()),
+                "average_blend_shift_by_archetype": (blends[0] - blends[1]).mean(0).tolist()}
+
+    return {"player_seasons": int(both.sum()), "started_versus_bench_games": compare(started),
+            "random_split_of_the_same_games": compare(shuffled)}
+
+
 def playing_time_by_archetype(space, blends):
     """Average season possessions of the players each archetype is made of."""
     possessions = space.possessions[space.fitted]

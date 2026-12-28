@@ -1,10 +1,12 @@
 """Choose how many archetypes, by the rule written in config.Settings."""
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
 from models.archetypal_analysis import DistanceSpace, fit_archetypes, match_archetypes, solve_blends
-from models.learned_distance import squared_distances
+from models.learned_distance import candidate_projections, squared_distances
 
 
 def _pairwise(points):
@@ -16,11 +18,34 @@ def blends_from_distances(space, fitted_points, archetypes, points):
     return solve_blends(space.place(squared_distances(points, fitted_points)), archetypes)
 
 
-def _evaluate(full, odd, even, player_ids, count, resample, settings, reference_blends):
+@dataclass
+class FittedPlayers:
+    """Season-centred features of the player-seasons that shape the archetypes."""
+    full: np.ndarray
+    odd: np.ndarray
+    even: np.ndarray
+    player_ids: np.ndarray
+    halves_reliable: np.ndarray
+    projection: np.ndarray
+    distance_name: str
+
+    @classmethod
+    def from_space(cls, space, tables):
+        chosen = space.fitted
+        return cls(space.full_features[chosen], space.odd_features[chosen], space.even_features[chosen],
+                   tables.player_seasons.player_id.values[chosen], space.halves_reliable[chosen],
+                   space.projection, space.distance_name)
+
+
+def _evaluate(fitted, count, resample, settings, reference_blends):
     random = np.random.default_rng([settings.random_seed, 77, resample])
-    players = np.unique(player_ids)
+    players = np.unique(fitted.player_ids)
     kept_players = random.choice(players, int(settings.resample_player_share * len(players)), replace=False)
-    kept = np.isin(player_ids, kept_players)
+    kept = np.isin(fitted.player_ids, kept_players)
+    # Relearn the distance from half of the kept players, so its instability counts too.
+    learning = np.isin(fitted.player_ids, kept_players[:len(kept_players) // 2]) & fitted.halves_reliable
+    projection = candidate_projections(fitted.odd[learning], fitted.even[learning], settings.noise_shrinkages)[fitted.distance_name]
+    full, odd, even = fitted.full @ projection, fitted.odd @ projection, fitted.even @ projection
     space = DistanceSpace(squared_distances(full[kept]))
     fit, starts = fit_archetypes(space, count, settings.random_starts_in_resamples, settings.random_seed + resample)
     archetypes = fit.archetype_coordinates
@@ -67,16 +92,16 @@ def bootstrap_votes(resamples, settings, draws=500):
     return pd.Series(votes).value_counts(normalize=True)
 
 
-def choose_count(full, odd, even, player_ids, settings, counts=None):
+def choose_count(fitted, settings, counts=None):
     counts = settings.candidate_archetype_counts if counts is None else counts
-    space = DistanceSpace(squared_distances(full))
+    space = DistanceSpace(squared_distances(fitted.full @ fitted.projection))
     workers = Parallel(settings.parallel_workers)
     fits = workers(delayed(fit_archetypes)(space, count, settings.random_starts_per_count, settings.random_seed)
                    for count in sorted(counts, reverse=True))
     references = {fit.blends.shape[1]: (fit, starts) for fit, starts in fits}
     jobs = [(count, resample) for count in sorted(counts, reverse=True) for resample in range(settings.player_resamples)]
     resamples = pd.DataFrame(workers(
-        delayed(_evaluate)(full, odd, even, player_ids, count, resample, settings, references[count][0].blends)
+        delayed(_evaluate)(fitted, count, resample, settings, references[count][0].blends)
         for count, resample in jobs))
     chosen, curve = apply_rule(resamples, settings)
     votes = bootstrap_votes(resamples, settings)
