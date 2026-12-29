@@ -29,6 +29,21 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 | Driving forward who draws fouls | Zion Williamson, Jaime Jaquez Jr., Pascal Siakam |
 | Hook- and jump-shooting big man | Nikola Jokić, Alperen Sengun, Nikola Vučević |
 
+## What separates the nine
+
+`python export_archetype_profiles.py`, then `python output/archetype_profiles_report.py`. **To read about the archetypes
+themselves, open `reports/archetype_profiles_report.html`.**
+
+- **Whom players guard makes up 48% of the distance between two typical players.** Then come mid-range and hook shots
+  (13%), threes (11%) and shots at the rim (9%).
+- **They form a family tree.** Asked for 2, 3, ... 9 archetypes, the method cuts exactly one group in two each time: big
+  men from everyone else, then shot creators, then spot-up shooters from perimeter defenders, and so on.
+- **Closest:** the two perimeter defenders (0.77 of a typical distance). **Furthest:** guard who defends playmakers and
+  lob-dunking big man (2.22).
+- **Not all nine are equally firm.** The driving forward who draws fouls is an ingredient more than a type: only 3
+  players are ever mostly that, chiefly Zion Williamson. Without defensive data the lines between the spot-up shooter,
+  corner shooter and guard who defends playmakers move (0.72 to 0.78).
+
 ## Four broad roles
 
 Nine archetypes describe a player well but give 45 kinds of duo, too many for questions about pairs. `python
