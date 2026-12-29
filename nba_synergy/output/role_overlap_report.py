@@ -124,7 +124,7 @@ items('trust',[`The duo totals hold up. Built from half of each season's games, 
 `Only same against different roles can be compared. Because shares add up to 100%, the data cannot say whether a role suits everybody.`,
 `Coaches choose who plays together, so this shows what tends to happen, not what would happen if any two players were paired.`]);
 items('dropped',[`The 45 archetype combinations. Too many questions for the data; seven had looked real, including two among shot creators and one between spot-up shooters. Only the shot-creator part held up here. The nine archetypes themselves are unchanged and still describe players.`,
-`Defensive pairs. Nothing reliable was ever found.`,`Whether shooting and defending ratings change the fit. Nothing passed.`,`The 2026-27 check. Too few games to settle anything yet.`,
+`Defensive pairs. Nothing reliable was ever found.`,`Whether a better shooter fits a creator better, beyond their own value. Four questions about three-point shooting and finishing, tested the same clean way: none stood out on recent seasons, and none did on the older ones. Beside a pure creator, a teammate who is one typical step better from three changes the fit by less than ${Math.max(...report.ratings.both_periods[0].range.map(Math.abs)).toFixed(1)} points either way.`,`Defending ratings. Whom a player guards is not recorded here before 2020-21, so there can be no clean test.`,`The 2026-27 check. Too few games to settle anything yet.`,
 `Which different roles suit each other. A faint pattern in recent seasons did not show up in the test.`]);
 </script></body></html>"""
 
@@ -139,7 +139,7 @@ def main():
              for row in descriptions.itertuples()]
     duos = pd.read_csv(REPORTS_FOLDER / "duo_estimates.csv")[DUO_COLUMNS].round(2)
     data = {"predictions": read("role_overlap_predictions"), "test": read("role_overlap_clean_test"), "checks": read("role_overlap_checks"),
-            "reasons": read("role_overlap_reasons"), "duoChecks": read("duo_estimates_checks"), "roles": roles, "duos": duos.values.tolist()}
+            "reasons": read("role_overlap_reasons"), "ratings": read("ratings_beside_roles_clean_test"), "duoChecks": read("duo_estimates_checks"), "roles": roles, "duos": duos.values.tolist()}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (REPORTS_FOLDER / "role_overlap_report.html").write_text(TEMPLATE.replace("__DATA__", text), encoding="utf-8")
 

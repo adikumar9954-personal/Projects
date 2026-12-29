@@ -26,6 +26,24 @@ Points per 100 possessions for two players who are 100% the same role, with stan
 | Perimeter defender | -0.3 +/- 1.1 | -1.1 +/- 1.5 | No prediction made |
 | Big man | -2.0 +/- 1.4 | -0.6 +/- 1.4 | No prediction made |
 
+### Does it matter how well they shoot?
+
+**Not beyond what each player is worth alone.** Good shooters are valuable, but there is no sign they fit a shot creator
+better than they fit anyone. Four questions, with rules and 2020-26 results committed (`fb34031`) before 2014-20 was
+opened. None stood out on 2020-26, so there was nothing to confirm. Ratings are three-year averages of the seasons
+*before*. Points per 100 possessions for one typical step in the rating, 95% ranges:
+
+| Question | 2020-26 | 2014-20 | Both |
+|---|---|---|---|
+| Better three-point shooter beside a pure creator | +0.03 +/- 0.39 | -0.15 +/- 0.64 | 0.00 +/- 0.33 |
+| Better finisher at the rim beside a pure creator | -0.28 +/- 0.24 | -0.18 +/- 0.34 | -0.23 +/- 0.20 |
+| Two good three-point shooters | 0.00 +/- 0.09 | -0.04 +/- 0.13 | -0.02 +/- 0.07 |
+| Better three-point shooting in one of two pure creators | -0.47 +/- 0.79 | +1.14 +/- 1.32 | -0.03 +/- 0.68 |
+
+The finisher row leans slightly negative in both periods, but does not survive asking four questions at once, and is small.
+Only accuracy is tested. How often somebody shoots threes is part of the roles. Files:
+`models/ratings_beside_roles.py`, `run_ratings_beside_roles.py learn|test`, `reports/ratings_beside_roles_*.json`.
+
 ## How it works
 
 1. **Rebuild every possession** with its ten players (`data/build_possessions.py`, `data/older_play_by_play.py`).
