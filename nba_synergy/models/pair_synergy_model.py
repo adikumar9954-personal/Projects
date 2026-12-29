@@ -18,6 +18,8 @@ which makes repeated reshuffle tests cheap.
 All effects are in points per 100 possessions.
 """
 
+import copy
+
 import numpy as np
 import pandas as pd
 import scipy.linalg
@@ -36,16 +38,20 @@ POSSESSION_VARIANCE = 118.3 ** 2          # randomness of a single possession
 CONTROL_PENALTY = 1e-2                    # near zero: controls are left free
 
 
-def group_possessions(possessions: pd.DataFrame, extra_columns=()) -> pd.DataFrame:
+def group_possessions(possessions: pd.DataFrame, extra_columns=(), averaged_columns=()) -> pd.DataFrame:
     """Combine possessions with the same season, home side, margin and ten players.
+    `averaged_columns` are averaged per group and kept, next to the points.
 
     Margin is controlled because teams ease off with a lead: without it, good
     duos would look worse than they are simply for being ahead.
     """
     possessions = possessions.assign(margin_bin=np.digitize(possessions.margin, SCORE_MARGIN_BINS))
     keys = ["season", "home", "margin_bin", *extra_columns, *OFFENSE_COLUMNS, *DEFENSE_COLUMNS]
-    grouped = possessions.groupby(keys, sort=False).pts.agg(["size", "mean"]).reset_index()
-    return grouped.rename(columns={"size": "possessions", "mean": "points_per_possession"})
+    groups = possessions.groupby(keys, sort=False)
+    grouped = groups.pts.agg(["size", "mean"])
+    if averaged_columns:
+        grouped = grouped.join(groups[list(averaged_columns)].mean())
+    return grouped.reset_index().rename(columns={"size": "possessions", "mean": "points_per_possession"})
 
 
 class PlayerEffectsModel:
@@ -71,6 +77,7 @@ class PlayerEffectsModel:
         context_ids = np.unique(lineups.season.values * 100 + lineups.home.values * 10
                                 + lineups.margin_bin.values, return_inverse=True)[1]
         self.context_count = context_ids.max() + 1
+        self.effect_ids = career_ids, season_ids          # each player-season's place within the effect groups
 
         blocks = [sparse.csr_matrix((np.ones(lineup_count), (np.arange(lineup_count), context_ids)),
                                     (lineup_count, self.context_count))]
@@ -103,13 +110,22 @@ class PlayerEffectsModel:
 
     def factorise(self, lineup_mask=None):
         """Cholesky factor of the penalised player equations, and the solved target."""
-        design, possessions, points = self.select(lineup_mask)
+        design, possessions, _ = self.select(lineup_mask)
         weighted_design = design.multiply(possessions[:, None]).tocsr()
         equations = (weighted_design.T @ design).toarray()
         equations[np.diag_indices_from(equations)] += self.penalty()
         factor = scipy.linalg.cholesky(equations, lower=True, overwrite_a=True, check_finite=False)
-        target = scipy.linalg.solve_triangular(factor, weighted_design.T @ points, lower=True, check_finite=False)
-        return factor, target
+        return factor, self.solved_target(factor, lineup_mask)
+
+    def solved_target(self, factor, lineup_mask=None):
+        design, possessions, points = self.select(lineup_mask)
+        return scipy.linalg.solve_triangular(factor, design.T @ (possessions * points), lower=True, check_finite=False)
+
+    def with_outcome(self, values_per_100):
+        """The same players and lineups with something else in place of points, one value per lineup."""
+        other = copy.copy(self)
+        other.points_per_100 = np.asarray(values_per_100, dtype=float)
+        return other
 
 
 def archetype_pair_terms(player_model: PlayerEffectsModel, archetype_count: int):
