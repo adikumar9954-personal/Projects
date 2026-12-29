@@ -1,15 +1,59 @@
 # NBA Two-Player Synergy
 
-Do certain *types* of players make each other better or worse, beyond how good
-they are individually? Built on 1.43 million possessions, 2020-21 to 2025-26.
+Are two players worth more or less together than the sum of the two? Built on 2.83 million possessions,
+2014-15 to 2025-26.
 
-There are two versions, plus a test of whether shooting and defending ratings add anything. The **archetype version** uses the nine unsupervised archetypes
-from `../nba_player_archetypes`; the **skill version** uses ten hand-picked skills.
+**Start here:** `reports/role_overlap_report.html`
 
-**Start here:** `reports/archetype_synergy_report.html` (archetypes), then
-`reports/rating_synergy_report.html` (ratings) and `reports/two_player_synergy_report.html` (skills)
+## Findings
 
-## Findings: archetypes
+- **Two shot creators overlap.** Two pure ones cost about 6 points per 100 possessions (-6.2 +/- 1.4, 95%)
+  compared with pairing them with other roles. Real players are mixes, so the most overlapping duos lose about 2.
+- **It passed a clean test.** The size was learned on 2020-21 to 2025-26. Predictions and rules were committed
+  (`ab3165c`) before any result of 2014-15 to 2019-20 was computed.
+- **Nothing else held up.** Two spot-up shooters looked like an overlap in recent seasons but not in the test.
+- **Why:** shots go in less often than the two players' values add up to, mainly their teammates' shots. The creators
+  themselves take fewer shots at the same accuracy.
+- **Whole duos:** own offense + own offense + overlap + own defense + own defense. Built from half of the games, they
+  match the other half (slope 1.00 +/- 0.03, standard error), but a typical 95% range is +/-5 points.
+
+Points per 100 possessions for two players who are 100% the same role, with standard errors:
+
+| Two of the same role | Learned, 2020-26 | Tested, 2014-20 | Result |
+|---|---|---|---|
+| Shot creator | -5.6 +/- 0.9 | -6.6 +/- 1.4 | Confirmed |
+| Spot-up shooter | -2.3 +/- 1.0 | +0.1 +/- 1.1 | Not confirmed |
+| Perimeter defender | -0.3 +/- 1.1 | -1.1 +/- 1.5 | No prediction made |
+| Big man | -2.0 +/- 1.4 | -0.6 +/- 1.4 | No prediction made |
+
+## How it works
+
+1. **Rebuild every possession** with its ten players (`data/build_possessions.py`, `data/older_play_by_play.py`).
+2. **Give every player a mix of four roles** from `../nba_player_archetypes`, based on playing style only. For 2014-20 the
+   mix is estimated from counts recorded the same way in every season (`models/earlier_season_roles.py`).
+3. **Work out what each player adds**, allowing for the other nine, home court, score and season
+   (`models/pair_synergy_model.py`).
+4. **Ask what is left when two players share a role:** share in one player x share in the other
+   (`models/role_overlap.py`).
+5. **Test it on seasons nobody had looked at** (`models/role_overlap_test.py`), rule out other explanations
+   (`models/role_overlap_checks.py`), look for the reason (`models/why_creators_overlap.py`) and add up whole duos
+   (`models/duo_estimates.py`).
+
+| File in `reports/` | Contents |
+|---|---|
+| `role_overlap_report.html` | the readable report |
+| `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
+| `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
+| `duo_estimates.csv`, `duo_estimates_checks.json` | 8,913 duos with their ranges, and how well they hold up |
+
+## Earlier versions
+
+Kept for reference, no longer the headline. They asked too many questions of the same six seasons. **Where they
+disagree with the findings above, trust the findings above:** in particular, the overlap of two spot-up shooters did
+not pass the clean test. Reports: `archetype_synergy_report.html`, `rating_synergy_report.html`,
+`two_player_synergy_report.html`.
+
+### Earlier: 45 archetype combinations
 
 Points per 100 possessions for two pure examples, best guess (raw estimate and standard error).
 Real players are blends, so real duos see a fraction of this.
@@ -35,7 +79,7 @@ Real players are blends, so real duos see a fraction of this.
   usual combinations" can be measured, not whether an archetype pairs well with everyone.
 - With seven or ten archetypes the lineup predictions correlate 0.92 with these.
 
-## Findings: does a better teammate change the fit?
+### Earlier: does a better teammate change the fit?
 
 **Not shown.** Nine archetypes x five results ratings (three-year rolling averages from `../nba_player_archetypes`),
 56 combinations, on top of player values and archetype pairs. None of the four patterns passed rules fixed
@@ -58,7 +102,7 @@ Points per 100 possessions for a teammate one typical step better (threes: 2.2 m
   from all other seasons). It did not hold up with three-year ratings.
 - The seven archetype findings keep their direction with ratings in the model; all stay clearly nonzero.
 
-## Findings: hand-picked skills
+### Earlier: hand-picked skills
 
 1. **On-ball skills overlap.** Two teammates who both pull up, post/midrange,
    drive and playmake score less together than their individual impact implies:
@@ -101,7 +145,7 @@ stars can overlap and still be excellent.
 | `current_season_check.json` | The overlap test on 2026-27 games so far |
 | `current_season_predicted_overlap.csv` | The same for 2026-27, from skills shown in earlier seasons |
 
-## Method
+### Earlier: method
 
 | Step | File |
 |---|---|
@@ -142,6 +186,13 @@ teammates' quality. Here all ten players are controlled for.
 
 ```bash
 pip install -r requirements.txt
+python run_role_overlap.py learn    # about 2 minutes; each step needs ~6 GB RAM
+python run_role_overlap.py test     # about 1 minute
+python run_role_overlap.py why      # half a minute
+python run_role_overlap.py duos     # about 2 minutes
+python output/role_overlap_report.py
+
+# earlier versions
 python run.py              # about 2 minutes, needs ~4 GB RAM
 python run_archetype_synergy.py                      # about 8 minutes, needs ~8 GB RAM
 python check_archetype_synergy_current_season.py     # tests 2026-27; --offline skips new games
