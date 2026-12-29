@@ -21,3 +21,11 @@ NAMES_WITH_RESULTS_BY_ANCHOR_PLAYER_SEASON = {
     **{anchor: name for anchor, name in NAMES_BY_ANCHOR_PLAYER_SEASON.items() if anchor[0] != "Nikola Jokić"},
     ("Alperen Sengun", 2023): "Hook- and jump-shooting big man",
 }
+
+# The four broad roles of export_broad_roles.py, in the order they are written.
+BROAD_ROLES_BY_ANCHOR_PLAYER_SEASON = {
+    ("Donovan Mitchell", 2023): "Shot creator",
+    ("Sam Hauser", 2023): "Spot-up shooter",
+    ("Isaac Okoro", 2023): "Perimeter defender",
+    ("Daniel Gafford", 2022): "Big man",
+}

@@ -103,6 +103,10 @@ class Settings:
     player_resamples: int = 24
     resample_player_share: float = 0.70
 
+    # Rule for the number of broad roles (export_broad_roles.py): the most archetypes that all come
+    # back at least this alike (correlation) across the same resamples. It never sees results.
+    minimum_broad_role_stability: float = 0.95
+
     random_starts: int = 40
     random_starts_per_count: int = 10
     random_starts_in_resamples: int = 5

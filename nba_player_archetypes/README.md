@@ -29,6 +29,27 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 | Driving forward who draws fouls | Zion Williamson, Jaime Jaquez Jr., Pascal Siakam |
 | Hook- and jump-shooting big man | Nikola Jokić, Alperen Sengun, Nikola Vučević |
 
+## Four broad roles
+
+Nine archetypes describe a player well but give 45 kinds of duo, too many for questions about pairs. `python
+export_broad_roles.py` runs the same method on the same distances with fewer archetypes. Nothing is grouped by hand, and
+the nine archetypes are unchanged.
+
+**The number follows a rule that looks only at style:** the most roles that all come back at least 0.95 alike when the
+players and the distance are redrawn. Four do (worst match 0.997); five fall to 0.75.
+
+| Role | Average share of a player | Mostly made of | Typical players |
+|---|---|---|---|
+| Shot creator | 22% | Pull-up shooting lead guard, mid-range shot creator | Donovan Mitchell, Jalen Brunson, Jamal Murray |
+| Spot-up shooter | 26% | Spot-up three-point shooter | Sam Hauser, Joe Harris, Max Strus |
+| Perimeter defender | 26% | Guard who defends playmakers, corner shooter who defends scorers | Isaac Okoro, Alex Caruso, Cason Wallace |
+| Big man | 26% | All three kinds of big man | Daniel Gafford, Onyeka Okongwu, Mark Williams |
+
+- Players are still blends: Giannis Antetokounmpo is 51% big man and 49% shot creator in 2023-24. 75% of players have one
+  role above half.
+- About 5% of a player's mix typically moves when his games are redrawn.
+- **The price is detail:** four roles describe less than nine and cannot tell a lob-dunking big man from a shooting one.
+
 ## Results ratings beside the blend
 
 The archetype says what a player did in a season. `reports/player_results_ratings.csv` says how well they do it, in
@@ -150,6 +171,7 @@ profile with correlation 0.04, and teammates' luck with 0.09.
     python run.py                      # about 50 minutes on 4 cores
     python run.py --include-results    # with makes and misses; needs the run above first
     python run.py --stages reports     # rewrite reports from saved stages
+    python export_broad_roles.py       # the four broad roles, from saved stages
     python -m pytest
 
 Stages are saved in `intermediate/` (safe to delete; change it with `--work-directory`). Event
@@ -159,6 +181,7 @@ definitions and every setting are in `config.py`.
 |---|---|
 | `player_archetype_blends.csv` | one row per player-season; `blend_uncertainty` is the share of the blend that typically changes when games are redrawn |
 | `archetype_descriptions.csv` | evidence and closest players |
+| `player_broad_roles.csv`, `broad_role_descriptions.csv` | the four broad roles, in the same layout |
 | `nearest_players.csv` | ten closest other players, each at his closest season |
 | `player_results_ratings.csv` | five three-year ratings per player-season, each with its likely range and attempts |
 | `player_results_by_season.csv` | single-season attempts and makes above expected behind the ratings |
