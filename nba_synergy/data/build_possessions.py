@@ -25,6 +25,7 @@ from data.download_play_by_play import CACHE_DIR, load_play_by_play
 from data.older_play_by_play import load_older_play_by_play
 
 FIRST_SEASON_OF_NEWER_FEED = 2020
+SHOT_COLUMNS = ["possession", "shooter_id", "worth", "style", "distance", "league_value", "made", "assisted"]
 SHOTS = {"2pt", "3pt", "heave"}
 
 
@@ -123,7 +124,7 @@ def _parse_game(game_events: pd.DataFrame, season: int, substitutions_are_comple
                 current = dict(offense_team=offense_team, period=event.period, pts=0, fga=0, fg3a=0, fg3m=0,
                            rim=0, tov=0, oreb=0, miss=0, fta=0, lineup=None,
                            first_chance_value=0.0, second_chance_value=0.0, first_chance_turnover=0,
-                           pullup_shots=0, set_threes=0, second_chance=False,
+                           pullup_shots=0, set_threes=0, second_chance=False, shots=[],
                            margin=home_lead_before if offense_team == home_team else -home_lead_before)
             if action != "freethrow" or current["lineup"] is None:
                 defense_team = next(t for t in teams if t != offense_team)
@@ -135,6 +136,8 @@ def _parse_game(game_events: pd.DataFrame, season: int, substitutions_are_comple
                 pullup = event.shot_style == "pull-up or step-back"
                 current["pullup_shots"] += pullup
                 current["set_threes"] += three and not pullup
+                current["shots"].append((event.personId, 3 if three else 2, event.shot_style, event.shotDistance,
+                                         event.league_value, made, event.assistPersonId == event.assistPersonId))
                 current["fga"] += 1
                 current["fg3a"] += three
                 current["fg3m"] += three and made
@@ -154,20 +157,23 @@ def _parse_game(game_events: pd.DataFrame, season: int, substitutions_are_comple
     if current is not None:
         possessions.append(current)
 
-    result = []
+    result, shots = [], []
     for possession in possessions:
         offense, defense = possession.pop("lineup")
         possession.pop("second_chance")
+        possession_shots = possession.pop("shots")
         if len(offense) != 5 or len(defense) != 5:
             incomplete_lineups += 1
             continue
         possession.update(home=int(possession["offense_team"] == home_team), **{f"offense_player_{i}": x for i, x in enumerate(offense)},
                  **{f"defense_player_{i}": x for i, x in enumerate(defense)})
+        shots += [(len(result), *shot) for shot in possession_shots]
         result.append(possession)
     game_possessions = pd.DataFrame(result)
     game_possessions.insert(0, "gameId", events[0].gameId)
     game_possessions.insert(0, "season", season)
     game_possessions.attrs["incomplete_lineups"] = incomplete_lineups
+    game_possessions.attrs["shots"] = pd.DataFrame(shots, columns=SHOT_COLUMNS)
     return game_possessions
 
 
@@ -223,28 +229,45 @@ def build_season_possessions(season: int):
     """Returns (possessions, player_counts), cached as parquet."""
     possessions_path = CACHE_DIR / f"possessions_{season}.parquet"
     counts_path = CACHE_DIR / f"players_{season}.parquet"
-    if possessions_path.exists() and counts_path.exists():
-        possessions = pd.read_parquet(possessions_path)
-        if "first_chance_value" in possessions:            # else saved before points were split
-            return possessions, pd.read_parquet(counts_path)
+    if possessions_path.exists() and counts_path.exists() and _shots_path(season).exists():
+        return pd.read_parquet(possessions_path), pd.read_parquet(counts_path)
     older = season < FIRST_SEASON_OF_NEWER_FEED
     events = load_older_play_by_play(season) if older else load_play_by_play(season)
-    possessions, counts = possessions_from_events(events, season, substitutions_are_complete=older)
+    possessions, counts, shots = possessions_from_events(events, season, substitutions_are_complete=older)
     possessions.to_parquet(possessions_path, index=False)
     counts.to_parquet(counts_path, index=False)
+    shots.to_parquet(_shots_path(season), index=False)
     return possessions, counts
 
 
+def _shots_path(season):
+    return CACHE_DIR / f"shots_{season}.parquet"
+
+
+def load_shots(seasons) -> pd.DataFrame:
+    """Every shot, with `possession` = its row in the possessions of the same seasons, loaded in the same order."""
+    tables, first_row = [], 0
+    for season in seasons:
+        possessions, _ = build_season_possessions(season)
+        shots = pd.read_parquet(_shots_path(season))
+        tables.append(shots.assign(season=season, possession=shots.possession + first_row))
+        first_row += len(possessions)
+    return pd.concat(tables, ignore_index=True)
+
+
 def possessions_from_events(events: pd.DataFrame, season: int, substitutions_are_complete=False):
-    """(possessions, player_counts) from a season of play-by-play in the live-data format."""
+    """(possessions, player_counts, shots) from a season of play-by-play in the live-data format."""
     events = events.assign(league_value=value_of_attempts(events), shot_style=shot_style(events))
-    games, dropped, incomplete_lineups = [], 0, 0
+    games, shots, first_row, dropped, incomplete_lineups = [], [], 0, 0, 0
     for _, game_events in events.groupby("gameId", sort=False):
         game_possessions = _parse_game(game_events, season, substitutions_are_complete)
         if game_possessions is None:
             dropped += 1
             continue
         incomplete_lineups += game_possessions.attrs["incomplete_lineups"]
+        game_shots = game_possessions.attrs["shots"]
+        shots.append(game_shots.assign(possession=game_shots.possession + first_row))
+        first_row += len(game_possessions)
         game_possessions.attrs = {}
         games.append(game_possessions)
     possessions = pd.concat(games, ignore_index=True)
@@ -253,7 +276,7 @@ def possessions_from_events(events: pd.DataFrame, season: int, substitutions_are
     print(f"  [{season}] {len(games)} games ({dropped} dropped), {len(possessions):,} possessions "
           f"({incomplete_lineups} without a clean ten), {possessions.pts.mean()*100:.1f} pts/100, "
           f"{len(possessions)/len(games)/2:.1f} poss/team/game")
-    return possessions, counts
+    return possessions, counts, pd.concat(shots, ignore_index=True)
 
 
 def load_all_seasons(seasons):
