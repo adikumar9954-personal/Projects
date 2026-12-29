@@ -31,12 +31,17 @@ shares: starting status and season totals are kept out. Open `reports/player_arc
 
 ## What separates the nine
 
-`python export_archetype_profiles.py`, then `python output/archetype_profiles_report.py`. **To read about the archetypes
+`python export_archetype_profiles.py`, `python check_guarding_overlap.py` (about 4 minutes), then `python
+output/archetype_profiles_report.py`. **To read about the archetypes
 themselves, open `reports/archetype_profiles_report.html`.**
 
-- **Whom players guard makes up 48% of the distance between two typical players.** Then come mid-range and hook shots
-  (13%), threes (11%) and shots at the rim (9%).
-- **They form a family tree.** Asked for 2, 3, ... 9 archetypes, the method cuts exactly one group in two each time: big
+- **Shots and whom players guard make up most of the distance.** Defense gets 48% as used, but it is described by 19
+  measures that largely repeat each other. Collapsed into three, it gets 13%; correcting for overlap in every measure
+  gives 26% to 30%.
+- **The nine do not depend on that.** With the 19 collapsed, every archetype comes back (matches 0.89 to 0.99) and players
+  keep 86% of their mix, although the largest archetype changes for 16% of player-seasons. The first four groups are the
+  same either way; the order of the later splits is not.
+- **As used, they form a family tree.** Asked for 2, 3, ... 9 archetypes, the method cuts exactly one group in two each time: big
   men from everyone else, then shot creators, then spot-up shooters from perimeter defenders, and so on.
 - **Closest:** the two perimeter defenders (0.77 of a typical distance). **Furthest:** guard who defends playmakers and
   lob-dunking big man (2.22).

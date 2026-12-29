@@ -1,6 +1,7 @@
 """Builds reports/archetype_profiles_report.html from reports/archetype_profiles.json.
 
-Usage: python output/archetype_profiles_report.py     (a second; run export_archetype_profiles.py first)
+Usage: python output/archetype_profiles_report.py     (a second; run export_archetype_profiles.py and
+check_guarding_overlap.py first)
 
 The descriptions and group names were written by hand, last, from the numbers. They are only words for the reader.
 """
@@ -12,7 +13,7 @@ REPORTS_FOLDER = Path(__file__).resolve().parents[1] / "reports"
 DESCRIPTIONS = {
     "Spot-up three-point shooter": "Waits for the pass and shoots a three. Most of their shots are threes, few come off the dribble, and nearly all their baskets are assisted. They pass, rebound, steal and block little. On defense they are kept on other shooters.",
     "Corner shooter who defends scorers": "Takes few shots, mostly from the corner or at the rim, and stands out on defense. They guard the other team's lead guards and mid-range scorers far more often than chance would put them there, and get the most steals.",
-    "Guard who defends playmakers": "A guard who runs some of the offense and guards the opposing ball handler. They pass a lot and create about half of their own baskets, but shoot far less than a lead guard. Whom they guard sets them apart more than anything they do with the ball.",
+    "Guard who defends playmakers": "A guard who runs some of the offense and guards the opposing ball handler. They pass a lot and create about half of their own baskets, but shoot far less than a lead guard. Whom they guard is a large part of what sets them apart.",
     "Lob-dunking big man": "Lives at the rim: dunks, lobs and putbacks, and practically no threes. They get the most offensive rebounds and blocks, and guard other big men. This is the clearest and steadiest of the nine.",
     "Pull-up shooting lead guard": "Has the ball and creates. They take the most shots, give the most assists and commit the most turnovers. Most of their threes come off the dribble, and few of their baskets are assisted. They tend to guard opponents who shoot little.",
     "Mid-range shot creator": "Shoots about as much as a lead guard, but mostly from between the rim and the arc: pull-ups, fadeaways and turnarounds. They pass less and need an assist a little more often than a lead guard, and guard a fairly mixed set of opponents.",
@@ -33,8 +34,8 @@ GROUPS = [  # (members, name) of every group that later splits
 
 TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>The nine player archetypes</title><style>
-:root{color-scheme:light;--page:#fff;--ink:#191919;--mute:#666;--line:#e2e2e2;--soft:#f6f6f6;--one:#257de0;--heat:37,125,224}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#383838;--soft:#242424;--one:#338ced;--heat:51,140,237}}
+:root{color-scheme:light;--page:#fff;--ink:#191919;--mute:#666;--line:#e2e2e2;--soft:#f6f6f6;--one:#257de0;--two:#f47230;--heat:37,125,224}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#383838;--soft:#242424;--one:#338ced;--two:#e76624;--heat:51,140,237}}
 *{box-sizing:border-box}body{background:var(--page);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0}
 main{max-width:820px;margin:0 auto;padding:36px 16px 80px}h1{font-size:27px;line-height:1.25;margin:0 0 12px}
 h2{font-size:20px;margin:48px 0 6px}h3{font-size:17px;margin:30px 0 4px}p{margin:6px 0 12px;max-width:70ch}.quiet{color:var(--mute);font-size:14px}
@@ -48,12 +49,13 @@ th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);vertic
 .facts{margin:0 0 4px;padding:0;list-style:none;font-size:14px}.facts li{margin:3px 0;max-width:none}.facts b{font-weight:500;color:var(--mute)}
 #grid{table-layout:fixed}#grid th{border:0;font-size:13px;padding:4px 6px 4px 0;vertical-align:middle}#grid thead th{text-align:center}#grid col.names{width:35%}
 #grid td{text-align:center;vertical-align:middle;height:36px;padding:0;border:2px solid var(--page);font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer}#grid td:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.bar.two{grid-template-columns:190px 1fr 86px}.bar.two div{height:20px}.bar.two i{height:9px;margin-bottom:2px}.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:4px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 select{font:inherit;font-size:15px;padding:7px 9px;background:var(--page);color:var(--ink);border:1px solid var(--mute);border-radius:6px;margin:0 8px 10px 0;max-width:100%}
 details{margin:12px 0}summary{cursor:pointer;color:var(--mute);font-size:14px}
-@media(max-width:560px){th,td{padding:7px 5px}.bar{grid-template-columns:128px 1fr 40px}#grid .full{display:none}#grid col.names{width:26px}#grid td{height:32px;font-size:11px}}
+@media(max-width:560px){th,td{padding:7px 5px}.bar{grid-template-columns:128px 1fr 40px}.bar.two{grid-template-columns:118px 1fr 80px}#grid .full{display:none}#grid col.names{width:26px}#grid td{height:32px;font-size:11px}}
 @media(min-width:561px){#key{display:none}}#key{font-size:14px}
 </style></head><body><main>
-<h1>The nine archetypes are separated first by whom players guard, then by how they get their shots</h1>
+<h1>The nine archetypes are separated by how players get their shots and by whom they guard</h1>
 <p id="summary"></p>
 <h2>How they were found</h2>
 <ol><li><b>Describe every player.</b> <span id="measures"></span></li>
@@ -62,10 +64,10 @@ details{margin:12px 0}summary{cursor:pointer;color:var(--mute);font-size:14px}
 <li><b>Mix.</b> Each player gets shares that add up to 100%. The names were added last, by hand.</li></ol>
 <p>So an archetype is a corner that players lean toward, not a box they sit in. It says what a player does, never how well.</p>
 <h2>How the nine split apart</h2>
-<p>Ask the method for two groups, then three, and so on. Each step cuts one group in two, which gives a family tree. The number shows the order: early splits are the big differences, late ones the small ones.</p>
+<p>Ask the method for two groups, then three, and so on. Each step cuts one group in two, which gives a family tree. The number shows the order: early splits are the big differences, late ones the small ones.</p><p>The first four groups come out the same however defense is counted. After that the order shifts, and the percentages below, taken from the distance as used, would give defense less.</p>
 <div id="tree"></div>
 <h2>What the distance is made of</h2>
-<p>For two typical players, almost half of the distance comes from whom they guard, compared with the other opponents on the floor at the time.</p>
+<p id="made-text"></p><div class="legend"><span><i style="background:var(--one)"></i>As used</span><span><i style="background:var(--two)"></i>With the defensive measures collapsed</span></div>
 <div id="made"></div>
 <h2>The nine, one by one</h2>
 <p class="quiet" id="profile-note"></p>
@@ -101,7 +103,9 @@ const same=(x,y)=>x.length===y.length&&x.every(v=>y.includes(v)),groupName=m=>m.
 function branch(members){const li=el('li'),split=report.splits.find(s=>same(s.whole,members));li.append(el('span',groupName(members),members.length===1?'leaf':''));
 if(split){li.append(el('span',`Split ${split.number-1}: mostly by ${list(main2(split.made_of))}`,'why'));const ul=el('ul');split.parts.forEach(p=>ul.append(branch(p)));li.append(ul)}return li}
 const root=el('ul',null,'tree'),all=names.map((_,i)=>i);report.groups.push({members:all,name:'All players'});root.append(branch(all));byId('tree').append(root);
-bars(byId('made'),report.typical_distance_made_of);
+const other=report.overlap.variants.find(v=>v.variant===report.overlap.main),joint=report.overlap.variants.filter(v=>v.variant.startsWith('joint')).map(v=>v.guarding_share_of_distance);
+Object.entries(report.typical_distance_made_of).forEach(([k,v])=>{const b=el('div',null,'bar two'),track=el('div');[[v,'--one'],[other.distance_made_of[k],'--two']].forEach(([x,c])=>{const f=el('i');f.style.width=x/.5*100+'%';f.style.background=`var(${c})`;track.append(f)});b.append(el('span',k),track,el('span',`${percent(v)} / ${percent(other.distance_made_of[k])}`));b.title=`${k}: ${percent(v)} as used, ${percent(other.distance_made_of[k])} with the defensive measures collapsed`;byId('made').append(b)});
+byId('made-text').textContent=`Shots and whom a player guards make up most of it, but how much belongs to defense depends on how it is counted. Whom a player guards is described by ${report.overlap.guarding_measures} measures that largely repeat each other, so as used it gets ${percent(report.typical_distance_made_of['Whom they guard'])}. Collapsed into the ${report.overlap.collapsed_into} combinations that hold most of their information, it gets ${percent(other.guarding_share_of_distance)}. Correcting for overlap in every measure gives ${percent(Math.min(...joint))} to ${percent(Math.max(...joint))}.`;
 byId('profile-note').textContent=`Rates are per 100 possessions on the floor, for the ${report.clearest} player-seasons with the largest share of each archetype. In brackets: the league. Examples are regular players, with their share. "Guards more than usual" compares with the opponents on the floor at the time.`;
 const wanted=[['Threes','Threes off the dribble','Own baskets that were assisted'],['Shots','Shots at the rim','Steals'],['Assists','Shots','Own baskets that were assisted'],['Shots at the rim','Offensive rebounds','Blocks'],['Shots','Assists','Threes off the dribble'],['Shots','Other two-point shots','Assists'],['Threes','Threes off the dribble','Blocks'],['Shots at the rim','Shooting fouls drawn','Threes'],['Other two-point shots','Assists','Defensive rebounds']];
 A.forEach((a,i)=>{const box=el('section');box.append(el('h3',a.name),el('p',report.descriptions[a.name]));const near=all.filter(j=>j!==i).sort((x,y)=>pairOf(i,x).distance-pairOf(i,y).distance)[0],p=pairOf(i,near),facts=el('ul',null,'facts');
@@ -127,6 +131,7 @@ row(byId('solid'),['Archetype','Different players mostly this','Came back in rer
 `Firm, but built on defensive data: the spot-up shooter, the corner shooter and the guard who defends playmakers. With offense alone, the lines between them move.`,
 `Finer distinctions: the three-point shooting and the hook- and jump-shooting big man. They are the last to split, and about one rerun in eight does not keep them apart in the same way.`,
 `Weakest: the driving forward who draws fouls. Only ${report.different_players_mostly_this['Driving forward who draws fouls']} players are ever mostly this, and Zion Williamson accounts for most of those seasons. Read it as "how much of this does the player have".`,
+`All nine survive when the overlapping defensive measures are collapsed: each matches at ${Math.min(...other.match).toFixed(2)} or better, and players keep ${percent(other.average_share_of_the_mix_in_common)} of their mix. For ${percent(1-other.same_main_archetype)} of player-seasons the largest archetype changes.`,
 `Other choices hardly matter: with other shot zones, other cut-offs for rare events or other players used to learn the distance, every archetype matches at ${worst.toFixed(2)} or better.`].forEach(x=>byId('solid-text').append(el('li',x)));
 [`Nine is a judgement call. In reruns with redrawn players the rule picked nine about half the time, and seven or ten about a quarter each. Four broad roles are the steadiest summary.`,
 `There are no gaps between types. Players spread out smoothly, so somebody sits on every border. The nine together account for ${percent(report.described_by_the_nine)} of the differences between players.`,
@@ -142,6 +147,8 @@ def main():
     if set(names) != set(DESCRIPTIONS):
         raise ValueError("the archetypes changed; rewrite DESCRIPTIONS and GROUPS from the new numbers")
     data["descriptions"] = DESCRIPTIONS
+    data["overlap"] = json.loads((REPORTS_FOLDER / "guarding_overlap_check.json").read_text(encoding="utf-8"))
+    data["overlap"]["collapsed_into"] = int(data["overlap"]["main"].split()[-1])
     data["groups"] = [{"members": [names.index(member) for member in members], "name": name} for members, name in GROUPS]
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (REPORTS_FOLDER / "archetype_profiles_report.html").write_text(TEMPLATE.replace("__DATA__", text), encoding="utf-8")
