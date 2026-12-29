@@ -21,7 +21,7 @@ COLUMNS = [
     "gameId", "orderNumber", "period", "clock", "actionType", "subType",
     "descriptor", "qualifiers", "personId", "playerNameI", "teamId",
     "teamTricode", "shotDistance", "shotResult", "xLegacy", "yLegacy",
-    "assistPersonId", "stealPersonId", "blockPersonId",
+    "assistPersonId", "stealPersonId", "blockPersonId", "foulDrawnPersonId",
     "scoreHome", "scoreAway",
 ]
 

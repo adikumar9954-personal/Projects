@@ -12,6 +12,9 @@ five defensive players, plus per-player counting stats for the archetypes.
     made between free throws do not steal credit for the points.
   * Technical free throws are ignored.
   * `margin` is the offense's lead when the possession starts.
+  * Points are also split by what created them (see `points_in_parts`): turnovers,
+    the looks before any offensive rebound, second chances, and whether shots went in.
+    A look is worth what the league scores on such shots that season.
 """
 
 import numpy as np
@@ -19,7 +22,9 @@ import pandas as pd
 from nba_api.stats.static import players as player_directory   # bundled list, no network
 
 from data.download_play_by_play import CACHE_DIR, load_play_by_play
+from data.older_play_by_play import load_older_play_by_play
 
+FIRST_SEASON_OF_NEWER_FEED = 2020
 SHOTS = {"2pt", "3pt", "heave"}
 
 
@@ -49,10 +54,45 @@ def _is_technical(event) -> bool:
     return "technical" in str(event.descriptor) or "technical" in str(event.qualifiers)
 
 
-def _parse_game(game_events: pd.DataFrame, season: int):
+def shot_style(shots: pd.DataFrame) -> np.ndarray:
+    """Coarse kind of shot. Finer labels such as "bank" or "finger roll" are ignored: some are
+    recorded mostly when the shot goes in, which would hide luck inside the value of a look."""
+    label = shots.descriptor.fillna("").str.lower()
+    kind = shots.subType.fillna("").str.lower()
+    return np.select(
+        [kind == "dunk", label.str.contains("tip"), label.str.contains("alley-oop|cutting|putback"),
+         label.str.contains("pullup|step back"), (kind == "hook") | label.str.contains("turnaround|fadeaway"),
+         label.str.contains("driving|running")],
+        ["dunk", "tip", "cut, lob or putback", "pull-up or step-back", "hook, turnaround or fadeaway", "drive"],
+        "other")
+
+
+def value_of_attempts(events: pd.DataFrame, prior_shots: float = 100.0) -> pd.Series:
+    """League-average points of every shot (kind x distance) and free throw; 0 for other events."""
+    value = pd.Series(0.0, index=events.index)
+    shots = events[events.actionType.isin(SHOTS)]
+    worth = np.where(shots.actionType == "2pt", 2, 3)
+    made = (shots.shotResult == "Made").values.astype(float)
+    distance = shots.shotDistance.fillna(0).clip(0, 40).values // 2
+    table = pd.DataFrame({"worth": worth, "distance": distance, "style": shot_style(shots), "made": made})
+    by_distance = table.groupby(["worth", "distance"]).made.transform("mean")
+    same_kind = table.groupby(["worth", "distance", "style"]).made
+    rate = (same_kind.transform("sum") + prior_shots * by_distance) / (same_kind.transform("size") + prior_shots)
+    value[shots.index] = worth * rate.values
+    free_throws = events[(events.actionType == "freethrow") & ~events.descriptor.astype(str).str.contains("technical")]
+    value[free_throws.index] = (free_throws.shotResult == "Made").mean()
+    return value
+
+
+def _parse_game(game_events: pd.DataFrame, season: int, substitutions_are_complete=False):
+    """With `substitutions_are_complete` every lineup, the opening ones included, is built from
+    substitutions alone (data/older_play_by_play.py writes them)."""
     events = list(game_events.itertuples(index=False))
-    on_floor = _find_starters(events)
-    if len(on_floor) != 2 or any(len(players) != 5 for players in on_floor.values()):
+    if substitutions_are_complete:
+        on_floor = {event.teamId: set() for event in events if event.actionType == "substitution"}
+    else:
+        on_floor = _find_starters(events)
+    if len(on_floor) != 2 or any(len(players) != 5 for players in on_floor.values() if not substitutions_are_complete):
         return None
     teams = list(on_floor)
 
@@ -82,13 +122,19 @@ def _parse_game(game_events: pd.DataFrame, season: int):
                     possessions.append(current)
                 current = dict(offense_team=offense_team, period=event.period, pts=0, fga=0, fg3a=0, fg3m=0,
                            rim=0, tov=0, oreb=0, miss=0, fta=0, lineup=None,
+                           first_chance_value=0.0, second_chance_value=0.0, first_chance_turnover=0,
+                           pullup_shots=0, set_threes=0, second_chance=False,
                            margin=home_lead_before if offense_team == home_team else -home_lead_before)
             if action != "freethrow" or current["lineup"] is None:
                 defense_team = next(t for t in teams if t != offense_team)
                 current["lineup"] = (tuple(sorted(on_floor[offense_team])), tuple(sorted(on_floor[defense_team])))
             made = event.shotResult == "Made"
+            current["second_chance_value" if current["second_chance"] else "first_chance_value"] += event.league_value
             if action in SHOTS:
                 three = action != "2pt"
+                pullup = event.shot_style == "pull-up or step-back"
+                current["pullup_shots"] += pullup
+                current["set_threes"] += three and not pullup
                 current["fga"] += 1
                 current["fg3a"] += three
                 current["fg3m"] += three and made
@@ -100,14 +146,18 @@ def _parse_game(game_events: pd.DataFrame, season: int):
                 current["fta"] += 1
             elif action == "turnover":
                 current["tov"] += 1
+                current["first_chance_turnover"] = int(not current["second_chance"])
             else:
                 current["oreb"] += 1
+                # The feed also logs a "rebound" after a missed first free throw; the ball is dead then.
+                current["second_chance"] |= "deadball" not in str(event.qualifiers)
     if current is not None:
         possessions.append(current)
 
     result = []
     for possession in possessions:
         offense, defense = possession.pop("lineup")
+        possession.pop("second_chance")
         if len(offense) != 5 or len(defense) != 5:
             incomplete_lineups += 1
             continue
@@ -174,11 +224,23 @@ def build_season_possessions(season: int):
     possessions_path = CACHE_DIR / f"possessions_{season}.parquet"
     counts_path = CACHE_DIR / f"players_{season}.parquet"
     if possessions_path.exists() and counts_path.exists():
-        return pd.read_parquet(possessions_path), pd.read_parquet(counts_path)
-    events = load_play_by_play(season)
+        possessions = pd.read_parquet(possessions_path)
+        if "first_chance_value" in possessions:            # else saved before points were split
+            return possessions, pd.read_parquet(counts_path)
+    older = season < FIRST_SEASON_OF_NEWER_FEED
+    events = load_older_play_by_play(season) if older else load_play_by_play(season)
+    possessions, counts = possessions_from_events(events, season, substitutions_are_complete=older)
+    possessions.to_parquet(possessions_path, index=False)
+    counts.to_parquet(counts_path, index=False)
+    return possessions, counts
+
+
+def possessions_from_events(events: pd.DataFrame, season: int, substitutions_are_complete=False):
+    """(possessions, player_counts) from a season of play-by-play in the live-data format."""
+    events = events.assign(league_value=value_of_attempts(events), shot_style=shot_style(events))
     games, dropped, incomplete_lineups = [], 0, 0
     for _, game_events in events.groupby("gameId", sort=False):
-        game_possessions = _parse_game(game_events, season)
+        game_possessions = _parse_game(game_events, season, substitutions_are_complete)
         if game_possessions is None:
             dropped += 1
             continue
@@ -191,8 +253,6 @@ def build_season_possessions(season: int):
     print(f"  [{season}] {len(games)} games ({dropped} dropped), {len(possessions):,} possessions "
           f"({incomplete_lineups} without a clean ten), {possessions.pts.mean()*100:.1f} pts/100, "
           f"{len(possessions)/len(games)/2:.1f} poss/team/game")
-    possessions.to_parquet(possessions_path, index=False)
-    counts.to_parquet(counts_path, index=False)
     return possessions, counts
 
 
@@ -202,3 +262,23 @@ def load_all_seasons(seasons):
         results = list(pool.map(build_season_possessions, seasons))
     return (pd.concat([result[0] for result in results], ignore_index=True),
             pd.concat([result[1] for result in results], ignore_index=True))
+
+
+PARTS = {"turnovers": "losing the ball before getting a look",
+         "looks": "how good the first looks were (kind of shot, distance, free throws)",
+         "second_chances": "looks after an offensive rebound",
+         "shots_going_in": "making or missing compared with the league on the same looks"}
+
+
+def points_in_parts(possessions: pd.DataFrame) -> pd.DataFrame:
+    """Four columns that add up to each possession's points, less a constant per season.
+
+    A turnover costs what an average possession without one gets from its first looks.
+    """
+    turnover = possessions.first_chance_turnover
+    kept_ball = possessions.first_chance_value.where(turnover == 0)
+    usual_look = kept_ball.groupby(possessions.season).transform("mean")
+    return pd.DataFrame({"turnovers": -usual_look * turnover,
+                         "looks": possessions.first_chance_value + usual_look * turnover - usual_look,
+                         "second_chances": possessions.second_chance_value,
+                         "shots_going_in": possessions.pts - possessions.first_chance_value - possessions.second_chance_value})
