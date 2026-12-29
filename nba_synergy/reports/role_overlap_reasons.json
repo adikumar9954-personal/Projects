@@ -1,0 +1,322 @@
+{
+ "2020-21 to 2025-26": {
+  "shots": [
+   {
+    "what": "points above expected, all shots",
+    "usual": -0.016508760898613268,
+    "change": -3.5226171978616967,
+    "standard_error": 0.8499102769368356
+   },
+   {
+    "what": "points above expected, at the rim",
+    "usual": -0.0242623991738175,
+    "change": -0.02508140162757186,
+    "standard_error": 0.3545725031706642
+   },
+   {
+    "what": "points above expected, other twos",
+    "usual": 0.012964931818302446,
+    "change": -1.0710656834849357,
+    "standard_error": 0.39647942693079935
+   },
+   {
+    "what": "points above expected, pull-up threes",
+    "usual": -0.0033928110457741543,
+    "change": -1.1206326139803848,
+    "standard_error": 0.3219388185943674
+   },
+   {
+    "what": "points above expected, other threes",
+    "usual": -0.0018184824973240608,
+    "change": -1.3058374987662382,
+    "standard_error": 0.5768080699972249
+   },
+   {
+    "what": "points above expected, shots by the creators",
+    "usual": 0.6552575712923789,
+    "change": -0.635622878802401,
+    "standard_error": 0.37176228121261146
+   },
+   {
+    "what": "points above expected, shots by their teammates",
+    "usual": -0.6717663321909922,
+    "change": -2.886994319060827,
+    "standard_error": 0.616130101571032
+   },
+   {
+    "what": "shots taken by the creators",
+    "usual": 29.573264889100642,
+    "change": -10.36790283827121,
+    "standard_error": 0.2494185044695291
+   },
+   {
+    "what": "shots taken by their teammates",
+    "usual": 60.083044557446975,
+    "change": 8.330985030285632,
+    "standard_error": 0.3746294361367988
+   }
+  ],
+  "same_shooter": [
+   {
+    "who": "Shot creators (at least half)",
+    "what": "shots per 100 possessions",
+    "usual": 23.84707403945876,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     -4.0571782894702215,
+     -6.96496036178008,
+     -9.636420501954145
+    ],
+    "standard_error": [
+     0.0,
+     0.1725930674672817,
+     0.20717236267944025,
+     0.2733793300245107
+    ],
+    "one_to_two_creators": -5.579242212483923,
+    "one_to_two_creators_error": 0.22408634571232353
+   },
+   {
+    "who": "Shot creators (at least half)",
+    "what": "points above expected per 100 shots",
+    "usual": 3.623980678535679,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     0.7182083789836538,
+     0.8009009650892022,
+     1.0091748839761254
+    ],
+    "standard_error": [
+     0.0,
+     0.6137385596554071,
+     0.67377556974464,
+     1.1103462642907702
+    ],
+    "one_to_two_creators": 0.29096650499247173,
+    "one_to_two_creators_error": 1.0169371762649633
+   },
+   {
+    "who": "Teammates (under a quarter shot creator)",
+    "what": "shots per 100 possessions",
+    "usual": 14.881087829905672,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     -2.373666999161191,
+     -3.9211500970813273,
+     -4.857319891761388
+    ],
+    "standard_error": [
+     0.0,
+     0.12898162629975,
+     0.13686850780563528,
+     0.14951676834565394
+    ],
+    "one_to_two_creators": -2.4836528926001966,
+    "one_to_two_creators_error": 0.08332276533154317
+   },
+   {
+    "who": "Teammates (under a quarter shot creator)",
+    "what": "points above expected per 100 shots",
+    "usual": -1.1531860241213745,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     0.6094764805103232,
+     2.3509000627332433,
+     2.2494061405209766
+    ],
+    "standard_error": [
+     0.0,
+     0.7785409140060284,
+     0.7710964875131118,
+     0.8441774055296679
+    ],
+    "one_to_two_creators": 1.6399296600106532,
+    "one_to_two_creators_error": 0.47884959466932936
+   }
+  ]
+ },
+ "2014-15 to 2019-20": {
+  "shots": [
+   {
+    "what": "points above expected, all shots",
+    "usual": 0.14430082765340033,
+    "change": -5.733013402020176,
+    "standard_error": 1.2209555687897489
+   },
+   {
+    "what": "points above expected, at the rim",
+    "usual": 0.008504578039701853,
+    "change": -0.5472931049745637,
+    "standard_error": 0.5608983481849836
+   },
+   {
+    "what": "points above expected, other twos",
+    "usual": 0.07760657693490486,
+    "change": -1.4677319284132686,
+    "standard_error": 0.6268024098831935
+   },
+   {
+    "what": "points above expected, pull-up threes",
+    "usual": 0.0500373119865967,
+    "change": -0.277914252978207,
+    "standard_error": 0.3136465035697518
+   },
+   {
+    "what": "points above expected, other threes",
+    "usual": 0.008152360692196955,
+    "change": -3.4400741156532426,
+    "standard_error": 0.8266372308566169
+   },
+   {
+    "what": "points above expected, shots by the creators",
+    "usual": 0.08194963842218847,
+    "change": -0.7058235207399061,
+    "standard_error": 0.46802347770779035
+   },
+   {
+    "what": "points above expected, shots by their teammates",
+    "usual": 0.06235118923121197,
+    "change": -5.027189881279325,
+    "standard_error": 0.9070231446913538
+   },
+   {
+    "what": "shots taken by the creators",
+    "usual": 25.78093498167312,
+    "change": -11.220333249454464,
+    "standard_error": 0.3212904618240647
+   },
+   {
+    "what": "shots taken by their teammates",
+    "usual": 62.67273453617689,
+    "change": 9.814630394229656,
+    "standard_error": 0.5600312451517184
+   }
+  ],
+  "same_shooter": [
+   {
+    "who": "Shot creators (at least half)",
+    "what": "shots per 100 possessions",
+    "usual": 23.741609134287536,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     -4.04042625988782,
+     -6.655565713767639,
+     -9.874372293581018
+    ],
+    "standard_error": [
+     0.0,
+     0.25054852700058017,
+     0.3322012158064188,
+     0.668048438736279
+    ],
+    "one_to_two_creators": -5.8339460336931985,
+    "one_to_two_creators_error": 0.6326495444833989
+   },
+   {
+    "who": "Shot creators (at least half)",
+    "what": "points above expected per 100 shots",
+    "usual": 0.40103299817511057,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     0.5942883751306237,
+     0.5533934532159229,
+     1.075807855086629
+    ],
+    "standard_error": [
+     0.0,
+     0.6939277469046772,
+     0.864102327669291,
+     2.905572014855539
+    ],
+    "one_to_two_creators": 0.4815194799560052,
+    "one_to_two_creators_error": 2.8348097704380755
+   },
+   {
+    "who": "Teammates (under a quarter shot creator)",
+    "what": "shots per 100 possessions",
+    "usual": 15.27775733903587,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     -2.6961085658829886,
+     -4.302314272598086,
+     -5.212026910536392
+    ],
+    "standard_error": [
+     0.0,
+     0.15042917589256563,
+     0.15864859341428514,
+     0.1814444338554358
+    ],
+    "one_to_two_creators": -2.5159183446534037,
+    "one_to_two_creators_error": 0.10174730498027937
+   },
+   {
+    "who": "Teammates (under a quarter shot creator)",
+    "what": "points above expected per 100 shots",
+    "usual": 0.7579010716325483,
+    "groups": [
+     "0 to 0.5",
+     "0.5 to 1",
+     "1 to 1.5",
+     "1.5 or more"
+    ],
+    "change": [
+     0.0,
+     2.467756346831632,
+     3.7060140762547453,
+     4.321612507900639
+    ],
+    "standard_error": [
+     0.0,
+     0.810356447922819,
+     0.7968733899933168,
+     0.9529373393679899
+    ],
+    "one_to_two_creators": 1.8538561610690067,
+    "one_to_two_creators_error": 0.6032396627743933
+   }
+  ]
+ }
+}

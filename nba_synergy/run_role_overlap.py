@@ -2,6 +2,8 @@
 
     python run_role_overlap.py learn     2020-21 to 2025-26: estimate the overlaps and write the predictions
     python run_role_overlap.py test      2014-15 to 2019-20: check the predictions, once
+    python run_role_overlap.py why       both periods: which shots stop going in, and whose?
+    python run_role_overlap.py duos      what each whole duo is worth, 2020-21 to 2025-26
 
 Each takes a few minutes and about 6 GB of memory. The rules are in models/role_overlap_test.py.
 """
@@ -22,12 +24,15 @@ import pandas as pd
 from joblib import Parallel, delayed
 from scipy.stats import norm
 
-from data.build_possessions import PARTS, load_all_seasons
+from data.build_possessions import PARTS, load_all_seasons, load_shots
 from models import role_overlap_checks as checks
+from models.duo_estimates import (MINIMUM_DUO_POSSESSIONS, UNEXPLAINED_DUO_SD, DuoEstimates, check_on_other_half, compare_with_seen,
+                                  creator_overlap_alone, evidence_for_unexplained_duo_size, shared_possessions, simulated_coverage)
 from models.earlier_season_roles import ROLES, estimate_roles, load_roles, recovery, style_measures
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, build_player_model, estimates_with_covariance,
                                  joint_test, list_player_seasons, slope_on_prediction)
 from models.role_overlap_test import judge, predictions_from
+from models.why_creators_overlap import same_shooter, shots_by_kind_and_shooter
 
 LEARNING_SEASONS = range(2020, 2026)          # 2020-21 .. 2025-26
 TEST_SEASONS = range(2014, 2020)              # 2014-15 .. 2019-20
@@ -147,9 +152,62 @@ def compare_with_predictions(period, predictions) -> dict:
 
 def test():
     predictions = json.loads(PREDICTIONS_FILE.read_text(encoding="utf-8"))
-    period = Period(TEST_SEASONS, measured_estimates(TEST_SEASONS))
+    period = test_period()
     write(REPORTS_FOLDER / "role_overlap_clean_test.json", compare_with_predictions(period, predictions))
 
 
+def test_period():
+    return Period(TEST_SEASONS, measured_estimates(TEST_SEASONS))
+
+
+def why():
+    result = {}
+    for label, build in (("2020-21 to 2025-26", learning_period), ("2014-15 to 2019-20", test_period)):
+        period = build()
+        shots = load_shots(period.seasons)
+        result[label] = {
+            "shots": shots_by_kind_and_shooter(period.overlap, period.factor, period.possessions, shots, period.player_seasons,
+                                               period.shares).to_dict("records"),
+            "same_shooter": same_shooter(period.possessions, shots, period.player_seasons, period.shares, period.known)}
+    write(REPORTS_FOLDER / "role_overlap_reasons.json", result)
+
+
+def duos():
+    earlier = test_period()
+    from_earlier = creator_overlap_alone(earlier.overlap, earlier.factor)
+    del earlier
+    period = learning_period()
+    model = period.overlap.player_model
+    recent = creator_overlap_alone(period.overlap, period.factor)
+    estimates = DuoEstimates(period.overlap, period.shares, period.known, from_earlier)
+    solution = estimates.solve(model.points_per_100)
+    together = shared_possessions(model.lineup_rows[0], model.possessions).reset_index()
+    together = together[(together.possessions >= MINIMUM_DUO_POSSESSIONS) & period.known[together["first"]] & period.known[together["second"]]]
+    first, second = together["first"].values, together["second"].values
+    table = estimates.duos(first, second, solution)
+    players = period.player_seasons
+    names = pd.DataFrame({"season": [f"{s}-{(s + 1) % 100:02d}" for s in players.season.values[first]],
+                          "player_a_id": players.player_id.values[first], "player_b_id": players.player_id.values[second],
+                          "player_a": players.name.values[first], "player_b": players.name.values[second],
+                          "shared_offensive_possessions": together.possessions.astype(int).values,
+                          "shot_creator_a": period.shares[first, 0], "shot_creator_b": period.shares[second, 0]})
+    pd.concat([names, table], axis=1).round(3).sort_values(["season", "whole_duo"], ascending=[False, False]).to_csv(
+        REPORTS_FOLDER / "duo_estimates.csv", index=False)
+    halves = [check_on_other_half(period.overlap, period.shares, period.known, from_earlier, half) for half in (0, 1)]
+    creators = [half[(period.shares[half["first"], 0] >= .5) & (period.shares[half["second"], 0] >= .5)] for half in halves]
+    sizes = (1e-3, .2, .35, .5, .65, .8, .95, 1.1)
+    evidence = {side: sum(Parallel(WORKERS, max_nbytes="1M")(delayed(evidence_for_unexplained_duo_size)(
+        period.overlap, season, solution[1][-1] if side == 0 else 0.0, side, sizes) for season in period.seasons)) for side in (0, 1)}
+    write(REPORTS_FOLDER / "duo_estimates_checks.json", {
+        "evidence_for_unexplained_duo_size": {"sizes": sizes, "offense": evidence[0].tolist(), "defense": evidence[1].tolist()},
+        "creator_overlap": {"2014-15 to 2019-20": from_earlier, "2020-21 to 2025-26": recent, "combined": [float(solution[1][-1]), estimates.overlap_error()]},
+        "average_shot_creator_share": estimates.average_creation, "duos": len(table), "unexplained_duo_sd": UNEXPLAINED_DUO_SD,
+        "typical_range_half_width": float((1.96 * table.standard_error).median()),
+        "clearly_better_than_two_average_players": float((table.low > 0).mean()), "clearly_worse": float((table.high < 0).mean()),
+        "other_half_of_the_games": compare_with_seen(pd.concat(halves, ignore_index=True)),
+        "other_half_two_shot_creators": compare_with_seen(pd.concat(creators, ignore_index=True), groups=3),
+        "simulated": simulated_coverage(estimates, first, second)})
+
+
 if __name__ == "__main__":
-    {"learn": learn, "test": test}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
+    {"learn": learn, "test": test, "why": why, "duos": duos}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
