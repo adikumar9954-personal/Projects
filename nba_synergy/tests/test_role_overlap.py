@@ -4,9 +4,10 @@ import pandas as pd
 import pytest
 
 from data.build_possessions import PARTS
+from models.duo_estimates import DuoEstimates
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, PlayerEffectsModel
-from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, estimates_with_covariance, joint_test, slope_on_prediction,
-                                 survives_holm)
+from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, estimates_with_covariance, joint_test, playing_time_scale,
+                                 slope_on_prediction, survives_holm)
 from models.role_overlap_test import judge, predictions_from
 
 ROLES = ["Shot creator", "Spot-up shooter", "Perimeter defender", "Big man"]
@@ -93,3 +94,29 @@ def test_the_clean_test_confirms_same_sign_and_rejects_the_opposite():
     assert all(reason["confirmed"] == (reason["role"] == "Shot creator") for reason in verdict["reasons"])
     assert not verdict["beyond_overlap"]["confirmed"]
     assert not judge(predictions, .3, .2, np.zeros(4), np.ones(4), parts, margins)["whole_pattern"]["passes"]
+
+
+def test_starting_players_from_their_playing_time_brings_ratings_closer_to_the_truth():
+    random = np.random.default_rng(11)
+    count, lineups = 300, 10000
+    playing_time = np.exp(random.normal(0, 1, count))
+    shares, known, chance = random.dirichlet(np.full(4, .5), count), np.ones(count, bool), playing_time / playing_time.sum()
+    table = pd.DataFrame([random.choice(count, 10, replace=False, p=chance) for _ in range(lineups)], columns=OFFENSE_COLUMNS + DEFENSE_COLUMNS).assign(
+        season=2020, home=0, margin_bin=3, game_group=0, possessions=100, points_per_possession=0.0)
+    players = pd.DataFrame({"season": 2020, "player_id": np.arange(count), "possessions": 1000 * playing_time, "archetype_id": 0})
+    model, scale = PlayerEffectsModel(table, players), playing_time_scale(players.possessions)
+    overlap = {"average": RoleOverlap(model, shares, known), "playing time": RoleOverlap(model, shares, known, scale)}
+    value = 2 * scale + random.normal(0, 1, count)
+    model.points_per_100 = (110 + value[model.lineup_rows[0]].sum(1)
+                            + random.normal(size=lineups) * 118.3 / 10)
+    slopes, _ = estimates_with_covariance(overlap["average"].equations(
+        model.factorise()[0], terms=np.column_stack([scale[rows].sum(1) for rows in model.lineup_rows])))
+    assert abs(slopes[0] - 2) < .3 and abs(slopes[1]) < .3
+    little = playing_time < np.median(playing_time)
+    errors = {}
+    for start, chosen in overlap.items():
+        estimates = DuoEstimates(chosen, shares, known, (0.0, .1))          # no overlap in this league
+        found = estimates.own_values(estimates.solve(model.points_per_100))[0]
+        gap = (found - value)[little] - np.average(found - value, weights=playing_time)
+        errors[start] = np.sqrt((gap ** 2).mean())
+    assert errors["playing time"] < .8 * errors["average"]

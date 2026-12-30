@@ -42,10 +42,10 @@ def creator_overlap_alone(overlap: RoleOverlap, factor):
     return float(effect[0]), float(covariance[0, 0] ** .5)
 
 
-def _single_player_controls(shares, known):
+def _single_player_controls(shares, known, starting_point):
     """The controls of models/role_overlap.py for one player at a time."""
     first, second = np.triu_indices(shares.shape[1])
-    return np.column_stack([shares, shares[:, first] * shares[:, second], ~known])
+    return np.column_stack([shares, shares[:, first] * shares[:, second], ~known, starting_point])
 
 
 class DuoEstimates:
@@ -53,7 +53,7 @@ class DuoEstimates:
 
     def __init__(self, overlap: RoleOverlap, shares, known, earlier, lineup_mask=None):
         model = overlap.player_model
-        self.model, self.shares, self.known = model, shares, known
+        self.model, self.shares, self.known, self.starting_point = model, shares, known, overlap.starting_point
         self.earlier_effect, earlier_error = earlier
         self.design, self.possessions, _ = model.select(lineup_mask)
         terms = np.column_stack([overlap.controls, overlap.overlap[:, CREATOR]])
@@ -87,7 +87,7 @@ class DuoEstimates:
         self.average_creation = float(weights[OFFENSE] @ self.shares[:, CREATOR] / weights[OFFENSE][self.known].sum())
         creation = np.where(self.known, self.shares[:, CREATOR] - self.average_creation, 0.0)
         self.creation_above_average = creation
-        single = _single_player_controls(self.shares, self.known)
+        single = _single_player_controls(self.shares, self.known, self.starting_point)
         seasons = model.player_seasons.season.values
         self.on_players, self.on_terms = [], []
         for side, sign in ((OFFENSE, 1.0), (DEFENSE, -1.0)):

@@ -17,8 +17,9 @@ import scipy.linalg
 
 from data.build_possessions import PARTS
 from models.archetype_blend_pairs import blends_from_other_seasons
-from models.pair_synergy_model import PlayerEffectsModel, group_possessions
-from models.role_overlap import (GAME_GROUPS, OFFENSE, RoleOverlap, estimates_with_covariance, slope_on_prediction)
+from models.pair_synergy_model import CONTROL_PENALTY, PLAYER_EFFECT_SDS, POSSESSION_VARIANCE, PlayerEffectsModel, group_possessions
+from models.role_overlap import (GAME_GROUPS, OFFENSE, RoleOverlap, estimates_with_covariance, playing_time_scale,
+                                 slope_on_prediction)
 
 OUTCOMES = ("points", *PARTS)
 
@@ -85,6 +86,45 @@ def own_offensive_values(player_model: PlayerEffectsModel, lineup_mask) -> np.nd
     return effects[career][career_ids] + effects[season][season_ids]
 
 
+def on_floor(player_model: PlayerEffectsModel, values) -> np.ndarray:
+    """Sum of a value per player-season over the five on offense and the five on defense."""
+    return np.column_stack([values[rows].sum(axis=1) for rows in player_model.lineup_rows])
+
+
+def playing_time_in_other_seasons(player_seasons) -> np.ndarray:
+    """Average possessions in a player's other seasons, which this season's results cannot shape, and who has none."""
+    by_player = player_seasons.groupby("player_id").possessions
+    seasons = by_player.transform("size").values
+    average = (by_player.transform("sum") - player_seasons.possessions).values / np.maximum(seasons - 1, 1)
+    scale = np.where(seasons > 1, playing_time_scale(average), 0.0)
+    return np.column_stack([scale, seasons == 1])
+
+
+def gain_on_unseen_games(overlap: RoleOverlap, original_sds, revised_sds) -> float:
+    """Log-likelihood gained on the other half of the games when players start from their playing time in the half
+    that was learned from, not from league average. Each half is predicted from the other."""
+    model, league_average = overlap.player_model, RoleOverlap(overlap.player_model, overlap.shares, overlap.known)
+    halves, gain = model.lineups.game_group.values % 2, 0.0
+    for half in (0, 1):
+        learned = halves == half
+        design, possessions, points = model.select(learned)
+        unseen_design, unseen_possessions, unseen_points = model.select(~learned)
+        played = sum(np.bincount(rows[learned].ravel(), np.repeat(possessions, 5), len(model.player_seasons)) for rows in model.lineup_rows)
+        terms = np.column_stack([league_average.controls, league_average.overlap])
+        for sign, sds, columns in ((-1, original_sds, terms), (1, revised_sds, np.column_stack([terms, on_floor(model, playing_time_scale(played))]))):
+            model.player_effect_sds = sds
+            factor, target = model.factorise(learned)
+            known, weighted = columns[learned], columns[learned] * possessions[:, None]
+            shared = scipy.linalg.solve_triangular(factor, design.T @ weighted, lower=True, check_finite=False)
+            matrix = known.T @ weighted - shared.T @ shared + CONTROL_PENALTY * np.eye(known.shape[1])
+            effects = np.linalg.solve(matrix, weighted.T @ points - shared.T @ target)
+            players = scipy.linalg.solve_triangular(factor, target - shared @ effects, lower=True, trans="T", check_finite=False)
+            missed = unseen_points - unseen_design @ players - columns[~learned] @ effects
+            gain -= sign * (unseen_possessions @ missed ** 2) / (2 * POSSESSION_VARIANCE)
+    model.player_effect_sds = revised_sds
+    return float(gain)
+
+
 def next_to_talent(overlap: RoleOverlap, factor) -> dict:
     """Overlaps when the product of the two players' own values is in the model as well.
     Values come from the other half of the games, so a hot game cannot sit on both sides."""
@@ -102,14 +142,15 @@ def next_to_talent(overlap: RoleOverlap, factor) -> dict:
     return {**result, "value_times_value": float(effects[-1]), "value_times_value_error": float(covariance[-1, -1] ** .5)}
 
 
-def next_to_game_situation(possessions, player_seasons, shares, known) -> dict:
+def next_to_game_situation(possessions, player_seasons, shares, known, starting_point=None, player_effect_sds=PLAYER_EFFECT_SDS) -> dict:
     """Overlaps comparing only possessions from the same part of the game at the same score."""
     played = possessions.groupby(["gameId", "period"]).cumcount()
     of_period = possessions.groupby(["gameId", "period"]).pts.transform("size")
     detailed = possessions.assign(quarter=possessions.period.clip(upper=5), part_of_quarter=(played / of_period * 4).astype(int))
     lineups = group_possessions(detailed, ("quarter", "part_of_quarter"))
     model = PlayerEffectsModel(lineups, player_seasons)
+    model.player_effect_sds = player_effect_sds
     situation = lineups.quarter * 100 + lineups.part_of_quarter * 10 + lineups.margin_bin
     factor, _ = model.factorise()
-    return _as_lists(*estimates_with_covariance(RoleOverlap(model, shares, known).equations(
+    return _as_lists(*estimates_with_covariance(RoleOverlap(model, shares, known, starting_point).equations(
         factor, extra_controls=pd.get_dummies(situation, dtype=float).values[:, 1:])))

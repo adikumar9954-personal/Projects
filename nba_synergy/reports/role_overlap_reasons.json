@@ -4,56 +4,56 @@
    {
     "what": "points above expected, all shots",
     "usual": -0.016508760898613268,
-    "change": -3.5226171978616967,
-    "standard_error": 0.8499102769368356
+    "change": -2.5039669546072316,
+    "standard_error": 0.851937075365495
    },
    {
     "what": "points above expected, at the rim",
     "usual": -0.0242623991738175,
-    "change": -0.02508140162757186,
-    "standard_error": 0.3545725031706642
+    "change": 0.16100260651492615,
+    "standard_error": 0.35541805947439803
    },
    {
     "what": "points above expected, other twos",
     "usual": 0.012964931818302446,
-    "change": -1.0710656834849357,
-    "standard_error": 0.39647942693079935
+    "change": -0.8486930339450922,
+    "standard_error": 0.3974249195331424
    },
    {
     "what": "points above expected, pull-up threes",
     "usual": -0.0033928110457741543,
-    "change": -1.1206326139803848,
-    "standard_error": 0.3219388185943674
+    "change": -1.0697670256750045,
+    "standard_error": 0.3227065526827269
    },
    {
     "what": "points above expected, other threes",
     "usual": -0.0018184824973240608,
-    "change": -1.3058374987662382,
-    "standard_error": 0.5768080699972249
+    "change": -0.7465095015001948,
+    "standard_error": 0.5781835960046546
    },
    {
     "what": "points above expected, shots by the creators",
     "usual": 0.6552575712923789,
-    "change": -0.635622878802401,
-    "standard_error": 0.37176228121261146
+    "change": -0.3649786436958622,
+    "standard_error": 0.372648830331787
    },
    {
     "what": "points above expected, shots by their teammates",
     "usual": -0.6717663321909922,
-    "change": -2.886994319060827,
-    "standard_error": 0.616130101571032
+    "change": -2.138988310911469,
+    "standard_error": 0.617599399631781
    },
    {
     "what": "shots taken by the creators",
     "usual": 29.573264889100642,
-    "change": -10.36790283827121,
-    "standard_error": 0.2494185044695291
+    "change": -10.453854560874273,
+    "standard_error": 0.2500132978808517
    },
    {
     "what": "shots taken by their teammates",
     "usual": 60.083044557446975,
-    "change": 8.330985030285632,
-    "standard_error": 0.3746294361367988
+    "change": 8.541432928549757,
+    "standard_error": 0.375522822618991
    }
   ],
   "same_shooter": [
@@ -164,56 +164,56 @@
    {
     "what": "points above expected, all shots",
     "usual": 0.14430082765340033,
-    "change": -5.733013402020176,
-    "standard_error": 1.2209555687897489
+    "change": -4.648077747975077,
+    "standard_error": 1.2166064727220542
    },
    {
     "what": "points above expected, at the rim",
     "usual": 0.008504578039701853,
-    "change": -0.5472931049745637,
-    "standard_error": 0.5608983481849836
+    "change": -0.3082017085408717,
+    "standard_error": 0.558900404227952
    },
    {
     "what": "points above expected, other twos",
     "usual": 0.07760657693490486,
-    "change": -1.4677319284132686,
-    "standard_error": 0.6268024098831935
+    "change": -1.2019868334567438,
+    "standard_error": 0.6245697128336631
    },
    {
     "what": "points above expected, pull-up threes",
     "usual": 0.0500373119865967,
-    "change": -0.277914252978207,
-    "standard_error": 0.3136465035697518
+    "change": -0.2576732963002314,
+    "standard_error": 0.31252928128075935
    },
    {
     "what": "points above expected, other threes",
     "usual": 0.008152360692196955,
-    "change": -3.4400741156532426,
-    "standard_error": 0.8266372308566169
+    "change": -2.880215909676302,
+    "standard_error": 0.8236927136096117
    },
    {
     "what": "points above expected, shots by the creators",
     "usual": 0.08194963842218847,
-    "change": -0.7058235207399061,
-    "standard_error": 0.46802347770779035
+    "change": -0.42076557101008605,
+    "standard_error": 0.46635635802013015
    },
    {
     "what": "points above expected, shots by their teammates",
     "usual": 0.06235118923121197,
-    "change": -5.027189881279325,
-    "standard_error": 0.9070231446913538
+    "change": -4.227312176964007,
+    "standard_error": 0.9037922893738296
    },
    {
     "what": "shots taken by the creators",
     "usual": 25.78093498167312,
-    "change": -11.220333249454464,
-    "standard_error": 0.3212904618240647
+    "change": -11.193179695196108,
+    "standard_error": 0.3201460114281408
    },
    {
     "what": "shots taken by their teammates",
     "usual": 62.67273453617689,
-    "change": 9.814630394229656,
-    "standard_error": 0.5600312451517184
+    "change": 9.878319340169881,
+    "standard_error": 0.5580363898528563
    }
   ],
   "same_shooter": [

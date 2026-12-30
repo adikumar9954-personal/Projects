@@ -49,6 +49,10 @@ details{margin:10px 0}summary{cursor:pointer;color:var(--mute);font-size:14px}
 <p class="quiet">Points per 100 possessions when two players who are 100% the same role share the floor, compared with two players in different roles. Lines are 95% ranges.</p>
 <details><summary>Show as a table</summary><div class="scroll"><table id="tested"></table></div></details>
 <ul id="verdicts"></ul>
+<h2>What was corrected after the test</h2>
+<p id="correction"></p>
+<div class="scroll"><table id="versions"></table></div>
+<p class="quiet" id="versions-note"></p>
 <h2>Why two shot creators cost points</h2>
 <div id="why"></div>
 <div class="scroll"><table id="reasons"></table></div>
@@ -65,14 +69,14 @@ const signed=(x,d=1)=>{const t=Math.abs(x).toFixed(d);return(+t===0?'':x>0?'+':'
 function el(tag,text,name){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(name)e.className=name;return e}
 function row(parent,cells,tag='td',numeric=[]){const r=el('tr');cells.forEach((c,i)=>r.append(el(tag,c,numeric.includes(i)?'number':'')));parent.append(r);return r}
 function items(id,list){byId(id).replaceChildren(...list.map(t=>el('li',t)))}
-const {predictions,test,checks,reasons,duoChecks,duos}=report,overlap=duoChecks.creator_overlap.combined,usual=duoChecks.average_shot_creator_share;
+const {predictions,test,checks,reasons,duoChecks,duos,revised}=report,versions=Object.entries(revised.both_periods),sizes=versions.map(v=>Math.abs(v[1].effects[0])),overlap=duoChecks.creator_overlap.combined,usual=duoChecks.average_shot_creator_share;
 const learnedLabel='2020-21 to 2025-26',testedLabel='2014-15 to 2019-20',whole=test.whole_pattern;
 const S=0,A=1,B=2,N=3,CA=4,CB=5,OA=6,OB=7,OV=8,DA=9,DB=10,W=11,LO=12,HI=13;
-byId('summary').textContent=`Two pure shot creators cost about ${Math.abs(overlap[0]).toFixed(0)} points per 100 possessions compared with pairing them with other roles. Real players are mixes, so the most overlapping duos lose about 2. It was negative in all twelve seasons, 2014-15 to 2025-26. Star duos can still be excellent, because their own value is usually larger than the overlap.`;
+byId('summary').textContent=`Two pure shot creators cost about ${Math.abs(overlap[0]).toFixed(0)} points per 100 possessions compared with pairing them with other roles (${Math.min(...sizes).toFixed(1)} to ${Math.max(...sizes).toFixed(1)}, depending on how single players are rated). Real players are mixes, so the most overlapping duos lose about ${Math.abs(Math.min(...duos.map(d=>d[OV]))).toFixed(1)}. It was negative in all twelve seasons, 2014-15 to 2025-26. Star duos can still be excellent, because their own value is usually larger than the overlap.`;
 let chosen=duos.find(d=>d[S]==='2023-24'&&[d[A],d[B]].some(n=>n.startsWith('Kyrie'))&&[d[A],d[B]].some(n=>n.startsWith('Luka')))||duos[0];
 function explain(){const d=chosen;
 items('steps',[`Roles: ${d[A]} was ${percent(d[CA])} shot creator in ${d[S]}, ${d[B]} ${percent(d[CB])}. Weighted by time on the floor, the average is ${percent(usual)}.`,
-`Own value: from every possession either played, the model works out what each adds while allowing for the other nine players, home court, the score and the season. Small samples are pulled toward average.`,
+`Own value: from every possession either played, the model works out what each adds while allowing for the other nine players, home court, the score and the season. Small samples are pulled toward what is usual for that much playing time.`,
 `Overlap: ${signed(overlap[0])} points \u00d7 (${percent(d[CA])} \u2212 ${percent(usual)}) \u00d7 (${percent(d[CB])} \u2212 ${percent(usual)}) = ${signed(d[OV])}.`+(d[OV]>.05?' It is a plus because one creates more than average and the other less.':d[OV]<-.05?' It is a minus because both differ from the average in the same direction.':''),
 `Whole duo: add the five numbers. The range shows how unsure the total is.`]);
 const t=byId('worked');t.replaceChildren();row(t,[`${d[A]} + ${d[B]}, ${d[S]}`,'Points per 100'],'th',[1]);
@@ -99,6 +103,11 @@ items('verdicts',[`Shot creators: confirmed. Predicted ${signed(creators.predict
 `Spot-up shooters: not confirmed. The ${signed(shooters.predicted)} learned on recent seasons was ${signed(shooters.found)} in the test, so please don't treat it as real.`,
 `Perimeter defenders and big men: nothing clear in either period.`,
 `All four predictions together: ${percent(whole.share_seen)} of the predicted effect showed up (95% range ${percent(whole.range[0])} to ${percent(whole.range[1])}).`]);
+const early=revised[testedLabel],late=revised[learnedLabel],perLog=late.points_per_log_possession;
+byId('correction').textContent=`The model used to start every player at league average. But players with little playing time are clearly worse: doubling the playing time goes with ${signed(perLog.scored*Math.LN2)} points scored and ${signed(perLog.allowed*Math.LN2)} allowed per 100 possessions. Starting players from their playing time predicts unseen games better in both periods and makes the overlap smaller. It stays negative in all twelve seasons. Playing time is partly a result of playing well, so the first row may correct too much; the others show what happens without it.`;
+row(byId('versions'),['How single players are rated',learnedLabel,testedLabel,'Both'],'th',[1,2,3]);const cell=v=>`${signed(v.effects[0])} \u00b1 ${(1.96*v.standard_errors[0]).toFixed(1)}`;
+versions.forEach(([k,v])=>row(byId('versions'),[k[0].toUpperCase()+k.slice(1),cell(late.versions[k]),cell(early.versions[k]),cell(v)],'td',[1,2,3]));
+byId('versions-note').textContent=`Points per 100 possessions for two pure shot creators, with 95% margins. The test above is shown as it was run. This correction came later, so it is a repair and not a second confirmation. Duo totals on this page start players from their playing time and use ${signed(overlap[0])}: the table estimates all four roles' overlaps at once, while the totals keep only the one that held up.`;
 const recent=reasons[learnedLabel],older=reasons[testedLabel],find=(r,w)=>r.shots.find(s=>s.what===w),self=(r,i)=>r.same_shooter[i];
 const made=test.reasons.find(r=>r.part==='shots_going_in'),lost=test.reasons.find(r=>r.part==='turnovers');
 [`Mostly because shots go in less often than the two players' values add up to. That was predicted (${signed(made.predicted)}) and confirmed (${signed(made.found)}). The shots themselves are no worse in kind or distance. More turnovers was also predicted (${signed(lost.predicted)}) but did not hold up (${signed(lost.found)}).`,
@@ -116,15 +125,15 @@ r.setAttribute('aria-selected',d===chosen);r.onclick=()=>{chosen=d;explain();[..
 [1,3].forEach(i=>head.firstChild.children[i].classList.add('wide'));
 byId('duo-count').textContent=list.length?`Showing ${Math.min(20,list.length)} of ${list.length.toLocaleString('en-US')} duos with 500+ shared offensive possessions.`:'No duo matches. Try another season or spelling.'}
 byId('season').oninput=byId('search').oninput=byId('order').oninput=draw;draw();
-const half=duoChecks.other_half_of_the_games,talent=checks.next_to_talent,clock=checks.next_to_game_situation;
+const half=duoChecks.other_half_of_the_games,talent=late.next_to_talent,clock=late.next_to_game_situation;
 items('trust',[`The duo totals hold up. Built from half of each season's games, they matched the other half: a 1-point difference between estimates was worth ${half.slope.toFixed(2)} points, and ${percent(half.share_inside_95_percent_range)} of results fell inside the 95% range after allowing for chance.`,
 `They are still imprecise. A typical range is \u00b1${duoChecks.typical_range_half_width.toFixed(0)} points, and only ${percent(duoChecks.clearly_better_than_two_average_players)} of duos are clearly better than two average players. Don't read much into small gaps in the ranking.`,
-`It is not just that good players fail to add up. The overlap stays at ${signed(talent.effects[0])} when the product of the two players' own values is counted too, and at ${signed(clock.effects[0])} when only possessions at the same score and time of the game are compared.`,
+`It is not just that good players fail to add up. On recent seasons the overlap is ${signed(late.versions['starting from playing time'].effects[0])}. It is ${signed(talent.effects[0])} when the product of the two players' own values is counted too, and at ${signed(clock.effects[0])} when only possessions at the same score and time of the game are compared.`,
 `For 2014-15 to 2019-20 the roles are estimated from shot locations, assists, rebounds, fouls and similar counts. On players the estimate had not seen, that recovers ${percent(checks.estimated_roles.recovery['Shot creator'])} of the differences in shot creation, but only ${percent(checks.estimated_roles.recovery['Perimeter defender'])} for perimeter defenders.`,
 `Only same against different roles can be compared. Because shares add up to 100%, the data cannot say whether a role suits everybody.`,
 `Coaches choose who plays together, so this shows what tends to happen, not what would happen if any two players were paired.`]);
 items('dropped',[`The 45 archetype combinations. Too many questions for the data; seven had looked real, including two among shot creators and one between spot-up shooters. Only the shot-creator part held up here. The nine archetypes themselves are unchanged and still describe players.`,
-`Defensive pairs. Nothing reliable was ever found.`,`Whether a better shooter fits a creator better, beyond their own value. Four questions about three-point shooting and finishing, tested the same clean way: none stood out on recent seasons, and none did on the older ones. Beside a pure creator, a teammate who is one typical step better from three changes the fit by at most about ${Math.max(...report.ratings.both_periods[0].range.map(Math.abs)).toFixed(1)} points either way.`,`Defending ratings. Whom a player guards is not recorded here before 2020-21, so there can be no clean test.`,`The 2026-27 check. Too few games to settle anything yet.`,
+`Defensive pairs. Nothing reliable was ever found.`,`Whether a better shooter fits a creator better, beyond their own value. Four questions about three-point shooting and finishing, tested the same clean way: none stood out on recent seasons, and none did on the older ones. Beside a pure creator, a teammate who is one typical step better from three changes the fit by at most about ${Math.max(...report.revisedRatings.both_periods[0].range.map(Math.abs)).toFixed(1)} points either way.`,`Defending ratings. Whom a player guards is not recorded here before 2020-21, so there can be no clean test.`,`The 2026-27 check. Too few games to settle anything yet.`,
 `Which different roles suit each other. A faint pattern in recent seasons did not show up in the test.`]);
 </script></body></html>"""
 
@@ -139,7 +148,8 @@ def main():
              for row in descriptions.itertuples()]
     duos = pd.read_csv(REPORTS_FOLDER / "duo_estimates.csv")[DUO_COLUMNS].round(2)
     data = {"predictions": read("role_overlap_predictions"), "test": read("role_overlap_clean_test"), "checks": read("role_overlap_checks"),
-            "reasons": read("role_overlap_reasons"), "ratings": read("ratings_beside_roles_clean_test"), "duoChecks": read("duo_estimates_checks"), "roles": roles, "duos": duos.values.tolist()}
+            "reasons": read("role_overlap_reasons"), "ratings": read("ratings_beside_roles_clean_test"), "duoChecks": read("duo_estimates_checks"), "revised": read("role_overlap_revised"),
+            "revisedRatings": read("ratings_beside_roles_revised"), "roles": roles, "duos": duos.values.tolist()}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     (REPORTS_FOLDER / "role_overlap_report.html").write_text(TEMPLATE.replace("__DATA__", text), encoding="utf-8")
 

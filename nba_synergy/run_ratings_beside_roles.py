@@ -2,6 +2,7 @@
 
     python run_ratings_beside_roles.py learn     2020-21 to 2025-26: estimate, rehearse, write the predictions
     python run_ratings_beside_roles.py test      2014-15 to 2019-20: check the predictions, once
+    python run_ratings_beside_roles.py revise    both again, with every player starting from their playing time
 
 About a minute each. The questions and the rules are in models/ratings_beside_roles.py.
 """
@@ -121,5 +122,17 @@ def test():
         "both_periods": summary(QUESTIONS, both, both_covariance), "both_periods_all_zero_p_value": joint_test(both, both_covariance)})
 
 
+def revise():
+    """Made after the clean test (see `revise` in run_role_overlap.py): do the answers depend on where players start?"""
+    scale = tuple(np.array(x) for x in json.loads(PREDICTIONS_FILE.read_text(encoding="utf-8"))["scale"])
+    found = [estimates_with_covariance(RatingsPeriod(build(revised=True), scale).equations()) for build in (roles.learning_period, roles.test_period)]
+    inverses = [np.linalg.inv(covariance) for _, covariance in found]
+    both_covariance = np.linalg.inv(sum(inverses))
+    both = both_covariance @ sum(inverse @ effects for inverse, (effects, _) in zip(inverses, found))
+    roles.write(roles.REPORTS_FOLDER / "ratings_beside_roles_revised.json", {
+        "2020-21 to 2025-26": summary(QUESTIONS, *found[0]), "2014-15 to 2019-20": summary(QUESTIONS, *found[1]),
+        "both_periods": summary(QUESTIONS, both, both_covariance), "both_periods_all_zero_p_value": joint_test(both, both_covariance)})
+
+
 if __name__ == "__main__":
-    {"learn": learn, "test": test}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
+    {"learn": learn, "test": test, "revise": revise}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()

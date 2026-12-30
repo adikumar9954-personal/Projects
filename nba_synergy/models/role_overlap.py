@@ -53,16 +53,30 @@ def align_roles(player_seasons: pd.DataFrame, roles: pd.DataFrame):
     return aligned.fillna(0.0).values, known
 
 
-class RoleOverlap:
-    """Amounts of overlap per lineup, and what the single players' own mixes must not be blamed for."""
+def playing_time_scale(possessions) -> np.ndarray:
+    """Log possessions against the average player on the floor. Under 20 possessions counts as 20."""
+    possessions = np.asarray(possessions, dtype=float)
+    scale = np.log(np.maximum(possessions, 20))
+    return scale - np.average(scale, weights=possessions)
 
-    def __init__(self, player_model: PlayerEffectsModel, shares: np.ndarray, known: np.ndarray):
-        self.player_model = player_model
+
+class RoleOverlap:
+    """Amounts of overlap per lineup, and what the single players' own mixes must not be blamed for.
+
+    `starting_point` (rows: player-seasons) holds what sets where each player starts before their results are seen,
+    normally `playing_time_scale`. Without it everybody starts at the same average, although players with little
+    playing time are clearly worse.
+    """
+
+    def __init__(self, player_model: PlayerEffectsModel, shares: np.ndarray, known: np.ndarray, starting_point=None):
+        self.player_model, self.shares, self.known = player_model, shares, known
         attacking, amounts, pairs = lineup_terms(player_model.lineup_rows[OFFENSE], shares, known)
         defending, defensive_amounts, _ = lineup_terms(player_model.lineup_rows[DEFENSE], shares, known)
         self.pairs = pairs
         same = np.array([a == b for a, b in pairs])
-        self.controls = np.column_stack([attacking, defending])
+        self.starting_point = np.zeros((len(shares), 0)) if starting_point is None else starting_point.reshape(len(shares), -1)
+        on_floor = [self.starting_point[rows].sum(axis=1) for rows in player_model.lineup_rows]
+        self.controls = np.column_stack([attacking, on_floor[OFFENSE], defending, on_floor[DEFENSE]])
         self.overlap = amounts[:, same]
         role_count = same.sum()
         # Contrasts among different-role pairs that favour no role over another.

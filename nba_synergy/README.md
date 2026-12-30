@@ -10,15 +10,16 @@ with a page per archetype, and the main duos.
 
 ## Findings
 
-- **Two shot creators overlap.** Two pure ones cost about 6 points per 100 possessions (-6.2 +/- 1.4, 95%)
-  compared with pairing them with other roles. Real players are mixes, so the most overlapping duos lose about 2.
+- **Two shot creators overlap.** Two pure ones cost about 5 points per 100 possessions (-4.7 +/- 1.4, 95%)
+  compared with pairing them with other roles; 4.4 to 5.9 depending on how single players are rated. Real players are
+  mixes, so the most overlapping duos lose about 1.8.
 - **It passed a clean test.** The size was learned on 2020-21 to 2025-26. Predictions and rules were committed
   (`ab3165c`) before any result of 2014-15 to 2019-20 was computed.
 - **Nothing else held up.** Two spot-up shooters looked like an overlap in recent seasons but not in the test.
 - **Why:** shots go in less often than the two players' values add up to, mainly their teammates' shots. The creators
   themselves take fewer shots at the same accuracy.
 - **Whole duos:** own offense + own offense + overlap + own defense + own defense. Built from half of the games, they
-  match the other half (slope 1.00 +/- 0.03, standard error), but a typical 95% range is +/-5 points.
+  match the other half (slope 1.01 +/- 0.03, standard error), but a typical 95% range is +/-5 points.
 
 Points per 100 possessions for two players who are 100% the same role, with standard errors:
 
@@ -28,6 +29,23 @@ Points per 100 possessions for two players who are 100% the same role, with stan
 | Spot-up shooter | -2.3 +/- 1.0 | +0.1 +/- 1.1 | Not confirmed |
 | Perimeter defender | -0.3 +/- 1.1 | -1.1 +/- 1.5 | No prediction made |
 | Big man | -2.0 +/- 1.4 | -0.6 +/- 1.4 | No prediction made |
+
+### Corrected after the test
+
+The table above is the test as it was run. Its model started every player at league average, but players with little
+playing time are clearly worse. Starting them from their playing time (log possessions, one slope for offense and one for
+defense) predicts unseen games better in both periods and makes the overlap smaller. It stays negative in all twelve
+seasons. This is a repair, not a second confirmation. Two pure shot creators, with standard errors:
+
+| How single players are rated | 2020-26 | 2014-20 | Both |
+|---|---|---|---|
+| Starting from playing time (used for everything after the test) | -4.2 +/- 0.9 | -5.0 +/- 1.4 | -4.4 +/- 0.8 |
+| Starting from playing time in other seasons | -5.4 +/- 0.9 | -6.5 +/- 1.4 | -5.7 +/- 0.8 |
+| Starting from league average, as tested | -5.6 +/- 0.9 | -6.6 +/- 1.4 | -5.9 +/- 0.8 |
+| Hardly pulled toward any start | -5.7 +/- 1.0 | -4.7 +/- 1.6 | -5.4 +/- 0.9 |
+
+Playing time is partly a result of playing well, so the first row may correct too much. The -4.7 used for duo totals comes
+from the same model with only the shot-creator overlap in it.
 
 ### Does it matter how well they shoot?
 
@@ -44,6 +62,7 @@ opened. None stood out on 2020-26, so there was nothing to confirm. Ratings are 
 | Better three-point shooting in one of two pure creators | -0.47 +/- 0.79 | +1.14 +/- 1.32 | -0.03 +/- 0.68 |
 
 The finisher row leans slightly negative in both periods, but does not survive asking four questions at once, and is small.
+Starting players from their playing time changes no conclusion (`run_ratings_beside_roles.py revise`).
 Only accuracy is tested. How often somebody shoots threes is part of the roles. Files:
 `models/ratings_beside_roles.py`, `run_ratings_beside_roles.py learn|test`, `reports/ratings_beside_roles_*.json`.
 
@@ -52,8 +71,8 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 1. **Rebuild every possession** with its ten players (`data/build_possessions.py`, `data/older_play_by_play.py`).
 2. **Give every player a mix of four roles** from `../nba_player_archetypes`, based on playing style only. For 2014-20 the
    mix is estimated from counts recorded the same way in every season (`models/earlier_season_roles.py`).
-3. **Work out what each player adds**, allowing for the other nine, home court, score and season
-   (`models/pair_synergy_model.py`).
+3. **Work out what each player adds**, allowing for the other nine, home court, score and season. Small samples are
+   pulled toward what is usual for that much playing time (`models/pair_synergy_model.py`, `models/role_overlap.py`).
 4. **Ask what is left when two players share a role:** share in one player x share in the other
    (`models/role_overlap.py`).
 5. **Test it on seasons nobody had looked at** (`models/role_overlap_test.py`), rule out other explanations
@@ -64,6 +83,7 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 |---|---|
 | `role_overlap_report.html` | the readable report |
 | `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
+| `role_overlap_revised.json` | the overlaps again with a better starting point for every player |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
 | `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
 | `main_duos.csv`, `main_duos_checks.json` | 2,395 duos with 1,500+ shared offensive possessions: both ratings, the combined rating, the difference and the predicted difference. Players and duos are regularized in one model. Comparing regularized players with unregularized duos inflated the differences, most for strong duos |
@@ -211,6 +231,7 @@ teammates' quality. Here all ten players are controlled for.
 pip install -r requirements.txt
 python run_role_overlap.py learn    # about 2 minutes; each step needs ~6 GB RAM
 python run_role_overlap.py test     # about 1 minute
+python run_role_overlap.py revise   # about 3 minutes
 python run_role_overlap.py why      # half a minute
 python run_role_overlap.py duos     # about 2 minutes
 python output/role_overlap_report.py

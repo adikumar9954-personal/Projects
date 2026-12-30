@@ -6,38 +6,38 @@
   0.3
  ],
  "difference": {
-  "typical_size": 0.5069267569367956,
-  "lowest": -2.463117842139961,
-  "highest": 1.5229556658966215,
-  "typical_95_percent_margin": 1.3836624925418908,
-  "clearly_not_zero": 0.013361169102296452,
+  "typical_size": 0.3899521706799466,
+  "lowest": -1.875538273872617,
+  "highest": 1.2022020412475056,
+  "typical_95_percent_margin": 1.3830780364745878,
+  "clearly_not_zero": 0.003340292275574113,
   "average_from_worst_to_best_fifth_by_sum": [
-   0.04993901573007434,
-   0.099370218872267,
-   0.1462375201298054,
-   0.13601232060786556,
-   0.18875818380319304
+   0.0003545335935525425,
+   0.046817512689381315,
+   0.11330284822185087,
+   0.08411922913014129,
+   0.15593022507112334
   ],
-  "typical_size_beyond_predicted": 0.126929537849927
+  "typical_size_beyond_predicted": 0.1279734028530091
  },
- "rating_moves_from_duo_estimates_at_most": 0.3776658076590146,
+ "rating_moves_from_duo_estimates_at_most": 0.33082625841707225,
  "other_half_of_the_games": {
   "hardly regularized": {
-   "share_of_a_gap_that_shows_up_again": 0.332496093748638,
-   "typical_error": 8.064004586305009
+   "share_of_a_gap_that_shows_up_again": 0.31711390650805915,
+   "typical_error": 8.016408633456075
   },
   "as used": {
-   "share_of_a_gap_that_shows_up_again": 0.9386403397929638,
-   "typical_error": 5.699112096546655
+   "share_of_a_gap_that_shows_up_again": 0.9775687820461073,
+   "typical_error": 5.611489821676808
   },
   "sum of ratings and predicted difference only": {
-   "share_of_a_gap_that_shows_up_again": 0.9376795896498838,
-   "typical_error": 5.700148826451087
+   "share_of_a_gap_that_shows_up_again": 0.9764421778266771,
+   "typical_error": 5.613295891837206
   }
  },
  "predicted_difference": {
-  "typical_size": 0.4909884223825236,
-  "lowest": -2.4598745303005445,
-  "highest": 1.2420306261982277
+  "typical_size": 0.36826763297330445,
+  "lowest": -1.8450377430271254,
+  "highest": 0.9315895404841488
  }
 }

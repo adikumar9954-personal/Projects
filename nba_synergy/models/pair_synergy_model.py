@@ -34,6 +34,9 @@ SCORE_MARGIN_BINS = [-np.inf, -15.5, -5.5, 5.5, 15.5, np.inf]
 # Standard deviations in points per 100, from estimate_effect_sizes():
 # player effects (career offense, season offense, career defense, season defense)
 PLAYER_EFFECT_SDS = (1.65, 1.05, 1.55, .78)
+# The same once every player starts from what their playing time suggests (models/role_overlap.py). Estimated by
+# maximum likelihood on 2020-26 and, separately, 2014-20: (1.35, 1.03, 1.56, .79) and (1.33, .87, 1.61, .75).
+PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME = (1.35, 1.0, 1.58, .78)
 POSSESSION_VARIANCE = 118.3 ** 2          # randomness of a single possession
 CONTROL_PENALTY = 1e-2                    # near zero: controls are left free
 
@@ -56,6 +59,7 @@ def group_possessions(possessions: pd.DataFrame, extra_columns=(), averaged_colu
 
 class PlayerEffectsModel:
     """Season x home x margin averages plus an effect for all ten players."""
+    player_effect_sds = PLAYER_EFFECT_SDS     # how much players differ; a model may carry its own
 
     def __init__(self, lineups: pd.DataFrame, player_seasons: pd.DataFrame):
         self.lineups, self.player_seasons = lineups, player_seasons
@@ -96,9 +100,9 @@ class PlayerEffectsModel:
         self.possessions = lineups.possessions.values.astype(float)
         self.points_per_100 = lineups.points_per_possession.values * 100.0
 
-    def penalty(self, player_effect_sds=PLAYER_EFFECT_SDS, possession_variance=POSSESSION_VARIANCE):
+    def penalty(self, player_effect_sds=None, possession_variance=POSSESSION_VARIANCE):
         penalty = np.full(self.design.shape[1], 1e-6)
-        for columns, effect_sd in zip(self.effect_groups, player_effect_sds):
+        for columns, effect_sd in zip(self.effect_groups, player_effect_sds or self.player_effect_sds):
             penalty[columns] = possession_variance / effect_sd ** 2
         return penalty
 
@@ -219,7 +223,8 @@ class PairEquations:
 
 def estimate_effect_sizes(player_model, controls, pair_terms, iterations=12,
                           player_effect_sds=(1.5, 1, 1.2, .8), pair_effect_sd=.3) -> pd.DataFrame:
-    """EM estimates behind PLAYER_EFFECT_SDS and POSSESSION_VARIANCE (slow; run by hand)."""
+    """EM estimates of how much players and pairs differ, and of POSSESSION_VARIANCE (slow; run by hand).
+    `pair_terms` without columns leaves pairs out; the controls are not shrunk."""
     design, possessions, points = player_model.select()
     everything = sparse.hstack([design, sparse.csr_matrix(controls), sparse.csr_matrix(pair_terms)]).tocsr()
     weighted = everything.multiply(possessions[:, None]).tocsr()
@@ -232,7 +237,7 @@ def estimate_effect_sizes(player_model, controls, pair_terms, iterations=12,
     for _ in range(iterations):
         penalty = np.r_[player_model.penalty(player_effect_sds, variance),
                         np.full(controls.shape[1], CONTROL_PENALTY),
-                        np.full(pair_terms.shape[1], variance / pair_effect_sd ** 2)]
+                        np.full(pair_terms.shape[1], variance / max(pair_effect_sd, 1e-9) ** 2)]
         penalised = equations.copy()
         penalised[np.diag_indices_from(penalised)] += penalty
         factor = scipy.linalg.cho_factor(penalised, lower=True, overwrite_a=True, check_finite=False)
@@ -240,7 +245,7 @@ def estimate_effect_sizes(player_model, controls, pair_terms, iterations=12,
         inverse, _ = scipy.linalg.lapack.dpotri(factor[0], lower=1, overwrite_c=1)
         uncertainty = np.diag(inverse).copy()
         *player_effect_sds, pair_effect_sd = [
-            float(np.sqrt(np.mean(effects[c] ** 2 + variance * uncertainty[c]))) for c in effect_columns]
+            float(np.sqrt(np.sum(effects[c] ** 2 + variance * uncertainty[c]) / max(len(effects[c]), 1))) for c in effect_columns]
         used_parameters = len(effects) - (penalty * uncertainty).sum()
         residual_squares = total_squares - 2 * effects @ target + effects @ (equations @ effects)
         variance = float(residual_squares / (len(points) - used_parameters))

@@ -2,11 +2,15 @@
 
     python run_role_overlap.py learn     2020-21 to 2025-26: estimate the overlaps and write the predictions
     python run_role_overlap.py test      2014-15 to 2019-20: check the predictions, once
+    python run_role_overlap.py revise    both periods again with a better starting point for every player
     python run_role_overlap.py why       both periods: which shots stop going in, and whose?
     python run_role_overlap.py duos      what each whole duo is worth, 2020-21 to 2025-26
     python run_role_overlap.py together  the main duos: together against the sum of the two players' ratings
 
 Each takes a few minutes and about 6 GB of memory. The rules are in models/role_overlap_test.py.
+
+`learn` and `test` are the clean test as it was run, with every player starting at league average. That turned out
+to be wrong: players with little playing time are worse. Everything after it starts players from their playing time.
 """
 import json
 import os
@@ -32,7 +36,8 @@ from models.duo_estimates import (MINIMUM_DUO_POSSESSIONS, UNEXPLAINED_DUO_SD, D
                                   DUO_SIZES, DuosInOneModel)
 from models.earlier_season_roles import ROLES, estimate_roles, load_roles, recovery, style_measures
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, build_player_model, estimates_with_covariance,
-                                 joint_test, list_player_seasons, slope_on_prediction)
+                                 joint_test, list_player_seasons, playing_time_scale, slope_on_prediction)
+from models.pair_synergy_model import PLAYER_EFFECT_SDS, PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME
 from models.role_overlap_test import judge, predictions_from
 from models.why_creators_overlap import same_shooter, shots_by_kind_and_shooter
 
@@ -45,14 +50,18 @@ MAIN_DUO_POSSESSIONS = 1500                   # shared on offense in a season; a
 
 
 class Period:
-    """Six seasons: possessions, player-seasons, their roles, and the amounts of overlap."""
+    """Six seasons: possessions, player-seasons, their roles, and the amounts of overlap.
+    `revised` starts every player from what their playing time suggests, not from league average."""
 
-    def __init__(self, seasons, roles):
-        self.seasons = seasons
+    def __init__(self, seasons, roles, revised=False):
+        self.seasons, self.revised = seasons, revised
         self.possessions, counts = load_all_seasons(seasons)
         self.player_seasons = list_player_seasons(self.possessions, counts)
         self.shares, self.known = align_roles(self.player_seasons, roles)
-        self.overlap = RoleOverlap(build_player_model(self.possessions, self.player_seasons), self.shares, self.known)
+        model = build_player_model(self.possessions, self.player_seasons)
+        if revised:
+            model.player_effect_sds = PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME
+        self.overlap = RoleOverlap(model, self.shares, self.known, playing_time_scale(self.player_seasons.possessions) if revised else None)
         self.factor, _ = self.overlap.player_model.factorise()
 
     def share_of_possessions_with_all_roles(self):
@@ -78,8 +87,8 @@ class Period:
         return dict(zip(checks.OUTCOMES, checks.margins_from_left_out_games(np.array(left_out))))
 
 
-def learning_period():
-    return Period(LEARNING_SEASONS, load_roles())
+def learning_period(revised=False):
+    return Period(LEARNING_SEASONS, load_roles(), revised)
 
 
 def measured_estimates(seasons, known_seasons=LEARNING_SEASONS):
@@ -159,14 +168,56 @@ def test():
     write(REPORTS_FOLDER / "role_overlap_clean_test.json", compare_with_predictions(period, predictions))
 
 
-def test_period():
-    return Period(TEST_SEASONS, measured_estimates(TEST_SEASONS))
+def test_period(revised=False):
+    return Period(TEST_SEASONS, measured_estimates(TEST_SEASONS), revised)
+
+
+def _revised_period(build) -> dict:
+    period = build(revised=True)
+    model, factor, playing_time = period.overlap.player_model, period.factor, playing_time_scale(period.player_seasons.possessions)
+
+    def effects(overlap, factor):
+        found, covariance = estimates_with_covariance(overlap.equations(factor))
+        return {"effects": found.tolist(), "standard_errors": np.sqrt(np.diag(covariance)).tolist()}
+
+    league_average = RoleOverlap(model, period.shares, period.known)
+    versions = {"starting from playing time": effects(period.overlap, factor),
+                "starting from playing time in other seasons": effects(
+                    RoleOverlap(model, period.shares, period.known, checks.playing_time_in_other_seasons(period.player_seasons)), factor)}
+    model.player_effect_sds = PLAYER_EFFECT_SDS
+    original = model.factorise()[0]
+    versions["starting from league average, as tested"] = effects(league_average, original)
+    model.player_effect_sds = tuple(10 * sd for sd in PLAYER_EFFECT_SDS)
+    versions["players hardly pulled toward any start"] = effects(league_average, model.factorise()[0])
+    model.player_effect_sds = PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME
+    slopes, slope_covariance = estimates_with_covariance(league_average.equations(
+        factor, terms=np.column_stack([checks.on_floor(model, playing_time), league_average.overlap])))
+    left_out = np.array([checks.effects_without_game_group(period.overlap, group)[0] for group in range(GAME_GROUPS)])
+    return {"versions": versions, "margins_from_left_out_games": checks.margins_from_left_out_games(left_out).tolist(),
+            "points_per_log_possession": {"scored": float(slopes[0]), "allowed": float(slopes[1]),
+                                          "standard_errors": np.sqrt(np.diag(slope_covariance))[:2].tolist()},
+            "log_likelihood_gained_on_unseen_games": checks.gain_on_unseen_games(period.overlap, PLAYER_EFFECT_SDS, PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME),
+            "by_season": checks.effects_by_season(period.overlap, period.seasons), "next_to_talent": checks.next_to_talent(period.overlap, factor),
+            "next_to_game_situation": checks.next_to_game_situation(period.possessions, period.player_seasons, period.shares, period.known, playing_time,
+                                                                    PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME)}
+
+
+def revise():
+    """Made after the clean test, so it is a correction and not a second confirmation."""
+    recent, older = Parallel(WORKERS)(delayed(_revised_period)(build) for build in (learning_period, test_period))
+    both = {}
+    for name in recent["versions"]:
+        a, b = recent["versions"][name], older["versions"][name]
+        weight = np.array([a["standard_errors"], b["standard_errors"]]) ** -2.0
+        both[name] = {"effects": ((np.array([a["effects"], b["effects"]]) * weight).sum(0) / weight.sum(0)).tolist(),
+                      "standard_errors": (weight.sum(0) ** -.5).tolist()}
+    write(REPORTS_FOLDER / "role_overlap_revised.json", {"roles": list(ROLES), "2020-21 to 2025-26": recent, "2014-15 to 2019-20": older, "both_periods": both})
 
 
 def why():
     result = {}
     for label, build in (("2020-21 to 2025-26", learning_period), ("2014-15 to 2019-20", test_period)):
-        period = build()
+        period = build(revised=True)
         shots = load_shots(period.seasons)
         result[label] = {
             "shots": shots_by_kind_and_shooter(period.overlap, period.factor, period.possessions, shots, period.player_seasons,
@@ -178,7 +229,7 @@ def why():
 def together():
     """Uses the committed overlap of 2014-20, like `duos`, so the predicted differences are the same."""
     checks = json.loads((REPORTS_FOLDER / "duo_estimates_checks.json").read_text(encoding="utf-8"))
-    earlier, period = checks["creator_overlap"]["2014-15 to 2019-20"], learning_period()
+    earlier, period = checks["creator_overlap"]["2014-15 to 2019-20"], learning_period(revised=True)
     model, players = period.overlap.player_model, period.player_seasons
     pairs = shared_possessions(model.lineup_rows[0], model.possessions).reset_index()
     pairs = pairs[(pairs.possessions >= MAIN_DUO_POSSESSIONS) & period.known[pairs["first"]] & period.known[pairs["second"]]]
@@ -235,10 +286,10 @@ def together():
 
 
 def duos():
-    earlier = test_period()
+    earlier = test_period(revised=True)
     from_earlier = creator_overlap_alone(earlier.overlap, earlier.factor)
     del earlier
-    period = learning_period()
+    period = learning_period(revised=True)
     model = period.overlap.player_model
     recent = creator_overlap_alone(period.overlap, period.factor)
     estimates = DuoEstimates(period.overlap, period.shares, period.known, from_earlier)
@@ -272,4 +323,4 @@ def duos():
 
 
 if __name__ == "__main__":
-    {"learn": learn, "test": test, "why": why, "duos": duos, "together": together}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
+    {"learn": learn, "test": test, "revise": revise, "why": why, "duos": duos, "together": together}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
