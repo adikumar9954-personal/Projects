@@ -130,6 +130,61 @@ class DuoEstimates:
         return table
 
 
+def together_against_apart(estimates: DuoEstimates, first, second, solution) -> pd.DataFrame:
+    """What each duo did while sharing the floor, against the sum of the two players on their own.
+
+    Each duo in turn gets its own free number on offense and on defense in the joint fit. So the two players'
+    values then lean on their time apart, and teammates and opponents are accounted for as usual. Nothing pulls
+    these numbers toward zero: they are what happened, luck included.
+        sum_of_two + actual_difference = combined_rating
+    """
+    points = estimates.model.select(estimates.lineup_mask)[2]
+    weight, count = estimates.possessions, len(estimates.model.player_seasons)
+    left_over = weight * (points - estimates.design @ solution[0] - estimates.terms @ solution[1])
+    codes = np.minimum(first, second).astype(np.int64) * count + np.maximum(first, second)
+    order = np.argsort(codes)
+    on_floor = []
+    for rows in estimates.lineup_rows:
+        pairs = np.sort(np.stack([rows[:, FIRST_OF_PAIR], rows[:, SECOND_OF_PAIR]]), axis=0).astype(np.int64)
+        pairs = (pairs[0] * count + pairs[1]).ravel()
+        found = np.minimum(np.searchsorted(codes[order], pairs), len(codes) - 1)
+        match = codes[order][found] == pairs
+        lineup = np.repeat(np.arange(len(rows)), 10)[match]
+        on_floor.append(sparse.csr_matrix((np.ones(match.sum()), (lineup, order[found[match]])), (len(rows), len(codes))))
+    result = []
+    for start in range(0, len(codes), 500):
+        part = slice(start, start + 500)
+        sides = [side[:, part] for side in on_floor]
+        weighted = [_weighted(side, weight) for side in sides]
+        players = [scipy.linalg.solve_triangular(estimates.factor, _dense(estimates.design.T @ side), lower=True, check_finite=False) for side in weighted]
+        terms = [_dense(side.T @ estimates.terms).T - estimates.shared.T @ reach for side, reach in zip(weighted, players)]
+        solved = [estimates.terms_inverse @ term for term in terms]
+
+        def left(a, b):
+            """Overlap of two sets of duo columns once players and terms are taken out."""
+            shared = np.asarray(sides[a].multiply(weighted[b]).sum(axis=0)).ravel()
+            return shared - np.einsum("ij,ij->j", players[a], players[b]) - np.einsum("ij,ij->j", terms[a], solved[b])
+
+        attack, defend, both = left(0, 0), left(1, 1), left(0, 1)
+        target = [side.T @ left_over for side in sides]
+        area = attack * defend - both ** 2
+        scored, allowed = (defend * target[0] - both * target[1]) / area, (attack * target[1] - both * target[0]) / area
+        a, b = first[part], second[part]
+        # How the two players' own values move once the duo has its own numbers.
+        reach, remaining = estimates.reach[:, a] + estimates.reach[:, b], estimates.remaining[:, a] + estimates.remaining[:, b]
+        moved = [np.einsum("ij,ij->j", reach, p) + np.einsum("ij,ij->j", remaining, s) for p, s in zip(players, solved)]
+        values = sum(estimates.own_values(solution))
+        # The published overlap is already in the fit, so what the duo's own number adds comes on top of it.
+        predicted = solution[1][-1] * estimates.creation_above_average[a] * estimates.creation_above_average[b]
+        result.append(pd.DataFrame({
+            "sum_of_two": values[a] + values[b] - moved[0] * scored - moved[1] * allowed,
+            "actual_difference": scored - allowed + predicted, "predicted_difference": predicted,
+            "actual_difference_error": np.sqrt(POSSESSION_VARIANCE * (attack + defend + 2 * both) / area)}))
+    table = pd.concat(result, ignore_index=True)
+    table.insert(1, "combined_rating", table.sum_of_two + table.actual_difference)
+    return table
+
+
 def evidence_for_unexplained_duo_size(overlap: RoleOverlap, season, creator_effect, side=OFFENSE,
                                       sizes=(1e-3, .2, .35, .5, .65, .8, .95, 1.1), minimum=100) -> np.ndarray:
     """One season's evidence (log-likelihood over 'none') that duos really differ by each typical size,

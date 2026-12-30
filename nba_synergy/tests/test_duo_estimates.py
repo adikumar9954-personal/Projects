@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from models.duo_estimates import DuoEstimates, shared_possessions
+from models.duo_estimates import DuoEstimates, shared_possessions, together_against_apart
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, PlayerEffectsModel
 from models.role_overlap import GAME_GROUPS, RoleOverlap
 from models.why_creators_overlap import _within_player
@@ -64,3 +64,34 @@ def test_a_player_is_compared_only_with_himself():
     player, group = np.repeat([0, 1], 4), np.tile(np.arange(4), 2)
     changes, _ = _within_player(player, group, np.array([5., 3, 3, 3, 50, 48, 48, 48]), np.ones(8), 2)
     assert np.allclose(changes, [-2, -2, -2])
+
+
+def test_together_against_apart_matches_a_direct_fit(league):
+    """The same numbers as adding the duo's two columns to the full equations and solving them outright."""
+    model, estimates, *_ = league
+    rows, first, second = model.lineup_rows, np.array([3, 8]), np.array([7, 2])
+    solution = estimates.solve(model.points_per_100)
+    found = together_against_apart(estimates, first, second, solution)
+    base = np.column_stack([estimates.design.toarray(), estimates.terms])
+    count, weight = estimates.design.shape[1], estimates.possessions
+    normal = np.zeros((base.shape[1],) * 2)
+    normal[:count, :count] = estimates.factor @ estimates.factor.T
+    cross = estimates.design.T @ (estimates.terms * weight[:, None])
+    normal[:count, count:], normal[count:, :count] = cross, cross.T
+    normal[count:, count:] = np.linalg.inv(estimates.terms_inverse) + estimates.shared.T @ estimates.shared
+    prior = np.zeros(base.shape[1])
+    prior[-1] = estimates.earlier_effect
+    for k, (a, b) in enumerate(zip(first, second)):
+        duo = np.column_stack([(rows[side] == a).any(1) & (rows[side] == b).any(1) for side in (0, 1)]).astype(float)
+        both = np.column_stack([base, duo])
+        full = np.zeros((len(prior) + 2,) * 2)
+        full[:-2, :-2] = normal
+        full[-2:], full[:, -2:] = duo.T @ (both * weight[:, None]), both.T @ (duo * weight[:, None])
+        shifted = model.points_per_100 - base @ prior
+        effect = np.linalg.solve(full, both.T @ (weight * shifted))
+        fitted = effect[:-2] + prior
+        values = sum(estimates.own_values((fitted[:count], fitted[count:])))
+        assert np.isclose(found.sum_of_two[k], values[a] + values[b], atol=1e-6)
+        assert np.isclose(found.actual_difference[k] - found.predicted_difference[k], effect[-2] - effect[-1], atol=1e-6)
+        error = 118.3 * np.sqrt(np.array([1, -1]) @ np.linalg.inv(full)[-2:, -2:] @ np.array([1, -1]))
+        assert np.isclose(found.actual_difference_error[k], error, rtol=1e-6)

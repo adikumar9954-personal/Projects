@@ -5,6 +5,9 @@ Are two players worth more or less together than the sum of the two? Built on 2.
 
 **Start here:** `reports/role_overlap_report.html`
 
+**To look up players and duos:** `reports/players_and_duos_report.html` lists every player's archetype percentages by season,
+with a page per archetype, and the main duos.
+
 ## Findings
 
 - **Two shot creators overlap.** Two pure ones cost about 6 points per 100 possessions (-6.2 +/- 1.4, 95%)
@@ -62,6 +65,8 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 | `role_overlap_report.html` | the readable report |
 | `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
+| `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
+| `main_duos.csv`, `main_duos_checks.json` | 2,395 duos with 1,500+ shared offensive possessions: together against the sum of the two, and the predicted difference. The actual differences are mostly luck: typically 4.8 points, where luck alone gives 4.5 |
 | `duo_estimates.csv`, `duo_estimates_checks.json` | 8,913 duos with their ranges, and how well they hold up |
 
 ## Earlier versions
@@ -209,6 +214,8 @@ python run_role_overlap.py test     # about 1 minute
 python run_role_overlap.py why      # half a minute
 python run_role_overlap.py duos     # about 2 minutes
 python output/role_overlap_report.py
+python run_role_overlap.py together  # under a minute
+python output/players_and_duos_report.py
 
 # earlier versions
 python run.py              # about 2 minutes, needs ~4 GB RAM

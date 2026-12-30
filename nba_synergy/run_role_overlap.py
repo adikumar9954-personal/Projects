@@ -4,6 +4,7 @@
     python run_role_overlap.py test      2014-15 to 2019-20: check the predictions, once
     python run_role_overlap.py why       both periods: which shots stop going in, and whose?
     python run_role_overlap.py duos      what each whole duo is worth, 2020-21 to 2025-26
+    python run_role_overlap.py together  the main duos: together against the sum of the two players
 
 Each takes a few minutes and about 6 GB of memory. The rules are in models/role_overlap_test.py.
 """
@@ -27,7 +28,8 @@ from scipy.stats import norm
 from data.build_possessions import PARTS, load_all_seasons, load_shots
 from models import role_overlap_checks as checks
 from models.duo_estimates import (MINIMUM_DUO_POSSESSIONS, UNEXPLAINED_DUO_SD, DuoEstimates, check_on_other_half, compare_with_seen,
-                                  creator_overlap_alone, evidence_for_unexplained_duo_size, shared_possessions, simulated_coverage)
+                                  creator_overlap_alone, evidence_for_unexplained_duo_size, shared_possessions, simulated_coverage,
+                                  together_against_apart)
 from models.earlier_season_roles import ROLES, estimate_roles, load_roles, recovery, style_measures
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, build_player_model, estimates_with_covariance,
                                  joint_test, list_player_seasons, slope_on_prediction)
@@ -39,6 +41,7 @@ TEST_SEASONS = range(2014, 2020)              # 2014-15 .. 2019-20
 REPORTS_FOLDER = PROJECT_FOLDER / "reports"
 PREDICTIONS_FILE = REPORTS_FOLDER / "role_overlap_predictions.json"
 WORKERS = 2
+MAIN_DUO_POSSESSIONS = 1500                   # shared on offense in a season; about 13 duos per team
 
 
 class Period:
@@ -172,6 +175,44 @@ def why():
     write(REPORTS_FOLDER / "role_overlap_reasons.json", result)
 
 
+def together():
+    """Uses the committed overlap of 2014-20, like `duos`, so the predicted differences are the same."""
+    checks = json.loads((REPORTS_FOLDER / "duo_estimates_checks.json").read_text(encoding="utf-8"))
+    period = learning_period()
+    model, players = period.overlap.player_model, period.player_seasons
+    pairs = shared_possessions(model.lineup_rows[0], model.possessions).reset_index()
+    pairs = pairs[(pairs.possessions >= MAIN_DUO_POSSESSIONS) & period.known[pairs["first"]] & period.known[pairs["second"]]]
+    first, second = pairs["first"].values, pairs["second"].values
+
+    def measured(lineup_mask=None):
+        estimates = DuoEstimates(period.overlap, period.shares, period.known, checks["creator_overlap"]["2014-15 to 2019-20"], lineup_mask)
+        return together_against_apart(estimates, first, second, estimates.solve(model.select(lineup_mask)[2]))
+
+    table = measured()
+    halves = [measured(model.lineups.game_group.values % 2 == half) for half in (0, 1)]
+    names = pd.DataFrame({"season": [f"{s}-{(s + 1) % 100:02d}" for s in players.season.values[first]], "team": players.team.values[first],
+                          "player_a_id": players.player_id.values[first], "player_b_id": players.player_id.values[second],
+                          "player_a": players.name.values[first], "player_b": players.name.values[second],
+                          "shared_offensive_possessions": pairs.possessions.astype(int).values})
+    table = pd.concat([names, table], axis=1)
+    table.round(3).sort_values(["season", "combined_rating"], ascending=[False, False]).to_csv(REPORTS_FOLDER / "main_duos.csv", index=False)
+    published = pd.read_csv(REPORTS_FOLDER / "duo_estimates.csv").set_index(["season", "player_a_id", "player_b_id"]).role_overlap
+    same = published.reindex(pd.MultiIndex.from_frame(table[["season", "player_a_id", "player_b_id"]])).values
+    assert np.abs(same - table.predicted_difference).max() < .002
+    correlate = lambda a, b: float(np.corrcoef(a, b)[0, 1])
+    write(REPORTS_FOLDER / "main_duos_checks.json", {
+        "duos": len(table), "fewest_shared_offensive_possessions": MAIN_DUO_POSSESSIONS,
+        "actual_difference": {"typical_size": float(table.actual_difference.std()),
+                              "size_expected_from_luck_alone": float(np.sqrt((table.actual_difference_error ** 2).mean())),
+                              "typical_95_percent_margin": float(1.96 * table.actual_difference_error.median()),
+                              "clearly_not_zero": float((table.actual_difference.abs() > 1.96 * table.actual_difference_error).mean()),
+                              "odd_against_even_games": correlate(halves[0].actual_difference, halves[1].actual_difference),
+                              "with_sum_of_two": correlate(table.actual_difference, table.sum_of_two),
+                              "with_predicted": correlate(table.actual_difference, table.predicted_difference)},
+        "combined_rating": {"typical_size": float(table.combined_rating.std()), "odd_against_even_games": correlate(halves[0].combined_rating, halves[1].combined_rating)},
+        "predicted_difference": {"typical_size": float(table.predicted_difference.std()), "lowest": float(table.predicted_difference.min()), "highest": float(table.predicted_difference.max())}})
+
+
 def duos():
     earlier = test_period()
     from_earlier = creator_overlap_alone(earlier.overlap, earlier.factor)
@@ -210,4 +251,4 @@ def duos():
 
 
 if __name__ == "__main__":
-    {"learn": learn, "test": test, "why": why, "duos": duos}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
+    {"learn": learn, "test": test, "why": why, "duos": duos, "together": together}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()

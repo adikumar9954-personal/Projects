@@ -1,0 +1,22 @@
+{
+ "duos": 2395,
+ "fewest_shared_offensive_possessions": 1500,
+ "actual_difference": {
+  "typical_size": 4.773703396341957,
+  "size_expected_from_luck_alone": 4.535161944122037,
+  "typical_95_percent_margin": 8.883585171132118,
+  "clearly_not_zero": 0.060960334029227556,
+  "odd_against_even_games": 0.19997699835764096,
+  "with_sum_of_two": -0.06682423584009656,
+  "with_predicted": 0.09644289747268682
+ },
+ "combined_rating": {
+  "typical_size": 6.1035590100502315,
+  "odd_against_even_games": 0.43086836591707645
+ },
+ "predicted_difference": {
+  "typical_size": 0.4909884223825236,
+  "lowest": -2.459874530300544,
+  "highest": 1.242030626198228
+ }
+}
