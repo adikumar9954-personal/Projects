@@ -66,7 +66,7 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 | `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
 | `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
-| `main_duos.csv`, `main_duos_checks.json` | 2,395 duos with 1,500+ shared offensive possessions: together against the sum of the two, and the predicted difference. The actual differences are mostly luck: typically 4.8 points, where luck alone gives 4.5 |
+| `main_duos.csv`, `main_duos_checks.json` | 2,395 duos with 1,500+ shared offensive possessions: both ratings, how they did together against the sum, and the predicted difference. The actual differences are mostly luck: typically 3.5 points, where luck alone gives 3.3 |
 | `duo_estimates.csv`, `duo_estimates_checks.json` | 8,913 duos with their ranges, and how well they hold up |
 
 ## Earlier versions

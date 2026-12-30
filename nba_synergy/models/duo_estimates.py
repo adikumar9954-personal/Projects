@@ -131,12 +131,13 @@ class DuoEstimates:
 
 
 def together_against_apart(estimates: DuoEstimates, first, second, solution) -> pd.DataFrame:
-    """What each duo did while sharing the floor, against the sum of the two players on their own.
+    """What each duo did while sharing the floor, against the sum of the two players' own ratings.
 
-    Each duo in turn gets its own free number on offense and on defense in the joint fit. So the two players'
-    values then lean on their time apart, and teammates and opponents are accounted for as usual. Nothing pulls
-    these numbers toward zero: they are what happened, luck included.
-        sum_of_two + actual_difference = combined_rating
+    combined_rating: each duo in turn gets its own free number on offense and on defense in the joint fit, with
+    teammates and opponents accounted for as usual. Nothing pulls it toward zero: it is what happened, luck included.
+    rating_a and rating_b: the players' ordinary ratings, the same in every duo they are in.
+        rating_a + rating_b + actual_difference = combined_rating
+    Player ratings are pulled toward average, so the best duos tend to land above their sum and the worst below it.
     """
     points = estimates.model.select(estimates.lineup_mask)[2]
     weight, count = estimates.possessions, len(estimates.model.player_seasons)
@@ -170,18 +171,20 @@ def together_against_apart(estimates: DuoEstimates, first, second, solution) -> 
         area = attack * defend - both ** 2
         scored, allowed = (defend * target[0] - both * target[1]) / area, (attack * target[1] - both * target[0]) / area
         a, b = first[part], second[part]
-        # How the two players' own values move once the duo has its own numbers.
+        # The duo's own numbers take over part of what the two players were credited with; give that part back.
         reach, remaining = estimates.reach[:, a] + estimates.reach[:, b], estimates.remaining[:, a] + estimates.remaining[:, b]
         moved = [np.einsum("ij,ij->j", reach, p) + np.einsum("ij,ij->j", remaining, s) for p, s in zip(players, solved)]
+        on_scored, on_allowed = 1 - moved[0], 1 + moved[1]
         values = sum(estimates.own_values(solution))
         # The published overlap is already in the fit, so what the duo's own number adds comes on top of it.
         predicted = solution[1][-1] * estimates.creation_above_average[a] * estimates.creation_above_average[b]
         result.append(pd.DataFrame({
-            "sum_of_two": values[a] + values[b] - moved[0] * scored - moved[1] * allowed,
-            "actual_difference": scored - allowed + predicted, "predicted_difference": predicted,
-            "actual_difference_error": np.sqrt(POSSESSION_VARIANCE * (attack + defend + 2 * both) / area)}))
+            "rating_a": values[a], "rating_b": values[b], "sum_of_two": values[a] + values[b],
+            "actual_difference": on_scored * scored - on_allowed * allowed + predicted, "predicted_difference": predicted,
+            "actual_difference_error": np.sqrt(POSSESSION_VARIANCE * (on_scored ** 2 * defend + on_allowed ** 2 * attack
+                                                                      + 2 * on_scored * on_allowed * both) / area)}))
     table = pd.concat(result, ignore_index=True)
-    table.insert(1, "combined_rating", table.sum_of_two + table.actual_difference)
+    table.insert(3, "combined_rating", table.sum_of_two + table.actual_difference)
     return table
 
 

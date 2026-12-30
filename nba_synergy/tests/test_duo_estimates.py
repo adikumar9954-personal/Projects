@@ -91,7 +91,12 @@ def test_together_against_apart_matches_a_direct_fit(league):
         effect = np.linalg.solve(full, both.T @ (weight * shifted))
         fitted = effect[:-2] + prior
         values = sum(estimates.own_values((fitted[:count], fitted[count:])))
-        assert np.isclose(found.sum_of_two[k], values[a] + values[b], atol=1e-6)
-        assert np.isclose(found.actual_difference[k] - found.predicted_difference[k], effect[-2] - effect[-1], atol=1e-6)
-        error = 118.3 * np.sqrt(np.array([1, -1]) @ np.linalg.inv(full)[-2:, -2:] @ np.array([1, -1]))
+        assert np.isclose(found.combined_rating[k], values[a] + values[b] + effect[-2] - effect[-1] + found.predicted_difference[k], atol=1e-6)
+        usual = sum(estimates.own_values(solution))
+        assert np.isclose(found.rating_a[k], usual[a]) and np.isclose(found.rating_b[k], usual[b])
+        assert np.isclose(found.combined_rating[k] - found.actual_difference[k], usual[a] + usual[b])
+        taken = np.linalg.solve(normal, base.T @ (duo * weight[:, None]))          # from the players, per point of the duo
+        moved = [sum(estimates.own_values((column[:count], column[count:])))[[a, b]].sum() for column in taken.T]
+        change = np.array([1, -1]) - moved
+        error = 118.3 * np.sqrt(change @ np.linalg.inv(full)[-2:, -2:] @ change)
         assert np.isclose(found.actual_difference_error[k], error, rtol=1e-6)

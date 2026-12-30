@@ -4,7 +4,7 @@
     python run_role_overlap.py test      2014-15 to 2019-20: check the predictions, once
     python run_role_overlap.py why       both periods: which shots stop going in, and whose?
     python run_role_overlap.py duos      what each whole duo is worth, 2020-21 to 2025-26
-    python run_role_overlap.py together  the main duos: together against the sum of the two players
+    python run_role_overlap.py together  the main duos: together against the sum of the two players' ratings
 
 Each takes a few minutes and about 6 GB of memory. The rules are in models/role_overlap_test.py.
 """
@@ -208,6 +208,7 @@ def together():
                               "clearly_not_zero": float((table.actual_difference.abs() > 1.96 * table.actual_difference_error).mean()),
                               "odd_against_even_games": correlate(halves[0].actual_difference, halves[1].actual_difference),
                               "with_sum_of_two": correlate(table.actual_difference, table.sum_of_two),
+                              "average_from_worst_to_best_fifth_by_sum": table.actual_difference.groupby(pd.qcut(table.sum_of_two, 5, labels=False)).mean().tolist(),
                               "with_predicted": correlate(table.actual_difference, table.predicted_difference)},
         "combined_rating": {"typical_size": float(table.combined_rating.std()), "odd_against_even_games": correlate(halves[0].combined_rating, halves[1].combined_rating)},
         "predicted_difference": {"typical_size": float(table.predicted_difference.std()), "lowest": float(table.predicted_difference.min()), "highest": float(table.predicted_difference.max())}})
