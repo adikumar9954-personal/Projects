@@ -29,7 +29,7 @@ from data.build_possessions import PARTS, load_all_seasons, load_shots
 from models import role_overlap_checks as checks
 from models.duo_estimates import (MINIMUM_DUO_POSSESSIONS, UNEXPLAINED_DUO_SD, DuoEstimates, check_on_other_half, compare_with_seen,
                                   creator_overlap_alone, evidence_for_unexplained_duo_size, shared_possessions, simulated_coverage,
-                                  together_against_apart)
+                                  DUO_SIZES, DuosInOneModel)
 from models.earlier_season_roles import ROLES, estimate_roles, load_roles, recovery, style_measures
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, build_player_model, estimates_with_covariance,
                                  joint_test, list_player_seasons, slope_on_prediction)
@@ -178,39 +178,59 @@ def why():
 def together():
     """Uses the committed overlap of 2014-20, like `duos`, so the predicted differences are the same."""
     checks = json.loads((REPORTS_FOLDER / "duo_estimates_checks.json").read_text(encoding="utf-8"))
-    period = learning_period()
+    earlier, period = checks["creator_overlap"]["2014-15 to 2019-20"], learning_period()
     model, players = period.overlap.player_model, period.player_seasons
     pairs = shared_possessions(model.lineup_rows[0], model.possessions).reset_index()
     pairs = pairs[(pairs.possessions >= MAIN_DUO_POSSESSIONS) & period.known[pairs["first"]] & period.known[pairs["second"]]]
     first, second = pairs["first"].values, pairs["second"].values
+    season = players.season.values
 
-    def measured(lineup_mask=None):
-        estimates = DuoEstimates(period.overlap, period.shares, period.known, checks["creator_overlap"]["2014-15 to 2019-20"], lineup_mask)
-        return together_against_apart(estimates, first, second, estimates.solve(model.select(lineup_mask)[2]))
+    def by_season(estimates, rows_a, rows_b, sizes, with_error=False):
+        """{sizes: table} for duos given as rows of player_seasons, in their order; and the evidence for each."""
+        solution = estimates.solve(model.select(estimates.lineup_mask)[2])
+        found, evidence = {size: [] for size in sizes}, dict.fromkeys(sizes, 0.0)
+        for year in period.seasons:
+            chosen = np.flatnonzero(season[rows_a] == year)
+            fit = DuosInOneModel(estimates, solution, year)
+            for size in sizes:
+                table = fit.solve(size).table(rows_a[chosen], rows_b[chosen], with_error)
+                found[size].append(table.set_index(chosen))
+                evidence[size] += fit.evidence
+        return {size: pd.concat(tables).sort_index() for size, tables in found.items()}, evidence
 
-    table = measured()
-    halves = [measured(model.lineups.game_group.values % 2 == half) for half in (0, 1)]
-    names = pd.DataFrame({"season": [f"{s}-{(s + 1) % 100:02d}" for s in players.season.values[first]], "team": players.team.values[first],
+    table = by_season(DuoEstimates(period.overlap, period.shares, period.known, earlier), first, second, (DUO_SIZES,), True)[0][DUO_SIZES]
+    # Learn from half of the games, compare with the other half: hardly pulled, pulled as chosen, no duo numbers.
+    sizes, rows = {"hardly regularized": (10.0, 10.0), "as used": DUO_SIZES, "sum of ratings and predicted difference only": (1e-3, 1e-3)}, []
+    for half in (0, 1):
+        unseen = check_on_other_half(period.overlap, period.shares, period.known, earlier, half, minimum=MAIN_DUO_POSSESSIONS)
+        estimates = DuoEstimates(period.overlap, period.shares, period.known, earlier, model.lineups.game_group.values % 2 == half)
+        tables, _ = by_season(estimates, unseen["first"].values, unseen["second"].values, tuple(sizes.values()))
+        rows.append(pd.DataFrame({name: tables[size].combined_rating.values for name, size in sizes.items()}).assign(
+            seen=unseen.seen, weight=1 / unseen.chance_error ** 2))
+    rows, kept = pd.concat(rows), {}
+    for name in sizes:
+        x, w = rows[name] - np.average(rows[name], weights=rows.weight), rows.weight
+        kept[name] = {"share_of_a_gap_that_shows_up_again": float((w * x * rows.seen).sum() / (w * x ** 2).sum()),
+                      "typical_error": float(np.sqrt(np.average((rows.seen - rows[name]) ** 2, weights=w)))}
+    names = pd.DataFrame({"season": [f"{s}-{(s + 1) % 100:02d}" for s in season[first]], "team": players.team.values[first],
                           "player_a_id": players.player_id.values[first], "player_b_id": players.player_id.values[second],
                           "player_a": players.name.values[first], "player_b": players.name.values[second],
                           "shared_offensive_possessions": pairs.possessions.astype(int).values})
     table = pd.concat([names, table], axis=1)
     table.round(3).sort_values(["season", "combined_rating"], ascending=[False, False]).to_csv(REPORTS_FOLDER / "main_duos.csv", index=False)
-    published = pd.read_csv(REPORTS_FOLDER / "duo_estimates.csv").set_index(["season", "player_a_id", "player_b_id"]).role_overlap
-    same = published.reindex(pd.MultiIndex.from_frame(table[["season", "player_a_id", "player_b_id"]])).values
-    assert np.abs(same - table.predicted_difference).max() < .002
-    correlate = lambda a, b: float(np.corrcoef(a, b)[0, 1])
+    published = pd.read_csv(REPORTS_FOLDER / "duo_estimates.csv").set_index(["season", "player_a_id", "player_b_id"])
+    published = published.reindex(pd.MultiIndex.from_frame(table[["season", "player_a_id", "player_b_id"]]))
+    assert np.abs(published.role_overlap.values - table.predicted_difference).max() < .002
+    beyond = table.difference - table.predicted_difference
     write(REPORTS_FOLDER / "main_duos_checks.json", {
-        "duos": len(table), "fewest_shared_offensive_possessions": MAIN_DUO_POSSESSIONS,
-        "actual_difference": {"typical_size": float(table.actual_difference.std()),
-                              "size_expected_from_luck_alone": float(np.sqrt((table.actual_difference_error ** 2).mean())),
-                              "typical_95_percent_margin": float(1.96 * table.actual_difference_error.median()),
-                              "clearly_not_zero": float((table.actual_difference.abs() > 1.96 * table.actual_difference_error).mean()),
-                              "odd_against_even_games": correlate(halves[0].actual_difference, halves[1].actual_difference),
-                              "with_sum_of_two": correlate(table.actual_difference, table.sum_of_two),
-                              "average_from_worst_to_best_fifth_by_sum": table.actual_difference.groupby(pd.qcut(table.sum_of_two, 5, labels=False)).mean().tolist(),
-                              "with_predicted": correlate(table.actual_difference, table.predicted_difference)},
-        "combined_rating": {"typical_size": float(table.combined_rating.std()), "odd_against_even_games": correlate(halves[0].combined_rating, halves[1].combined_rating)},
+        "duos": len(table), "fewest_shared_offensive_possessions": MAIN_DUO_POSSESSIONS, "sizes_offense_defense": DUO_SIZES,
+        "difference": {"typical_size": float(table.difference.std()), "lowest": float(table.difference.min()), "highest": float(table.difference.max()),
+                       "typical_95_percent_margin": float(1.96 * table.difference_error.median()),
+                       "clearly_not_zero": float((table.difference.abs() > 1.96 * table.difference_error).mean()),
+                       "average_from_worst_to_best_fifth_by_sum": table.difference.groupby(pd.qcut(table.sum_of_two, 5, labels=False)).mean().tolist(),
+                       "typical_size_beyond_predicted": float(beyond.std())},
+        "rating_moves_from_duo_estimates_at_most": float(np.abs(table.rating_a - published.offense_a.values - published.defense_a.values).max()),
+        "other_half_of_the_games": kept,
         "predicted_difference": {"typical_size": float(table.predicted_difference.std()), "lowest": float(table.predicted_difference.min()), "highest": float(table.predicted_difference.max())}})
 
 

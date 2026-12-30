@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from models.duo_estimates import DuoEstimates, shared_possessions, together_against_apart
+from models.duo_estimates import DuoEstimates, DuosInOneModel, shared_possessions
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, PlayerEffectsModel
 from models.role_overlap import GAME_GROUPS, RoleOverlap
 from models.why_creators_overlap import _within_player
@@ -66,37 +66,35 @@ def test_a_player_is_compared_only_with_himself():
     assert np.allclose(changes, [-2, -2, -2])
 
 
-def test_together_against_apart_matches_a_direct_fit(league):
-    """The same numbers as adding the duo's two columns to the full equations and solving them outright."""
+def test_duos_in_one_model_match_solving_everything_at_once(league):
     model, estimates, *_ = league
-    rows, first, second = model.lineup_rows, np.array([3, 8]), np.array([7, 2])
-    solution = estimates.solve(model.points_per_100)
-    found = together_against_apart(estimates, first, second, solution)
-    base = np.column_stack([estimates.design.toarray(), estimates.terms])
-    count, weight = estimates.design.shape[1], estimates.possessions
-    normal = np.zeros((base.shape[1],) * 2)
-    normal[:count, :count] = estimates.factor @ estimates.factor.T
-    cross = estimates.design.T @ (estimates.terms * weight[:, None])
-    normal[:count, count:], normal[count:, :count] = cross, cross.T
-    normal[count:, count:] = np.linalg.inv(estimates.terms_inverse) + estimates.shared.T @ estimates.shared
-    prior = np.zeros(base.shape[1])
-    prior[-1] = estimates.earlier_effect
+    solution, weight, sizes = estimates.solve(model.points_per_100), estimates.possessions, (1.5, .8)
+    fit = DuosInOneModel(estimates, solution, 2020).solve(sizes)
+    first, second = np.array([3, 8, 40]), np.array([7, 2, 11])
+    found = fit.table(first, second)
+    base, count = np.column_stack([estimates.design.toarray(), estimates.terms]), estimates.design.shape[1]
+    keys = [(a, b) for a in range(60) for b in range(a + 1, 60)]
+    on_floor = np.zeros((2, len(weight), 60), bool)
+    for side in (0, 1):
+        on_floor[side][np.arange(len(weight))[:, None], model.lineup_rows[side]] = True
+    duos = np.column_stack([on_floor[side][:, a] & on_floor[side][:, b] for side in (0, 1) for a, b in keys]).astype(float)
+    everything = np.column_stack([base, duos])
+    penalty = np.r_[model.penalty(), np.full(estimates.terms.shape[1], 1e-2), np.repeat(118.3 ** 2 / np.square(sizes), len(keys))]
+    penalty[base.shape[1] - 1] = 118.3 ** 2 / 1.0 ** 2
+    prior = np.zeros(everything.shape[1])
+    prior[base.shape[1] - 1] = OVERLAP
+    # As one least-squares problem, which avoids the rounding of an explicit inverse.
+    rows = np.vstack([everything * np.sqrt(weight)[:, None], np.diag(np.sqrt(penalty))])
+    target = np.r_[np.sqrt(weight) * (model.points_per_100 - everything @ prior), np.zeros(len(penalty))]
+    orthogonal, triangle = np.linalg.qr(rows)
+    effect = prior + np.linalg.solve(triangle, orthogonal.T @ target)
+    values = sum(estimates.own_values((effect[:count], effect[count:base.shape[1]])))
     for k, (a, b) in enumerate(zip(first, second)):
-        duo = np.column_stack([(rows[side] == a).any(1) & (rows[side] == b).any(1) for side in (0, 1)]).astype(float)
-        both = np.column_stack([base, duo])
-        full = np.zeros((len(prior) + 2,) * 2)
-        full[:-2, :-2] = normal
-        full[-2:], full[:, -2:] = duo.T @ (both * weight[:, None]), both.T @ (duo * weight[:, None])
-        shifted = model.points_per_100 - base @ prior
-        effect = np.linalg.solve(full, both.T @ (weight * shifted))
-        fitted = effect[:-2] + prior
-        values = sum(estimates.own_values((fitted[:count], fitted[count:])))
-        assert np.isclose(found.combined_rating[k], values[a] + values[b] + effect[-2] - effect[-1] + found.predicted_difference[k], atol=1e-6)
-        usual = sum(estimates.own_values(solution))
-        assert np.isclose(found.rating_a[k], usual[a]) and np.isclose(found.rating_b[k], usual[b])
-        assert np.isclose(found.combined_rating[k] - found.actual_difference[k], usual[a] + usual[b])
-        taken = np.linalg.solve(normal, base.T @ (duo * weight[:, None]))          # from the players, per point of the duo
-        moved = [sum(estimates.own_values((column[:count], column[count:])))[[a, b]].sum() for column in taken.T]
-        change = np.array([1, -1]) - moved
-        error = 118.3 * np.sqrt(change @ np.linalg.inv(full)[-2:, -2:] @ change)
-        assert np.isclose(found.actual_difference_error[k], error, rtol=1e-6)
+        depends = np.zeros(len(effect))
+        depends[base.shape[1] - 1] = estimates.creation_above_average[a] * estimates.creation_above_average[b]
+        place = base.shape[1] + keys.index((min(a, b), max(a, b)))
+        depends[place], depends[place + len(keys)] = 1, -1
+        assert np.isclose(found.rating_a[k], values[a], atol=1e-5) and np.isclose(found.rating_b[k], values[b], atol=1e-5)
+        assert np.isclose(found.difference[k], depends @ effect, atol=1e-5)
+        assert np.isclose(found.combined_rating[k], values[a] + values[b] + depends @ effect, atol=1e-5)
+        assert np.isclose(found.difference_error[k], 118.3 * np.linalg.norm(np.linalg.solve(triangle.T, depends)), rtol=1e-4)

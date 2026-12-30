@@ -31,6 +31,9 @@ MINIMUM_DUO_POSSESSIONS = 500
 # roles explain, in points per 100: the best supported size in `evidence_for_unexplained_duo_size`.
 # On defense the support for any size is too weak to use.
 UNEXPLAINED_DUO_SD = .65
+# For the duo list, which needs a number on both sides: the best supported sizes on offense and defense when all
+# duos are fitted together. The support on defense is weak.
+DUO_SIZES = (UNEXPLAINED_DUO_SD, .3)
 
 
 def creator_overlap_alone(overlap: RoleOverlap, factor):
@@ -130,62 +133,74 @@ class DuoEstimates:
         return table
 
 
-def together_against_apart(estimates: DuoEstimates, first, second, solution) -> pd.DataFrame:
-    """What each duo did while sharing the floor, against the sum of the two players' own ratings.
+class DuosInOneModel:
+    """Every duo of one season gets its own number on offense and on defense, in the same fit as the players.
 
-    combined_rating: each duo in turn gets its own free number on offense and on defense in the joint fit, with
-    teammates and opponents accounted for as usual. Nothing pulls it toward zero: it is what happened, luck included.
-    rating_a and rating_b: the players' ordinary ratings, the same in every duo they are in.
-        rating_a + rating_b + actual_difference = combined_rating
-    Player ratings are pulled toward average, so the best duos tend to land above their sum and the worst below it.
+    The players' ratings are pulled toward average, so the duos' numbers must be pulled too: otherwise a cautious
+    sum is compared with a raw total, and strong duos look better than their sum for no reason. A duo is pulled
+    toward what its shot-creator overlap predicts, by `sizes`: how much duos typically differ beyond that.
+        rating_a + rating_b + difference = combined_rating
     """
-    points = estimates.model.select(estimates.lineup_mask)[2]
-    weight, count = estimates.possessions, len(estimates.model.player_seasons)
-    left_over = weight * (points - estimates.design @ solution[0] - estimates.terms @ solution[1])
-    codes = np.minimum(first, second).astype(np.int64) * count + np.maximum(first, second)
-    order = np.argsort(codes)
-    on_floor = []
-    for rows in estimates.lineup_rows:
-        pairs = np.sort(np.stack([rows[:, FIRST_OF_PAIR], rows[:, SECOND_OF_PAIR]]), axis=0).astype(np.int64)
-        pairs = (pairs[0] * count + pairs[1]).ravel()
-        found = np.minimum(np.searchsorted(codes[order], pairs), len(codes) - 1)
-        match = codes[order][found] == pairs
-        lineup = np.repeat(np.arange(len(rows)), 10)[match]
-        on_floor.append(sparse.csr_matrix((np.ones(match.sum()), (lineup, order[found[match]])), (len(rows), len(codes))))
-    result = []
-    for start in range(0, len(codes), 500):
-        part = slice(start, start + 500)
-        sides = [side[:, part] for side in on_floor]
-        weighted = [_weighted(side, weight) for side in sides]
-        players = [scipy.linalg.solve_triangular(estimates.factor, _dense(estimates.design.T @ side), lower=True, check_finite=False) for side in weighted]
-        terms = [_dense(side.T @ estimates.terms).T - estimates.shared.T @ reach for side, reach in zip(weighted, players)]
-        solved = [estimates.terms_inverse @ term for term in terms]
 
-        def left(a, b):
-            """Overlap of two sets of duo columns once players and terms are taken out."""
-            shared = np.asarray(sides[a].multiply(weighted[b]).sum(axis=0)).ravel()
-            return shared - np.einsum("ij,ij->j", players[a], players[b]) - np.einsum("ij,ij->j", terms[a], solved[b])
+    def __init__(self, estimates: DuoEstimates, solution, season, minimum=100):
+        self.estimates, self.solution = estimates, solution
+        model, weight = estimates.model, estimates.possessions
+        count = len(model.player_seasons)
+        points = model.select(estimates.lineup_mask)[2]
+        left_over = weight * (points - estimates.design @ solution[0] - estimates.terms @ solution[1])
+        lineups = np.flatnonzero(model.player_seasons.season.values[estimates.lineup_rows[OFFENSE][:, 0]] == season)
+        columns, self.codes = [], []
+        for rows in estimates.lineup_rows:
+            pairs = np.sort(np.stack([rows[lineups][:, FIRST_OF_PAIR], rows[lineups][:, SECOND_OF_PAIR]]), axis=0).astype(np.int64)
+            codes, ids = np.unique((pairs[0] * count + pairs[1]).ravel(), return_inverse=True)
+            enough = np.bincount(ids, np.repeat(weight[lineups], 10)) >= minimum
+            column, used = (np.cumsum(enough) - 1)[ids], enough[ids]
+            columns.append(sparse.csr_matrix((np.ones(used.sum()), (np.repeat(lineups, 10)[used], column[used])), (len(weight), enough.sum())))
+            self.codes.append(codes[enough])
+        duos = sparse.hstack(columns).tocsr()
+        weighted = _weighted(duos, weight)
+        self.reach = scipy.linalg.solve_triangular(estimates.factor, _dense(estimates.design.T @ weighted), lower=True, check_finite=False)
+        terms = (weighted.T @ estimates.terms).T - estimates.shared.T @ self.reach
+        self.on_terms = estimates.terms_inverse @ terms
+        self.matrix = _dense(duos.T @ weighted) - self.reach.T @ self.reach - terms.T @ self.on_terms
+        self.target = duos.T @ left_over
 
-        attack, defend, both = left(0, 0), left(1, 1), left(0, 1)
-        target = [side.T @ left_over for side in sides]
-        area = attack * defend - both ** 2
-        scored, allowed = (defend * target[0] - both * target[1]) / area, (attack * target[1] - both * target[0]) / area
-        a, b = first[part], second[part]
-        # The duo's own numbers take over part of what the two players were credited with; give that part back.
-        reach, remaining = estimates.reach[:, a] + estimates.reach[:, b], estimates.remaining[:, a] + estimates.remaining[:, b]
-        moved = [np.einsum("ij,ij->j", reach, p) + np.einsum("ij,ij->j", remaining, s) for p, s in zip(players, solved)]
-        on_scored, on_allowed = 1 - moved[0], 1 + moved[1]
-        values = sum(estimates.own_values(solution))
-        # The published overlap is already in the fit, so what the duo's own number adds comes on top of it.
-        predicted = solution[1][-1] * estimates.creation_above_average[a] * estimates.creation_above_average[b]
-        result.append(pd.DataFrame({
-            "rating_a": values[a], "rating_b": values[b], "sum_of_two": values[a] + values[b],
-            "actual_difference": on_scored * scored - on_allowed * allowed + predicted, "predicted_difference": predicted,
-            "actual_difference_error": np.sqrt(POSSESSION_VARIANCE * (on_scored ** 2 * defend + on_allowed ** 2 * attack
-                                                                      + 2 * on_scored * on_allowed * both) / area)}))
-    table = pd.concat(result, ignore_index=True)
-    table.insert(3, "combined_rating", table.sum_of_two + table.actual_difference)
-    return table
+    def solve(self, sizes=DUO_SIZES):
+        attacking = len(self.codes[OFFENSE])
+        penalty = POSSESSION_VARIANCE / np.repeat(np.square(sizes), [attacking, len(self.target) - attacking])
+        self.solved = scipy.linalg.cho_factor(self.matrix + np.diag(penalty), lower=True, check_finite=False)
+        self.effects = scipy.linalg.cho_solve(self.solved, self.target)
+        estimates = self.estimates
+        terms = -self.on_terms @ self.effects
+        players = -scipy.linalg.solve_triangular(estimates.factor, self.reach @ self.effects + estimates.shared @ terms,
+                                                 lower=True, trans="T", check_finite=False)
+        self.creator_effect = self.solution[1][-1] + terms[-1]
+        self.values = sum(estimates.own_values((self.solution[0] + players, self.solution[1] + terms)))
+        # Log-likelihood over 'duos never differ beyond the overlap'.
+        self.evidence = float(.5 * self.target @ self.effects / POSSESSION_VARIANCE
+                              - np.log(np.diag(self.solved[0])).sum() + .5 * np.log(penalty).sum())
+        return self
+
+    def table(self, first, second, with_error=True) -> pd.DataFrame:
+        estimates, count = self.estimates, len(self.values)
+        codes = np.minimum(first, second).astype(np.int64) * count + np.maximum(first, second)
+        weights = np.zeros((len(self.target), len(codes)))             # what each difference depends on
+        for side, sign in ((OFFENSE, 1.0), (DEFENSE, -1.0)):
+            place = np.minimum(np.searchsorted(self.codes[side], codes), len(self.codes[side]) - 1)
+            found = self.codes[side][place] == codes
+            weights[place[found] + side * len(self.codes[OFFENSE]), np.flatnonzero(found)] = sign
+        meeting = estimates.creation_above_average[first] * estimates.creation_above_average[second]
+        table = pd.DataFrame({"rating_a": self.values[first], "rating_b": self.values[second]})
+        table["sum_of_two"] = table.rating_a + table.rating_b
+        table["difference"] = weights.T @ self.effects + self.creator_effect * meeting
+        table["predicted_difference"] = self.solution[1][-1] * meeting
+        table.insert(3, "combined_rating", table.sum_of_two + table.difference)
+        if with_error:
+            weights -= np.outer(self.on_terms[-1], meeting)
+            reach = scipy.linalg.solve_triangular(self.solved[0], weights, lower=True, check_finite=False)
+            table["difference_error"] = np.sqrt(POSSESSION_VARIANCE * (np.einsum("ij,ij->j", reach, reach)
+                                                                       + meeting ** 2 * estimates.terms_inverse[-1, -1]))
+        return table
 
 
 def evidence_for_unexplained_duo_size(overlap: RoleOverlap, season, creator_effect, side=OFFENSE,

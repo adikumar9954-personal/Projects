@@ -1,29 +1,43 @@
 {
  "duos": 2395,
  "fewest_shared_offensive_possessions": 1500,
- "actual_difference": {
-  "typical_size": 3.5003280507327927,
-  "size_expected_from_luck_alone": 3.32093798530337,
-  "typical_95_percent_margin": 6.513838905803064,
-  "clearly_not_zero": 0.0651356993736952,
-  "odd_against_even_games": 0.19756693780525714,
-  "with_sum_of_two": 0.23329447273023976,
+ "sizes_offense_defense": [
+  0.65,
+  0.3
+ ],
+ "difference": {
+  "typical_size": 0.5069267569367956,
+  "lowest": -2.463117842139961,
+  "highest": 1.5229556658966215,
+  "typical_95_percent_margin": 1.3836624925418908,
+  "clearly_not_zero": 0.013361169102296452,
   "average_from_worst_to_best_fifth_by_sum": [
-   -0.4933573614187325,
-   0.6559506547883791,
-   0.758849212294573,
-   1.288107500599661,
-   1.819729784973864
+   0.04993901573007434,
+   0.099370218872267,
+   0.1462375201298054,
+   0.13601232060786556,
+   0.18875818380319304
   ],
-  "with_predicted": 0.13322136633552198
+  "typical_size_beyond_predicted": 0.126929537849927
  },
- "combined_rating": {
-  "typical_size": 6.103559010050232,
-  "odd_against_even_games": 0.43086836591707645
+ "rating_moves_from_duo_estimates_at_most": 0.3776658076590146,
+ "other_half_of_the_games": {
+  "hardly regularized": {
+   "share_of_a_gap_that_shows_up_again": 0.332496093748638,
+   "typical_error": 8.064004586305009
+  },
+  "as used": {
+   "share_of_a_gap_that_shows_up_again": 0.9386403397929638,
+   "typical_error": 5.699112096546655
+  },
+  "sum of ratings and predicted difference only": {
+   "share_of_a_gap_that_shows_up_again": 0.9376795896498838,
+   "typical_error": 5.700148826451087
+  }
  },
  "predicted_difference": {
   "typical_size": 0.4909884223825236,
-  "lowest": -2.459874530300544,
-  "highest": 1.242030626198228
+  "lowest": -2.4598745303005445,
+  "highest": 1.2420306261982277
  }
 }
