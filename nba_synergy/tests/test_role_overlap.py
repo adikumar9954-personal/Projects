@@ -4,7 +4,6 @@ import pandas as pd
 import pytest
 
 from data.build_possessions import PARTS
-from models.duo_estimates import DuoEstimates
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, PlayerEffectsModel
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, estimates_with_covariance, joint_test, playing_time_scale,
                                  slope_on_prediction, survives_holm)
@@ -96,7 +95,7 @@ def test_the_clean_test_confirms_same_sign_and_rejects_the_opposite():
     assert not judge(predictions, .3, .2, np.zeros(4), np.ones(4), parts, margins)["whole_pattern"]["passes"]
 
 
-def test_starting_players_from_their_playing_time_brings_ratings_closer_to_the_truth():
+def test_the_slope_on_playing_time_is_found_and_added_to_the_controls():
     random = np.random.default_rng(11)
     count, lineups = 300, 10000
     playing_time = np.exp(random.normal(0, 1, count))
@@ -106,17 +105,10 @@ def test_starting_players_from_their_playing_time_brings_ratings_closer_to_the_t
     players = pd.DataFrame({"season": 2020, "player_id": np.arange(count), "possessions": 1000 * playing_time, "archetype_id": 0})
     model, scale = PlayerEffectsModel(table, players), playing_time_scale(players.possessions)
     overlap = {"average": RoleOverlap(model, shares, known), "playing time": RoleOverlap(model, shares, known, scale)}
+    assert overlap["playing time"].controls.shape[1] == overlap["average"].controls.shape[1] + 2
     value = 2 * scale + random.normal(0, 1, count)
     model.points_per_100 = (110 + value[model.lineup_rows[0]].sum(1)
                             + random.normal(size=lineups) * 118.3 / 10)
     slopes, _ = estimates_with_covariance(overlap["average"].equations(
         model.factorise()[0], terms=np.column_stack([scale[rows].sum(1) for rows in model.lineup_rows])))
     assert abs(slopes[0] - 2) < .3 and abs(slopes[1]) < .3
-    little = playing_time < np.median(playing_time)
-    errors = {}
-    for start, chosen in overlap.items():
-        estimates = DuoEstimates(chosen, shares, known, (0.0, .1))          # no overlap in this league
-        found = estimates.own_values(estimates.solve(model.points_per_100))[0]
-        gap = (found - value)[little] - np.average(found - value, weights=playing_time)
-        errors[start] = np.sqrt((gap ** 2).mean())
-    assert errors["playing time"] < .8 * errors["average"]

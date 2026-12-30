@@ -12,14 +12,15 @@ with a page per archetype, and the main duos.
 
 - **Two shot creators overlap.** Two pure ones cost about 5 points per 100 possessions (-4.7 +/- 1.4, 95%)
   compared with pairing them with other roles; 4.4 to 5.9 depending on how single players are rated. Real players are
-  mixes, so the most overlapping duos lose about 1.8.
+  mixes, so the most overlapping duos lose about 1.7.
 - **It passed a clean test.** The size was learned on 2020-21 to 2025-26. Predictions and rules were committed
   (`ab3165c`) before any result of 2014-15 to 2019-20 was computed.
 - **Nothing else held up.** Two spot-up shooters looked like an overlap in recent seasons but not in the test.
 - **Why:** shots go in less often than the two players' values add up to, mainly their teammates' shots. The creators
   themselves take fewer shots at the same accuracy.
-- **Whole duos:** own offense + own offense + overlap + own defense + own defense. Built from half of the games, they
-  match the other half (slope 1.01 +/- 0.03, standard error), but a typical 95% range is +/-5 points.
+- **Whole duos:** both players' own ratings + overlap + what the two did beyond that. These are current ratings, not
+  season ratings. Rated before a quarter of a season, 85% (+/- 6, standard error) of the gap between two duos showed up in
+  that quarter. A typical 95% margin is +/-5 points.
 
 Points per 100 possessions for two players who are 100% the same role, with standard errors:
 
@@ -46,6 +47,23 @@ seasons. This is a repair, not a second confirmation. Two pure shot creators, wi
 
 Playing time is partly a result of playing well, so the first row may correct too much. The -4.7 used for duo totals comes
 from the same model with only the shot-creator overlap in it.
+
+### Why there are no season ratings
+
+A season is only how the calendar is cut. `check_rating_window.py` rates players from earlier games and predicts the next
+quarter of a season, 28 times (2019-20 to 2025-26). Log-likelihood gained over knowing nothing about the players:
+
+| Rated from | Gained | Behind the best, +/- standard error |
+|---|---|---|
+| This season so far | 699 | -254 +/- 37 |
+| Last season's worth of games | 796 | -157 +/- 22 |
+| Last three seasons | 877 | -77 +/- 13 |
+| **Everything, counting half after 1.5 seasons** | **954** | best |
+
+Counting half after 1.25 to 2 seasons does about equally well. No window makes ratings settle: 64% of a one-season rating is
+signal and 72% of a three-season one, but older games describe an older player. A duo's own effect needs about 33,000
+shared possessions to be half signal, so it is always pulled close to the prediction. The model is
+`models/current_ratings.py`. How players and duos typically differ was chosen by predicting unseen quarters too.
 
 ### Does it matter how well they shoot?
 
@@ -77,7 +95,7 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
    (`models/role_overlap.py`).
 5. **Test it on seasons nobody had looked at** (`models/role_overlap_test.py`), rule out other explanations
    (`models/role_overlap_checks.py`), look for the reason (`models/why_creators_overlap.py`) and add up whole duos
-   (`models/duo_estimates.py`).
+   (`models/current_ratings.py`).
 
 | File in `reports/` | Contents |
 |---|---|
@@ -86,8 +104,9 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 | `role_overlap_revised.json` | the overlaps again with a better starting point for every player |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
 | `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
-| `main_duos.csv`, `main_duos_checks.json` | 2,395 duos with 1,500+ shared offensive possessions: both ratings, the combined rating, the difference and the predicted difference. Players and duos are regularized in one model. Comparing regularized players with unregularized duos inflated the differences, most for strong duos |
-| `duo_estimates.csv`, `duo_estimates_checks.json` | 8,913 duos with their ranges, and how well they hold up |
+| `duo_ratings.csv`, `duo_ratings_checks.json` | 716 duos of 2025-26: both ratings, the combined rating with its margin, the difference and the predicted difference; how well they hold up |
+| `player_ratings.csv` | the current rating of everybody who played in 2025-26 |
+| `rating_window_check.json` | how far back a rating should look |
 
 ## Earlier versions
 
@@ -233,10 +252,10 @@ python run_role_overlap.py learn    # about 2 minutes; each step needs ~6 GB RAM
 python run_role_overlap.py test     # about 1 minute
 python run_role_overlap.py revise   # about 3 minutes
 python run_role_overlap.py why      # half a minute
-python run_role_overlap.py duos     # about 2 minutes
+python run_role_overlap.py duos     # about 2 minutes; needs role_overlap_revised.json
 python output/role_overlap_report.py
-python run_role_overlap.py together  # about 3 minutes
 python output/players_and_duos_report.py
+python check_rating_window.py        # about 6 minutes; only to check how far back to look
 
 # earlier versions
 python run.py              # about 2 minutes, needs ~4 GB RAM

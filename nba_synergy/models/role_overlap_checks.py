@@ -86,6 +86,12 @@ def own_offensive_values(player_model: PlayerEffectsModel, lineup_mask) -> np.nd
     return effects[career][career_ids] + effects[season][season_ids]
 
 
+def creator_overlap_alone(overlap: RoleOverlap, factor) -> list:
+    """[points per 100, standard error] with only the shot-creator overlap in the model."""
+    effect, covariance = estimates_with_covariance(overlap.equations(factor, terms=overlap.overlap[:, [0]]))
+    return [float(effect[0]), float(covariance[0, 0] ** .5)]
+
+
 def on_floor(player_model: PlayerEffectsModel, values) -> np.ndarray:
     """Sum of a value per player-season over the five on offense and the five on defense."""
     return np.column_stack([values[rows].sum(axis=1) for rows in player_model.lineup_rows])
