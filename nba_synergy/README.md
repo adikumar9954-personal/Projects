@@ -104,7 +104,7 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 | `role_overlap_revised.json` | the overlaps again with a better starting point for every player |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
 | `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
-| `duo_ratings.csv`, `duo_ratings_checks.json` | 716 duos of 2025-26: both ratings, the combined rating with its margin, the difference and the predicted difference; how well they hold up |
+| `duo_ratings.csv`, `duo_ratings_checks.json` | 2,675 duos with 100+ minutes together in 2025-26: minutes, both ratings, the combined rating with its margin, the difference and the predicted difference; how well they hold up. Both reports start from the 789 with 750+ minutes since 2020-21 |
 | `player_ratings.csv` | the current rating of everybody who played in 2025-26 |
 | `rating_window_check.json` | how far back a rating should look |
 

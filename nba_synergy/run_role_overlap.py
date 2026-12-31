@@ -29,6 +29,7 @@ from joblib import Parallel, delayed
 from scipy.stats import norm
 
 from data.build_possessions import PARTS, load_all_seasons, load_shots
+from data.minutes_together import minutes_together
 from models import role_overlap_checks as checks
 from models.current_ratings import (DUO_SDS, PLAYER_SDS, QUARTERS, SEASONS_UNTIL_HALF, CurrentRatings, QuarterlyResults, compare_with_seen,
                                     next_quarters, shared_possessions)
@@ -44,8 +45,8 @@ TEST_SEASONS = range(2014, 2020)              # 2014-15 .. 2019-20
 REPORTS_FOLDER = PROJECT_FOLDER / "reports"
 PREDICTIONS_FILE = REPORTS_FOLDER / "role_overlap_predictions.json"
 WORKERS = 2
-DUO_POSSESSIONS = 1500                        # shared on offense since 2020-21 ...
-DUO_POSSESSIONS_THIS_SEASON = 500             # ... and in the latest season, so that it lists today's duos
+DUO_MINUTES_THIS_SEASON = 100                 # together in the latest season, so that the list has today's duos
+MAIN_DUO_MINUTES = 750                        # together since 2020-21: what both reports show unless asked for less
 
 
 class Period:
@@ -240,17 +241,23 @@ def duos():
     names = players[players.season == latest].set_index("player_id").reindex(results.player_ids)
     creation = {season: shares.reindex(pd.MultiIndex.from_product([[season], results.player_ids])).values for season in LEARNING_SEASONS}
 
-    model, this_season = CurrentRatings(results, overlap), results.quarter >= len(results.sums) - QUARTERS
-    together = shared_possessions(results.lineup_rows[0], results.possessions).possessions.rename("since_2020").to_frame()
-    together["this_season"] = shared_possessions(results.lineup_rows[0][this_season], results.possessions[this_season]).possessions
-    together = together[(together.since_2020 >= DUO_POSSESSIONS) & (together.this_season >= DUO_POSSESSIONS_THIS_SEASON)].reset_index()
-    first, second, share = together["first"].values, together["second"].values, creation[latest]
+    model = CurrentRatings(results, overlap)
+    minutes = minutes_together(LEARNING_SEASONS)
+    minutes = minutes[minutes["first"] != minutes["second"]]
+    together = minutes.groupby(["first", "second"]).minutes.sum().to_frame()
+    together["this_season"] = minutes[minutes.season == latest].groupby(["first", "second"]).minutes.sum()
+    shared = shared_possessions(results.lineup_rows[0], results.possessions).possessions
+    shared.index = pd.MultiIndex.from_arrays([results.player_ids[shared.index.get_level_values(k)] for k in (0, 1)])
+    together["possessions"] = shared.reindex(together.index)
+    together = together[together.this_season >= DUO_MINUTES_THIS_SEASON].reset_index()
+    first, second, share = (*(np.searchsorted(results.player_ids, together[k].values) for k in ("first", "second")), creation[latest])
     rated = ~np.isnan(share[first] + share[second])
     together, first, second = together[rated], first[rated], second[rated]
     table = pd.concat([pd.DataFrame({
         "team": names.team.values[first], "player_a_id": results.player_ids[first], "player_b_id": results.player_ids[second],
         "player_a": names.name.values[first], "player_b": names.name.values[second],
-        "shared_offensive_possessions": together.since_2020.astype(int).values, "of_these_in_2025_26": together.this_season.astype(int).values,
+        "minutes_together": together.minutes.values, "of_these_in_2025_26": together.this_season.values,
+        "shared_offensive_possessions": together.possessions.astype(int).values,
         "shot_creator_a": share[first], "shot_creator_b": share[second]}), model.duos(first, second, share[first], share[second])], axis=1)
     table.round(3).sort_values("combined_rating", ascending=False).to_csv(REPORTS_FOLDER / "duo_ratings.csv", index=False)
     playing = np.flatnonzero(names.name.notna().values)
@@ -269,10 +276,12 @@ def duos():
     seen["team_season"] = [f"{team[(min(LEARNING_SEASONS) + q // QUARTERS, results.player_ids[a])]} {q // QUARTERS}" for q, a in zip(seen.quarter, seen["first"])]
     gained = seen.groupby(["quarter", "sizes"]).improvement.first().unstack()
     gained = gained["as used"] - gained["no numbers for duos"]
+    listed, table = len(table), table[table.minutes_together >= MAIN_DUO_MINUTES]
     difference = table.difference
     write(REPORTS_FOLDER / "duo_ratings_checks.json", {
-        "creator_overlap": overlap, "average_shot_creator_share": results.average_creation, "duos": len(table), "players": len(single),
-        "fewest_shared_offensive_possessions": DUO_POSSESSIONS, "of_these_at_least_in_2025_26": DUO_POSSESSIONS_THIS_SEASON,
+        "creator_overlap": overlap, "average_shot_creator_share": results.average_creation, "players": len(single),
+        "duos_listed": listed, "fewest_minutes_in_2025_26": DUO_MINUTES_THIS_SEASON,
+        "main_duos": len(table), "fewest_minutes_of_main_duos": MAIN_DUO_MINUTES,      # the numbers below are about these
         "seasons_until_a_game_counts_half": SEASONS_UNTIL_HALF, "typical_differences": {"players": PLAYER_SDS, "duos": DUO_SDS},
         "combined_rating": {"typical_95_percent_margin": float(1.96 * table.combined_rating_error.median()),
                             "clearly_better_than_two_average_players": float((table.combined_rating > 1.96 * table.combined_rating_error).mean()),

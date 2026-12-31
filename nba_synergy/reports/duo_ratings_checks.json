@@ -4,10 +4,11 @@
   0.7385220229857583
  ],
  "average_shot_creator_share": 0.2755800952570715,
- "duos": 716,
  "players": 582,
- "fewest_shared_offensive_possessions": 1500,
- "of_these_at_least_in_2025_26": 500,
+ "duos_listed": 2675,
+ "fewest_minutes_in_2025_26": 100,
+ "main_duos": 789,
+ "fewest_minutes_of_main_duos": 750,
  "seasons_until_a_game_counts_half": 1.5,
  "typical_differences": {
   "players": [
@@ -20,17 +21,17 @@
   ]
  },
  "combined_rating": {
-  "typical_95_percent_margin": 5.242558184778751,
-  "clearly_better_than_two_average_players": 0.15363128491620112,
-  "clearly_worse": 0.030726256983240222
+  "typical_95_percent_margin": 5.262765345209443,
+  "clearly_better_than_two_average_players": 0.13688212927756654,
+  "clearly_worse": 0.030418250950570342
  },
  "difference": {
-  "typical_size": 0.3712383281202271,
+  "typical_size": 0.36689246913809015,
   "lowest": -1.5490178740494704,
   "highest": 1.1970120316299397,
-  "typical_95_percent_margin": 1.3851598845281452,
+  "typical_95_percent_margin": 1.3855024100527276,
   "clearly_not_zero": 3,
-  "typical_size_beyond_predicted": 0.11731260103167024,
+  "typical_size_beyond_predicted": 0.1149073061798777,
   "lowest_predicted": -1.6865949827614648
  },
  "next_quarter": {

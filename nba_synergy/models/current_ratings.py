@@ -144,6 +144,7 @@ class CurrentRatings:
 
     def solve(self, player_sds=PLAYER_SDS, duo_sds=DUO_SDS):
         """Fit with these typical sizes of the differences between players and between duos."""
+        self.duo_sds = duo_sds
         penalty = np.full(len(self.information), 1e-3)
         for group, sd in enumerate((*player_sds, *duo_sds)):
             penalty[:-2][self.kind == group] = POSSESSION_VARIANCE / sd ** 2
@@ -206,8 +207,10 @@ class CurrentRatings:
         table["difference"] = table.predicted_difference + table.beyond_predicted
         table["combined_rating"] = table.sum_of_two + table.difference
         if with_error:
-            table["combined_rating_error"] = self._error(sum(parts.values()), meeting)
-            table["difference_error"] = self._error(parts["together_offense"] + parts["together_defense"], meeting)
+            # Duos without a number of their own still differ from the prediction by the usual amount.
+            unknown = sum(sd ** 2 * ~parts[f"together_{side}"].any(axis=0) for sd, side in zip(self.duo_sds, ("offense", "defense")))
+            table["combined_rating_error"] = np.hypot(self._error(sum(parts.values()), meeting), np.sqrt(unknown))
+            table["difference_error"] = np.hypot(self._error(parts["together_offense"] + parts["together_defense"], meeting), np.sqrt(unknown))
         return table
 
     def _by_column(self):

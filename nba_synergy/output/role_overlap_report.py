@@ -9,7 +9,7 @@ import pandas as pd
 
 REPORTS_FOLDER = Path(__file__).resolve().parents[1] / "reports"
 ROLE_FILE = REPORTS_FOLDER.parents[1] / "nba_player_archetypes" / "reports" / "broad_role_descriptions.csv"
-DUO_COLUMNS = ["team", "player_a", "player_b", "shared_offensive_possessions", "shot_creator_a", "shot_creator_b", "offense_a", "offense_b",
+DUO_COLUMNS = ["team", "player_a", "player_b", "minutes_together", "shot_creator_a", "shot_creator_b", "offense_a", "offense_b",
                "predicted_difference", "defense_a", "defense_b", "combined_rating", "low", "high", "beyond_predicted"]
 
 TEMPLATE = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -83,7 +83,7 @@ items('steps',[`Roles: ${d[A]} was ${percent(d[CA])} shot creator in 2025-26, ${
 const t=byId('worked');t.replaceChildren();row(t,[`${d[A]} + ${d[B]}`,'Points per 100'],'th',[1]);
 [[`${d[A]}, offense`,OA],[`${d[B]}, offense`,OB],['Overlap of shot creation',OV],['Beyond that',BY],[`${d[A]}, defense`,DA],[`${d[B]}, defense`,DB]].forEach(([l,i])=>row(t,[l,signed(d[i])],'td',[1]));
 row(t,['Whole duo',signed(d[W])],'td',[1]).className='total';
-byId('worked-note').textContent=`95% range ${range(d[LO],d[HI])}, over ${d[N].toLocaleString('en-US')} shared offensive possessions. Plus is always good, on defense too.`}
+byId('worked-note').textContent=`95% range ${range(d[LO],d[HI])}, from ${Math.floor(d[N]).toLocaleString('en-US')} minutes together since 2020-21. Plus is always good, on defense too.`}
 explain();
 row(byId('roles'),['Role','Average share','Players closest to it'],'th',[1]);report.roles.forEach(r=>row(byId('roles'),[r.role,percent(r.share),r.players],'td',[1]));
 const tooltip=byId('tooltip');function show(x,y,text){tooltip.textContent=text;tooltip.style.display='block';tooltip.style.left=Math.max(6,Math.min(x+12,innerWidth-tooltip.offsetWidth-8))+'px';tooltip.style.top=Math.max(6,y-tooltip.offsetHeight-12)+'px'}
@@ -121,10 +121,10 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),o
 function draw(){const s=byId('team').value,words=plain(byId('search').value).split(/\s+/).filter(Boolean),t=byId('duos');
 const list=duos.filter(d=>(!s||d[S]===s)&&words.every(w=>plain(d[A]+' '+d[B]).includes(w))).sort(orders[byId('order').value]);t.replaceChildren();
 const head=el('thead');row(head,['Duo','Offense, both','Overlap','Beyond that','Defense, both','Whole duo','95% range'],'th',[1,2,3,4,5,6]);t.append(head);const body=el('tbody');t.append(body);
-list.slice(0,20).forEach(d=>{const r=row(body,['',signed(d[OA]+d[OB]),signed(d[OV]),signed(d[BY]),signed(d[DA]+d[DB]),signed(d[W]),range(d[LO],d[HI])],'td',[1,2,3,4,5,6]),b=el('button',`${d[A]} + ${d[B]}`);r.firstChild.append(b,el('span',`${d[S]}, ${d[N].toLocaleString('en-US')} possessions together`,'where'));
+list.slice(0,20).forEach(d=>{const r=row(body,['',signed(d[OA]+d[OB]),signed(d[OV]),signed(d[BY]),signed(d[DA]+d[DB]),signed(d[W]),range(d[LO],d[HI])],'td',[1,2,3,4,5,6]),b=el('button',`${d[A]} + ${d[B]}`);r.firstChild.append(b,el('span',`${d[S]}, ${Math.floor(d[N]).toLocaleString('en-US')} minutes together`,'where'));
 r.setAttribute('aria-selected',d===chosen);r.onclick=()=>{chosen=d;explain();[...body.children].forEach(c=>c.setAttribute('aria-selected',c===r));byId('steps').scrollIntoView({block:'center',behavior:'smooth'})};[1,3,4].forEach(i=>r.children[i].classList.add('wide'))});
 [1,3,4].forEach(i=>head.firstChild.children[i].classList.add('wide'));
-byId('duo-count').textContent=list.length?`Showing ${Math.min(20,list.length)} of ${list.length.toLocaleString('en-US')} duos with ${duoChecks.fewest_shared_offensive_possessions.toLocaleString('en-US')}+ offensive possessions together since 2020-21, ${duoChecks.of_these_at_least_in_2025_26} of them in 2025-26.`:'No duo matches. Try another team or spelling.'}
+byId('duo-count').textContent=list.length?`Showing ${Math.min(20,list.length)} of ${list.length.toLocaleString('en-US')} duos with ${duoChecks.fewest_minutes_of_main_duos}+ minutes together since 2020-21, at least ${duoChecks.fewest_minutes_in_2025_26} of them in 2025-26.`:'No duo matches. Try another team or spelling.'}
 byId('team').oninput=byId('search').oninput=byId('order').oninput=draw;draw();
 const next=duoChecks.next_quarter['as used'],talent=late.next_to_talent,clock=late.next_to_game_situation;
 items('trust',[`The duo totals hold up fairly well on games the model had not seen. Rated before a quarter of a season, a 1-point difference between two duos was worth ${next.share_of_a_gap_that_shows_up.toFixed(2)} points in that quarter, and ${percent(next.share_inside_95_percent_margin)} of results fell inside the 95% range after allowing for chance.`,
@@ -148,6 +148,7 @@ def main():
     roles = [{"role": row.role, "share": row.average_share_of_a_player, "players": ", ".join(row.closest_players.split("; ")[:3])}
              for row in descriptions.itertuples()]
     duos = pd.read_csv(REPORTS_FOLDER / "duo_ratings.csv")
+    duos = duos[duos.minutes_together >= read("duo_ratings_checks")["fewest_minutes_of_main_duos"]]
     margin = 1.96 * duos.combined_rating_error
     duos = duos.assign(low=duos.combined_rating - margin, high=duos.combined_rating + margin)[DUO_COLUMNS].round(2)
     data = {"predictions": read("role_overlap_predictions"), "test": read("role_overlap_clean_test"), "checks": read("role_overlap_checks"),
