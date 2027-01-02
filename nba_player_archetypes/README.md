@@ -3,6 +3,7 @@
 Finds what kinds of NBA players exist, without being told, and describes every player-season
 from 2020-21 to 2025-26 as a blend of those kinds. It compares playing style only, as rates and
 shares: starting status and season totals are kept out. Open `reports/player_archetypes_report.html` first.
+For these findings together with the synergy results, open `../nba_synergy/reports/full_findings_report.html`.
 
 ## Findings
 

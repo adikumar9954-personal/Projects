@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>NBA archetypes and two-player synergy: all findings</title><style>
+:root{color-scheme:light;--page:#fff;--ink:#191919;--mute:#666;--line:#e2e2e2;--soft:#f6f6f6;--one:#257de0;--two:#f47230}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--ink:#efefef;--mute:#9c9c9c;--line:#383838;--soft:#242424;--one:#338ced;--two:#e76624}}
+*{box-sizing:border-box}body{background:var(--page);color:var(--ink);font:16px/1.55 system-ui,sans-serif;margin:0}
+main{max-width:860px;margin:0 auto;padding:36px 16px 80px}h1{font-size:28px;line-height:1.25;margin:0 0 12px}
+h2{font-size:22px;line-height:1.3;margin:60px 0 8px;scroll-margin-top:12px}h3{font-size:17px;margin:30px 0 4px}p{margin:8px 0 12px;max-width:70ch;overflow-wrap:anywhere}a{color:var(--one)}
+.quiet{color:var(--mute);font-size:14px}ol,ul{padding-left:22px}li{margin:8px 0;max-width:70ch}
+.scroll{overflow-x:auto;margin:12px 0;position:relative}table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:8px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500;vertical-align:bottom}
+.number{text-align:right;font-variant-numeric:tabular-nums}td.number{white-space:nowrap}
+.contents{columns:2;column-gap:32px;margin:20px 0;padding:0;list-style:none;font-size:15px}.contents li{margin:0 0 6px;break-inside:avoid}
+pre{background:var(--soft);padding:14px 16px;border-radius:6px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:12px 0}
+figure{margin:18px 0 8px}figcaption{color:var(--mute);font-size:14px;margin-top:6px;max-width:75ch}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}svg text.quiet{fill:var(--mute);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.bar{display:grid;grid-template-columns:270px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:6px 0}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:14px;background:var(--one);border-radius:0 4px 4px 0;min-width:1px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;margin:14px 0 6px;font-size:14px}.controls label{display:flex;flex-direction:column;gap:3px;color:var(--mute)}
+select,input,button{font:inherit;font-size:15px;padding:7px 9px;background:var(--page);color:var(--ink);border:1px solid var(--mute);border-radius:6px;max-width:100%}button{cursor:pointer}
+input[type=number]{width:110px}.margin{color:var(--mute);font-size:12px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);font-size:13px;padding:5px 9px;border-radius:5px;display:none;max-width:260px;z-index:2}
+@media(max-width:600px){.contents{columns:1}th,td{padding:7px 5px}.bar{grid-template-columns:150px 1fr 40px}h1{font-size:25px}.wide{display:none}}
+@media print{.controls,#tip,button{display:none}}
+</style></head><body><main>
+<h1>Two shot creators cost each other points. No other pairing of player types reliably does.</h1>
+<p>This page brings together everything the project found about NBA player archetypes and two-player synergy. It covers 2.83 million possessions, 2014-15 to 2025-26.</p>
+<ul>
+<li><b>Nine archetypes describe how players play.</b> They come only from how far apart players are in style. Most players are a mix of about [[how_many]].</li>
+<li><b>Archetypal synergy exists, but only as one overlap.</b> Two pure shot creators cost [[creator_effect]] ± [[creator_margin]] points per 100 possessions compared with pairing them with other roles. It was predicted on recent seasons, then confirmed on older ones nobody had looked at.</li>
+<li><b>For real duos it is smaller.</b> Real players are mixes, so the most overlapping duos lose about [[most_lost]] points. Who the two players are matters far more than how they fit.</li>
+<li><b>Nothing else held up:</b> not two spot-up shooters, not better shooters beside a creator, not any defensive pairing.</li>
+<li><b>One duo’s own chemistry can’t be measured yet.</b> Only [[clearly_not_zero]] of the [[main_duos]] main duos clearly differ from the sum of their two players, and all [[clearly_not_zero]] are pairs of shot creators, as predicted from their roles.</li>
+</ul>
+<p class="quiet">± is a 95% margin everywhere on this page. Plus is always good, on defense too.</p>
+<ul class="contents">
+<li><a href="#archetypes">1. The nine archetypes</a></li><li><a href="#overlap">2. Do archetypes create synergy?</a></li><li><a href="#dropped">3. What did not hold up</a></li><li><a href="#ratings">4. How good players and duos are now</a></li>
+<li><a href="#players">5. Look up a player</a></li><li><a href="#duos">6. Look up a duo</a></li><li><a href="#method">7. The models and their assumptions</a></li><li><a href="#mistakes">8. What we got wrong and fixed</a></li><li><a href="#limits">9. Limits</a></li></ul>
+
+<h2 id="archetypes">1. The nine archetypes are corners players lean toward</h2>
+<p>An archetype says what a player does, never how well. Nobody decided beforehand what the types should be.</p>
+<ol>
+<li><b>Describe every player-season</b> ([[player_seasons]] of them, 2020-21 to 2025-26) by [[measures]] rates: which shots from where, passes, rebounds, turnovers, fouls, steals, blocks, and whom they guard. Makes, points, minutes and starting are left out.</li>
+<li><b>Measure the distance between every two players.</b> A measure counts for more when it is steady for the same player but differs between players. If two typical players are 1.0 apart, one player’s odd and even games are [[odd_even]] apart.</li>
+<li><b>Find the corners:</b> nine extreme styles such that every player can be written as a mix of them, as closely as possible. This is archetypal analysis, and it sees only the distances.</li>
+<li><b>Name them,</b> by hand and last. The names feed nothing.</li>
+</ol>
+[[archetype_table]]
+<p class="quiet">“Players mostly this” counts different players who were more than half this type in some season. “Came back in reruns” is how often a nearly identical type appeared in 24 reruns that left out 30% of the players.</p>
+<ul>
+<li><b>Most types are firm; one is not.</b> Only 3 players were ever mostly a “driving forward who draws fouls”, chiefly Zion Williamson. Treat it as an ingredient.</li>
+<li><b>There are no gaps between types.</b> [[mostly_one]] of player-seasons are more than half one type. The nine together account for [[described]] of the differences between players.</li>
+<li><b>Nine is a judgement call.</b> Reruns with redrawn players picked nine about half the time, and seven or ten about a quarter each.</li>
+<li><b>Styles move slowly.</b> About [[changes]] of a typical player’s mix changes from one season to the next.</li>
+</ul>
+<h3>What separates them</h3>
+<p>Shots and whom a player guards make up most of the distance. The first split is big men against everyone else. The next separates players who create their own shots, and the third separates spot-up shooters from perimeter defenders.</p>
+<figure><div id="distance"></div><figcaption>Share of the distance between two typical players. Whom they guard is described by 19 measures that largely repeat each other. Collapsed into three, it gets [[collapsed_guard]] instead of [[guard_share]], and all nine archetypes still come back.</figcaption></figure>
+<h3>Four broad roles, for questions about pairs</h3>
+<p>Nine types make 45 kinds of duo, too many to test. Running the same method with fewer corners gives four roles, the most that come back the same when the players are redrawn. Nobody grouped the nine by hand.</p>
+[[role_table]]
+<h3>How well players do it is a separate question</h3>
+<p>Accuracy barely affects which players are alike: adding makes and misses finds the same nine. So shooting is rated beside the archetype, as a three-year average pulled toward the league by how much of it is luck.</p>
+[[rating_table]]
+<p>Defending three-point shots is left out. It explains under 1% of next season, so it is nearly all luck.</p>
+
+<h2 id="overlap">2. Archetypal synergy: two shot creators overlap</h2>
+<p>For two teammates, overlap in a role is one player’s share of it times the other’s. Two pure shot creators overlap by 1; a 60% and a 50% creator by 0.30. The model asks how many points go with that overlap after counting what all ten players on the floor are worth.</p>
+<p>Recent seasons had been explored many times, so they could not prove anything. The predictions and pass rules were saved first. Only then were the 2014-15 to 2019-20 results opened, once.</p>
+<figure><div class="legend"><span><i style="background:var(--one)"></i>Learned, 2020-21 to 2025-26</span><span><i style="background:var(--two)"></i>Tested, 2014-15 to 2019-20</span></div><div id="test"></div>
+<figcaption>Points per 100 possessions for two players who are 100% the same role, compared with two players in different roles. Lines are 95% ranges. This is the test exactly as it was run.</figcaption></figure>
+<ul>
+<li><b>Shot creators: confirmed.</b> Predicted [[creator_learned]], found [[creator_tested]].</li>
+<li><b>Spot-up shooters: not confirmed.</b> Predicted [[spot_learned]], found [[spot_tested]].</li>
+<li><b>Perimeter defenders and big men:</b> nothing clear in either period, and nothing was predicted.</li>
+<li><b>All four together:</b> [[whole_share]] of the predicted pattern showed up (95% range [[whole_low]] to [[whole_high]]).</li>
+</ul>
+<h3>The size depends somewhat on how single players are rated</h3>
+<p>The test started every player at league average, yet players with little playing time are clearly worse. Starting them from their playing time predicts unseen games better and makes the overlap smaller. That repair came after the test, so it is not a second confirmation. Across all four versions the cost is [[version_low]] to [[version_high]].</p>
+[[version_table]]
+<p class="quiet">Points per 100 possessions for two pure shot creators. This table estimates all four roles at once. The [[creator_effect]] used elsewhere keeps only the role that held up.</p>
+<figure><div id="seasons"></div><figcaption>Two pure shot creators, season by season, with players starting from their playing time. It is negative in all twelve, but one season alone is too noisy to mean much. Lines are 95% ranges.</figcaption></figure>
+<h3>Why: a second creator helps teammates less than the first did</h3>
+<p>There is one ball. Two creators take fewer shots together than they would apart, at about the same accuracy. Their teammates take those shots instead. Teammates do shoot better beside a creator, but two creators do not help them as much as the sum of the two would suggest. That is where most of the points go missing.</p>
+[[reason_table]]
+<p class="quiet">Per 100 possessions. Shot-making is measured against what the league scores on the same kind of shot from the same distance. That shots go in less often was predicted and confirmed. Whose shots they are was found afterwards, by looking, so it is less certain.</p>
+<h3>It is not simply that two good players don’t add up</h3>
+<p>On recent seasons the overlap is [[recent_effect]]. It is [[talent]] when the product of the two players’ own values is also counted, and [[situation]] when only possessions at the same score and time of the game are compared.</p>
+<h3>What it means for real duos</h3>
+<p>The five main duos that fall furthest below the sum of their players are all pairs of creators. Each pair still rates above average, but with margins of about ±[[duo_margin]] not all of them clearly.</p>
+[[overlap_table]]
+<p class="quiet">Each difference has a margin of about ±[[difference_margin]].</p>
+
+<h2 id="dropped">3. What did not hold up</h2>
+<ul>
+<li><b>Combinations of the nine archetypes.</b> Seven of 45 looked real on recent seasons, including good fits such as a spot-up shooter beside a lead guard. That was too many questions for the data, and only the shot-creator part survived the later test.</li>
+<li><b>Which different roles suit each other.</b> A faint pattern in recent seasons did not show up in the older ones.</li>
+<li><b>Defensive synergy.</b> No version found any. Our data shows whom a player guards but not screens, switches or help, so this is “not found”, not “does not exist”.</li>
+<li><b>Hand-picked skills.</b> The first version scored ten skills per player. It pointed at the same overlap of ball handlers, but the skills were our choice, so the archetypes replaced it.</li>
+<li><b>The 2026-27 season.</b> Too few games so far to settle anything.</li>
+<li><b>Better shooters beside creators.</b> Good shooters are valuable, but there is no sign they help a creator more than they help anyone. Four questions went through the same clean process and none stood out.</li>
+</ul>
+[[beside_table]]
+<p class="quiet">Points per 100 possessions, with players starting from their playing time. The finisher row leans slightly negative, but not enough once you allow for having asked four questions.</p>
+
+<h2 id="ratings">4. How good players and duos are now</h2>
+<p>These are current ratings, in points per 100 possessions against the average player on the floor. There are no season ratings, because a season is only how the calendar is cut. We rated players from earlier games in many ways and predicted the next quarter of a season, 28 times. Letting old games fade beat every fixed window: a gain of [[fading_gain]] against [[season_gain]] for the last season’s worth of games.</p>
+<figure><div id="windows"></div><figcaption>How much better the next games are predicted than with no information about the players (gain in log-likelihood). Halving after 1.25 to 2 seasons does about equally well.</figcaption></figure>
+<h3>No window makes ratings settle</h3>
+<p>More games mean less luck, but older games describe an older player. Even three full seasons are only about 72% signal.</p>
+[[signal_table]]
+<h3>Duos</h3>
+<pre>combined rating = A’s rating + B’s rating + predicted difference + what the two did beyond that</pre>
+<ul>
+<li><b>Predicted difference</b> comes only from the overlap: [[creator_signed]] × (A’s creator share − [[average_creation]]) × (B’s creator share − [[average_creation]]), where [[average_creation]] is the average on the floor. Two players far below average therefore get a small plus.</li>
+<li><b>Beyond that</b> is the duo’s own effect. It is pulled hard toward zero and is typically only ±[[typical_beyond]] points. It would take about 33,000 possessions together to be even half signal, and since 2014 only Curry and Green have that many.</li>
+<li><b>Gaps between duos mostly hold up.</b> In quarters the model had not seen, [[shows_up]] (± [[shows_up_margin]]) of a predicted gap showed up, and [[inside]] of results fell inside the 95% margin. Hardly pulling the duos at all leaves only [[hardly_pulled]].</li>
+<li><b>The ratings are imprecise.</b> A typical margin is ±[[duo_margin]] points, and [[clearly_better]] of duos are clearly better than two average players. Don’t read much into small gaps in the ranking.</li>
+</ul>
+
+<h2 id="players">5. Look up a player</h2>
+<p>The [[players_listed]] players with enough playing time in 2025-26 for a reliable mix. The rating is current; the mix is their 2025-26 season. Choose an archetype under “Order” to see who is most like it.</p>
+<div class="controls" id="player-controls"></div><p class="quiet" id="player-count"></p><div class="scroll"><table id="player-list"></table></div><button id="player-more">Show more</button>
+
+<h2 id="duos">6. Look up a duo</h2>
+<p>The [[main_duos]] main duos: at least 750 minutes together since 2020-21, and at least 100 of them in 2025-26. “Difference” is the combined rating minus the sum of their own ratings. “Predicted” is the part that comes from their roles alone. Every number is rounded on its own, so sums can be 0.1 off.</p>
+<div class="controls" id="duo-controls"></div><p class="quiet" id="duo-count"></p><div class="scroll"><table id="duo-list"></table></div><button id="duo-more">Show more</button>
+
+<h2 id="method">7. The models and their assumptions</h2>
+<h3>Overlap</h3>
+<pre>points per 100 possessions
+  = season + home side + score margin
+  + value of 5 players on offense + value of 5 players on defense
+  + Σ over four roles of  overlap effect × Σ over 10 pairs (share of A × share of B)
+  + noise</pre>
+<ul>
+<li><b>Player values are pulled</b> (ridge regression, or a normal prior) toward what is usual for their playing time. Without that, teammates who always play together can’t be told apart.</li>
+<li><b>Overlap effects are not pulled,</b> so they are not biased toward zero by design. Lineup sums also carry each player’s own mix, so that a role’s general value is not mistaken for overlap.</li>
+<li><b>Margins treat possessions as independent</b> once everything above is counted. Leaving out whole groups of games instead gives ±[[games_margin_recent]] rather than ±[[margin_recent]] for shot creators on recent seasons, and ±[[games_margin_older]] rather than ±[[margin_older]] on older ones. The overlap stays clearly below zero either way.</li>
+</ul>
+<h3>Current ratings</h3>
+<p>The same kind of model in one weighted fit of all games since 2020-21, where a game’s weight halves every 1.5 seasons. Players and duos are estimated together and pulled by the same rule. The overlap is fixed at [[creator_signed]]. How strongly to pull was chosen by predicting unseen quarters.</p>
+<h3>What you have to believe</h3>
+<ul>
+<li><b>Contributions add up</b> apart from the overlap. This is the largest assumption, and the overlap is the one exception we could confirm.</li>
+<li><b>Lineups are as good as random</b> once players, score, home court and season are counted. Coaches choose lineups, so the results show what tends to happen, not what would happen if any two players were paired.</li>
+<li><b>Playing time is a fair starting point.</b> It is partly a result of playing well, so the first row of the version table may correct too much.</li>
+<li><b>Only same against different roles can be measured.</b> Shares add up to 100%, so the data cannot say whether a role suits everybody.</li>
+</ul>
+
+<h2 id="mistakes">8. What we got wrong and fixed</h2>
+<ul>
+<li><b>Archetypes that reflected who starts.</b> The first version found eight, partly because opening tip-offs mark the starting big man. Tip-offs and anything that grows with minutes were removed.</li>
+<li><b>Too many questions of the same seasons.</b> That is how two spot-up shooters came to look like a finding. It is why the clean test exists.</li>
+<li><b>Starting everyone at league average.</b> It made the overlap look about a third larger than it does with playing time counted.</li>
+<li><b>Comparing a pulled sum with a raw combined rating.</b> Players’ own ratings were pulled toward average and the duo’s was not, so Wembanyama’s teammates all looked terrible beside him. Both now come from one fit.</li>
+<li><b>Ratings by season.</b> An arbitrary cut that also predicted worse.</li>
+</ul>
+
+<h2 id="limits">9. Limits</h2>
+<ul>
+<li><b>Older roles are estimated.</b> Whom players guard is not recorded before 2020-21. On players it had not seen, the estimate recovers [[older_recovery]] of the differences in shot creation, but only [[older_defender]] for perimeter defenders.</li>
+<li><b>How open a shot was, screens, off-ball movement and defensive schemes</b> are not in the data. Playoff games are not included.</li>
+<li><b>Fast-improving players are underrated,</b> because their older games still count for something.</li>
+<li><b>Archetype mixes are still by season.</b> Whether they should fade like the ratings has not been tested.</li>
+<li><b>Duo effects could be larger than we can see.</b> “Not clearly different from zero” is not proof of zero.</li>
+</ul>
+<p class="quiet">More detail is in the repository. Each season’s mixes and more filters: nba_synergy/reports/players_and_duos_report.html. Comparing any two archetypes: nba_player_archetypes/reports/archetype_profiles_report.html. Steps for a single duo: nba_synergy/reports/role_overlap_report.html.</p>
+</main><div id="tip"></div><script>
+const data=__DATA__,byId=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const signed=(v,d=1)=>{const t=Math.abs(v).toFixed(d);return +t===0?t:(v>0?'+':'\u2212')+t},share=v=>Math.round(100*v)+'%',low=s=>s[0].toLowerCase()+s.slice(1),plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const tip=byId('tip');function hover(e,text){e.addEventListener('pointermove',v=>{tip.textContent=text;tip.style.display='block';tip.style.left=Math.max(6,Math.min(v.clientX+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=(v.clientY+16+tip.offsetHeight>innerHeight?v.clientY-tip.offsetHeight-10:v.clientY+16)+'px'});e.addEventListener('pointerleave',()=>tip.style.display='none')}
+function bars(id,rows,show,top){rows.forEach(([name,v])=>{const r=el('div',null,'bar'),b=el('div'),i=el('i');i.style.width=100*v/top+'%';b.append(i);r.append(el('span',name),b,el('span',show(v)));hover(r,`${name}: ${show(v)}`);byId(id).append(r)})}
+bars('distance',data.distance,share,data.distance[0][1]);bars('windows',data.windows,v=>v.toFixed(0),Math.max(...data.windows.map(w=>w[1])));
+const NS='http://www.w3.org/2000/svg',mark=(s,t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;s.append(e);return e};
+function ranges(id,rows,from,to,step){const narrow=innerWidth<600,W=narrow?380:820,left=narrow?132:160,rowHeight=rows[0].points.length>1?46:27,H=rows.length*rowHeight+30,s=document.createElementNS(NS,'svg'),x=v=>left+(W-left-14)*(v-from)/(to-from);
+s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('role','img');s.setAttribute('aria-label',rows.map(r=>r.name+': '+r.points.map(p=>`${p.label} ${signed(p.value)} plus or minus ${p.margin.toFixed(1)}`).join(', ')).join('. '));
+for(let v=from;v<=to;v+=step){mark(s,'line',{x1:x(v),x2:x(v),y1:4,y2:H-24,stroke:v===0?'var(--mute)':'var(--line)'});mark(s,'text',{x:x(v),y:H-6,'text-anchor':'middle',class:'quiet'},signed(v,0))}
+rows.forEach((r,i)=>{const y=4+rowHeight*(i+.5);mark(s,'text',{x:0,y:y+4},r.name);r.points.forEach((p,j)=>{const at=y+(j-(r.points.length-1)/2)*16,g=mark(s,'g',{});mark(g,'rect',{x:left,y:at-8,width:W-left,height:16,fill:'transparent'});mark(g,'line',{x1:x(p.value-p.margin),x2:x(p.value+p.margin),y1:at,y2:at,stroke:p.color,'stroke-width':2});mark(g,'circle',{cx:x(p.value),cy:at,r:5,fill:p.color,stroke:'var(--page)','stroke-width':2});hover(g,`${r.name}, ${p.label}: ${signed(p.value)} \u00b1 ${p.margin.toFixed(1)}`)})});
+byId(id).replaceChildren(s);
+const d=el('details'),t=el('table'),h=el('tr');d.append(el('summary','Show as a table','quiet'));d.style.marginTop='6px';h.append(el('th',''),...rows[0].points.map(p=>el('th',p.label,'number')));t.append(h);rows.forEach(r=>{const q=el('tr');q.append(el('td',r.name),...r.points.map(p=>el('td',`${signed(p.value)} \u00b1 ${p.margin.toFixed(1)}`,'number')));t.append(q)});d.append(t);byId(id).append(d)}
+ranges('test',data.test.map(([name,a,am,b,bm])=>({name,points:[{label:'learned',value:a,margin:am,color:'var(--one)'},{label:'tested',value:b,margin:bm,color:'var(--two)'}]})),-10,4,2);
+ranges('seasons',data.seasons.map(([name,v,m])=>({name,points:[{label:'effect',value:v,margin:m,color:'var(--one)'}]})),-16,6,4);
+const teams=[...new Set([...data.players.map(p=>p[1]),...data.duos.map(d=>d[2])])].sort();
+function control(id,label,kind,options,change){const l=el('label',label),c=el(kind);if(options)options.forEach(([v,n])=>{const o=el('option',n);o.value=v;c.append(o)});c.addEventListener(options?'change':'input',()=>change(c.value));l.append(c);byId(id).append(l);return c}
+function lookup(kind,all,options,order,search,extra,headings,draw){const state={order:options[0][0],team:'',words:[],least:0,shown:15},t=byId(kind+'-list'),more=byId(kind+'-more');
+const show=()=>{const [key,way]=state.order.split(','),list=all.filter(r=>(!state.team||r.team===state.team)&&state.words.every(w=>r.key.includes(w))&&(r.minutes??0)>=state.least).sort((a,b)=>way*(order(a,key)-order(b,key)));
+byId(kind+'-count').textContent=list.length?`Showing ${Math.min(state.shown,list.length)} of ${list.length}.`:'Nothing matches. Try another team or spelling.';const head=el('thead'),row=el('tr'),body=el('tbody');headings.forEach(([n,c])=>row.append(el('th',n,c)));head.append(row);list.slice(0,state.shown).forEach(r=>body.append(draw(r)));t.replaceChildren(head,body);more.hidden=list.length<=state.shown};
+const set=(k,f=v=>v)=>v=>{state[k]=f(v);state.shown=15;show()};control(kind+'-controls','Order','select',options,set('order'));control(kind+'-controls','Team','select',[['','All teams'],...teams.map(t=>[t,t])],set('team'));control(kind+'-controls',search,'input',null,set('words',v=>plain(v).split(/\s+/).filter(Boolean)));
+if(extra){const c=control(kind+'-controls',extra,'input',null,set('least',v=>+v||0));c.type='number';c.step=50;c.placeholder='750'}more.addEventListener('click',()=>{state.shown+=50;show()});show()}
+const row=cells=>{const r=el('tr');cells.forEach(([x,c,m])=>{const d=el('td',x,c);if(m)d.append(el('span',m,'margin'));r.append(d)});return r};
+lookup('player',data.players.map(([name,team,rating,margin,offense,defense,mix])=>({name,team,rating,margin,offense,defense,mix,key:plain(name)})),
+[['rating,-1','Rating: highest first'],['rating,1','Rating: lowest first'],...data.archetypes.map((a,i)=>[i+',-1',a])],(r,k)=>k==='rating'?r.rating:r.mix[k],'Find a player',null,
+[['Player'],['Team'],['Rating','number'],['Offense','number wide'],['Defense','number wide'],['Mix in 2025-26']],
+r=>row([[r.name],[r.team],[signed(r.rating),'number',` \u00b1${r.margin.toFixed(1)}`],[signed(r.offense),'number wide'],[signed(r.defense),'number wide'],[r.mix.map((v,i)=>[v,i]).filter(m=>m[0]>=.095).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`${share(v)} ${low(data.archetypes[i])}`).join(', ')]]));
+lookup('duo',data.duos.map(([a,b,team,minutes,sum,combined,margin,difference,predicted])=>({a,b,team,minutes,sum,combined,margin,difference,predicted,key:plain(a+' '+b)})),
+[['combined','Combined rating'],['difference','Difference'],['predicted','Predicted difference'],['sum','Sum of their own ratings'],['minutes','Minutes together']].flatMap(([k,n])=>[[k+',-1',n+': highest first'],[k+',1',n+': lowest first']]),(r,k)=>r[k],'Find one or both players','Minutes together, at least',
+[['Duo'],['Team','wide'],['Minutes together','number wide'],['Sum of their own ratings','number wide'],['Combined rating','number'],['Difference','number'],['Predicted','number']],
+r=>row([[`${r.a} and ${r.b}`],[r.team,'wide'],[r.minutes.toLocaleString('en-US'),'number wide'],[signed(r.sum),'number wide'],[signed(r.combined),'number',` \u00b1${r.margin.toFixed(1)}`],[signed(r.difference),'number'],[signed(r.predicted),'number']]));
+</script></body></html>

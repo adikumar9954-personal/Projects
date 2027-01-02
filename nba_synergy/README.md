@@ -3,7 +3,11 @@
 Are two players worth more or less together than the sum of the two? Built on 2.83 million possessions,
 2014-15 to 2025-26.
 
-**Start here:** `reports/role_overlap_report.html`
+**Start here:** `reports/full_findings_report.html` brings together everything found here and in
+`../nba_player_archetypes`, with the methods, assumptions, corrections and limits. Rebuild it with
+`python output/full_findings_report.py` after any result changes.
+
+**To take one duo apart step by step:** `reports/role_overlap_report.html`
 
 **To look up players and duos:** `reports/players_and_duos_report.html` lists every player's archetype percentages by season,
 with a page per archetype, and the main duos.
@@ -99,7 +103,8 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 
 | File in `reports/` | Contents |
 |---|---|
-| `role_overlap_report.html` | the readable report |
+| `full_findings_report.html` | everything on one page |
+| `role_overlap_report.html` | the synergy finding, with the steps for any duo |
 | `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
 | `role_overlap_revised.json` | the overlaps again with a better starting point for every player |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
