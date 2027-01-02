@@ -52,6 +52,15 @@ seasons. This is a repair, not a second confirmation. Two pure shot creators, wi
 Playing time is partly a result of playing well, so the first row may correct too much. The -4.7 used for duo totals comes
 from the same model with only the shot-creator overlap in it.
 
+### With overlapping defensive measures collapsed
+
+Whom a player guards is described by 19 overlapping measures. `run_role_overlap.py collapsed` repeats everything with roles that
+collapse them into three (`../nba_player_archetypes/export_roles_with_guarding_collapsed.py`). Two pure shot creators cost
+-4.0 +/- 1.3 (95%) instead of -4.7 +/- 1.4, negative in all twelve seasons. The difference is scale: creator shares spread out more,
+so a pure creator is less extreme. Two players each one typical step above usual cost 0.28 against 0.27 points on recent seasons and
+0.21 against 0.22 on older ones. Two spot-up shooters still show nothing clear (-0.5 +/- 1.3). Both periods had been seen before,
+so this is a check and not a new test. The published roles and ratings are unchanged.
+
 ### Why there are no season ratings
 
 A season is only how the calendar is cut. `check_rating_window.py` rates players from earlier games and predicts the next
@@ -107,6 +116,7 @@ Only accuracy is tested. How often somebody shoots threes is part of the roles. 
 | `role_overlap_report.html` | the synergy finding, with the steps for any duo |
 | `role_overlap_predictions.json`, `role_overlap_clean_test.json` | what was predicted, and what was found |
 | `role_overlap_revised.json` | the overlaps again with a better starting point for every player |
+| `role_overlap_guarding_collapsed.json` | the overlaps again with overlapping defensive measures collapsed |
 | `role_overlap_checks.json`, `role_overlap_reasons.json` | other explanations; which shots and whose |
 | `players_and_duos_report.html` | sortable lists: every player's archetype percentages, and the main duos |
 | `duo_ratings.csv`, `duo_ratings_checks.json` | 2,675 duos with 100+ minutes together in 2025-26: minutes, both ratings, the combined rating with its margin, the difference and the predicted difference; how well they hold up. Both reports start from the 789 with 750+ minutes since 2020-21 |

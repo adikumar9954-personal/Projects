@@ -20,14 +20,15 @@ from sklearn.kernel_ridge import KernelRidge
 from data.basic_style_measures import basic_style_measures, season_basic_measures
 
 ROLE_FILE = Path(__file__).resolve().parents[2] / "nba_player_archetypes" / "reports" / "player_broad_roles.csv"
+COLLAPSED_ROLE_FILE = ROLE_FILE.with_name("player_broad_roles_guarding_collapsed.csv")     # see run_role_overlap.py collapsed
 ROLES = ["Shot creator", "Spot-up shooter", "Perimeter defender", "Big man"]
 SMOOTHNESS = dict(kernel="rbf", alpha=.1, gamma=.005)
 PLAYER_GROUPS = 8
 
 
-def load_roles() -> pd.DataFrame:
+def load_roles(file=ROLE_FILE) -> pd.DataFrame:
     """Measured role mixes, indexed by (season, player_id)."""
-    table = pd.read_csv(ROLE_FILE)
+    table = pd.read_csv(file)
     table = table[table.used_to_find_archetypes]
     return table.assign(season=table.season.str[:4].astype(int)).set_index(["season", "player_id"])[ROLES]
 

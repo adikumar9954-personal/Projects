@@ -203,6 +203,7 @@ definitions and every setting are in `config.py`.
 | `player_archetype_blends.csv` | one row per player-season; `blend_uncertainty` is the share of the blend that typically changes when games are redrawn |
 | `archetype_descriptions.csv` | evidence and closest players |
 | `player_broad_roles.csv`, `broad_role_descriptions.csv` | the four broad roles, in the same layout |
+| `player_broad_roles_guarding_collapsed.csv` | the four roles with the 19 guarding measures collapsed into three (`export_roles_with_guarding_collapsed.py`); only a check |
 | `nearest_players.csv` | ten closest other players, each at his closest season |
 | `player_results_ratings.csv` | five three-year ratings per player-season, each with its likely range and attempts |
 | `player_results_by_season.csv` | single-season attempts and makes above expected behind the ratings |

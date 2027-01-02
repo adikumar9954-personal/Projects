@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from data.build_possessions import PARTS
+from models.earlier_season_roles import COLLAPSED_ROLE_FILE, load_roles
 from models.pair_synergy_model import DEFENSE_COLUMNS, OFFENSE_COLUMNS, PlayerEffectsModel
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, estimates_with_covariance, joint_test, playing_time_scale,
                                  slope_on_prediction, survives_holm)
@@ -112,3 +113,11 @@ def test_the_slope_on_playing_time_is_found_and_added_to_the_controls():
     slopes, _ = estimates_with_covariance(overlap["average"].equations(
         model.factorise()[0], terms=np.column_stack([scale[rows].sum(1) for rows in model.lineup_rows])))
     assert abs(slopes[0] - 2) < .3 and abs(slopes[1]) < .3
+
+
+def test_roles_with_guarding_collapsed_cover_the_same_players():
+    """Otherwise a changed overlap could come from different players instead of different mixes."""
+    published, collapsed = load_roles(), load_roles(COLLAPSED_ROLE_FILE)
+    assert published.index.equals(collapsed.index)
+    assert np.allclose(collapsed.sum(axis=1), 1, atol=.001)
+    assert all(published[role].corr(collapsed[role]) == collapsed.corrwith(published[role]).max() for role in ROLES)

@@ -58,6 +58,7 @@ def main():
     shooting = read("results_ratings_checks.json", ARCHETYPES / "reports")["checks"]
     test, revised, checks = read("role_overlap_clean_test.json"), read("role_overlap_revised.json"), read("role_overlap_checks.json")
     reasons, beside = read("role_overlap_reasons.json"), read("ratings_beside_roles_revised.json")
+    collapsed = read("role_overlap_guarding_collapsed.json")
     windows, duo_checks = read("rating_window_check.json"), read("duo_ratings_checks.json")
     players, duos = pd.read_csv(REPORTS / "player_ratings.csv"), pd.read_csv(REPORTS / "duo_ratings.csv")
     roles = pd.read_csv(ARCHETYPES / "reports" / "broad_role_descriptions.csv")
@@ -116,6 +117,13 @@ def main():
     learned = {r["role"]: (r["predicted"], r["found"]) for r in test["roles"]}
     typical = duo_checks["difference"]
 
+    assert all(v["effects"][0] < 0 for p in (OLDER, RECENT) for v in collapsed[p]["by_season"].values())
+
+    def typical_cost(period, version):
+        """Points for two players who are each one typical step more of a shot creator than usual."""
+        effect = (collapsed[period] if version == "collapsed" else revised)["shot_creators_only"]
+        return abs(effect[0] if version == "collapsed" else effect[period][0]) * collapsed[period]["typical_difference_in_shot_creation"][version] ** 2
+
     clear = main_duos[main_duos.difference.abs() > MARGIN * main_duos.difference_error]
     assert len(clear) == typical["clearly_not_zero"] and clear[["shot_creator_a", "shot_creator_b"]].min().min() > .5
 
@@ -140,6 +148,10 @@ def main():
         "talent": plus(talent), "situation": plus(situation), "recent_effect": plus(creator[RECENT]["starting from playing time"]["effects"][0]),
         **{f"{name}_{period}": f"{MARGIN * value:.1f}" for period, key in (("recent", RECENT), ("older", OLDER)) for name, value in (
             ("games_margin", revised[key]["margins_from_left_out_games"][0]), ("margin", creator[key]["starting from playing time"]["standard_errors"][0]))},
+        "collapsed_effect": with_margin(*collapsed["shot_creators_only_both_periods"]), "published_effect": with_margin(effect, error),
+        "collapsed_spot": with_margin(*(collapsed["both_periods"]["starting from playing time"][k][1] for k in ("effects", "standard_errors"))),
+        **{f"{version}_cost_{name}": f"{typical_cost(period, version):.2f}" for version in ("published", "collapsed")
+           for name, period in (("recent", RECENT), ("older", OLDER))},
         "older_recovery": percent(checks["estimated_roles"]["recovery"]["Shot creator"]),
         "older_defender": percent(checks["estimated_roles"]["recovery"]["Perimeter defender"]),
         "rating_table": table(("Rating", "Attempts until it is half signal", "Next season\u2019s differences explained"), rating_rows),

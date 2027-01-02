@@ -3,6 +3,7 @@
     python run_role_overlap.py learn     2020-21 to 2025-26: estimate the overlaps and write the predictions
     python run_role_overlap.py test      2014-15 to 2019-20: check the predictions, once
     python run_role_overlap.py revise    both periods again with a better starting point for every player
+    python run_role_overlap.py collapsed both periods with roles that count whom players guard only once
     python run_role_overlap.py why       both periods: which shots stop going in, and whose?
     python run_role_overlap.py duos      what today's players and duos are worth, older games counting less
 
@@ -33,7 +34,7 @@ from data.minutes_together import minutes_together
 from models import role_overlap_checks as checks
 from models.current_ratings import (DUO_SDS, PLAYER_SDS, QUARTERS, SEASONS_UNTIL_HALF, CurrentRatings, QuarterlyResults, compare_with_seen,
                                     next_quarters, shared_possessions)
-from models.earlier_season_roles import ROLES, estimate_roles, load_roles, recovery, style_measures
+from models.earlier_season_roles import COLLAPSED_ROLE_FILE, ROLES, estimate_roles, load_roles, recovery, style_measures
 from models.role_overlap import (GAME_GROUPS, RoleOverlap, align_roles, build_player_model, estimates_with_covariance,
                                  joint_test, list_player_seasons, playing_time_scale, slope_on_prediction)
 from models.pair_synergy_model import PLAYER_EFFECT_SDS, PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME
@@ -91,10 +92,10 @@ def learning_period(revised=False):
     return Period(LEARNING_SEASONS, load_roles(), revised)
 
 
-def measured_estimates(seasons, known_seasons=LEARNING_SEASONS):
+def measured_estimates(seasons, known_seasons=LEARNING_SEASONS, roles=None):
     """Roles estimated from basic style measures, never from a player's own known roles."""
     known, target = style_measures(known_seasons), style_measures(seasons)
-    return estimate_roles(target, known, load_roles(), leave_player_out=True)[target.measured]
+    return estimate_roles(target, known, load_roles() if roles is None else roles, leave_player_out=True)[target.measured]
 
 
 def write(path, content):
@@ -172,9 +173,9 @@ def test_period(revised=False):
     return Period(TEST_SEASONS, measured_estimates(TEST_SEASONS), revised)
 
 
-def _revised_period(build) -> dict:
-    period = build(revised=True)
-    model, factor, playing_time = period.overlap.player_model, period.factor, playing_time_scale(period.player_seasons.possessions)
+def _versions(period) -> dict:
+    """The four overlaps for every way of setting where a player's rating starts. `period` is a revised one."""
+    model, factor = period.overlap.player_model, period.factor
 
     def effects(overlap, factor):
         found, covariance = estimates_with_covariance(overlap.equations(factor))
@@ -190,6 +191,13 @@ def _revised_period(build) -> dict:
     model.player_effect_sds = tuple(10 * sd for sd in PLAYER_EFFECT_SDS)
     versions["players hardly pulled toward any start"] = effects(league_average, model.factorise()[0])
     model.player_effect_sds = PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME
+    return versions
+
+
+def _revised_period(build) -> dict:
+    period = build(revised=True)
+    model, factor, playing_time = period.overlap.player_model, period.factor, playing_time_scale(period.player_seasons.possessions)
+    versions, league_average = _versions(period), RoleOverlap(model, period.shares, period.known)
     slopes, slope_covariance = estimates_with_covariance(league_average.equations(
         factor, terms=np.column_stack([checks.on_floor(model, playing_time), league_average.overlap])))
     left_out = np.array([checks.effects_without_game_group(period.overlap, group)[0] for group in range(GAME_GROUPS)])
@@ -203,15 +211,65 @@ def _revised_period(build) -> dict:
                                                                     PLAYER_EFFECT_SDS_BESIDE_PLAYING_TIME)}
 
 
-def revise():
-    """Made after the clean test, so it is a correction and not a second confirmation."""
-    recent, older = Parallel(WORKERS)(delayed(_revised_period)(build) for build in (learning_period, test_period))
+def _both_periods(recent, older) -> dict:
+    """Each version's two estimates, averaged by how precise they are."""
     both = {}
-    for name in recent["versions"]:
-        a, b = recent["versions"][name], older["versions"][name]
+    for name in recent:
+        a, b = recent[name], older[name]
         weight = np.array([a["standard_errors"], b["standard_errors"]]) ** -2.0
         both[name] = {"effects": ((np.array([a["effects"], b["effects"]]) * weight).sum(0) / weight.sum(0)).tolist(),
                       "standard_errors": (weight.sum(0) ** -.5).tolist()}
+    return both
+
+
+def _collapsed_period(build, older) -> dict:
+    """Everything `revise` estimates for the overlaps, with the other roles, and how far each estimate moved."""
+    period, roles = build(revised=True), load_roles(COLLAPSED_ROLE_FILE)
+    published_mixes = measured_estimates(period.seasons) if older else load_roles()
+    published, published_versions = period.overlap, _versions(period)
+    mixes, result = measured_estimates(period.seasons, roles=roles), {}
+    if not older:
+        result["recovery"], mixes = recovery(mixes, roles), roles
+    # Shares can spread more or less than before, which alone rescales "two pure creators". These allow a fair comparison.
+    result["typical_difference_in_shot_creation"] = {"published": float(published_mixes[ROLES[0]].std()), "collapsed": float(mixes[ROLES[0]].std())}
+    shares, known = align_roles(period.player_seasons, mixes)
+    assert (known == period.known).all()                     # the same players in both, so only their mixes differ
+    period.shares = shares
+    period.overlap = RoleOverlap(published.player_model, shares, known, published.starting_point)
+    result["versions"], result["published_versions"] = _versions(period), published_versions
+    result["shot_creators_only"] = checks.creator_overlap_alone(period.overlap, period.factor)
+    result["by_season"] = checks.effects_by_season(period.overlap, period.seasons)
+
+    def without(group):
+        kept = published.player_model.lineups.game_group.values != group
+        factor, _ = published.player_model.factorise(kept)
+        return [estimates_with_covariance(overlap.equations(factor, lineup_mask=kept))[0] for overlap in (period.overlap, published)]
+
+    left_out = np.array([without(group) for group in range(GAME_GROUPS)])
+    result["margins_from_left_out_games"] = checks.margins_from_left_out_games(left_out[:, 0]).tolist()
+    result["moved_by"] = (np.array(result["versions"]["starting from playing time"]["effects"])
+                          - published_versions["starting from playing time"]["effects"]).tolist()
+    result["moved_by_standard_errors"] = checks.margins_from_left_out_games(left_out[:, 0] - left_out[:, 1]).tolist()
+    return result
+
+
+def collapsed():
+    """Does the overlap depend on whom players guard being described by 19 overlapping measures? Collapsing them into three
+    changes the roles (../nba_player_archetypes/export_roles_with_guarding_collapsed.py); everything after that is the same.
+    Both periods have been seen before, so this is a check and not a new test."""
+    recent, older = Parallel(WORKERS)(delayed(_collapsed_period)(build, old) for build, old in ((learning_period, False), (test_period, True)))
+    alone = np.array([recent["shot_creators_only"], older["shot_creators_only"]])
+    weight = alone[:, 1] ** -2.0
+    write(REPORTS_FOLDER / "role_overlap_guarding_collapsed.json", {
+        "roles": list(ROLES), "2020-21 to 2025-26": recent, "2014-15 to 2019-20": older,
+        "both_periods": _both_periods(recent["versions"], older["versions"]),
+        "shot_creators_only_both_periods": [float(alone[:, 0] @ weight / weight.sum()), float(weight.sum() ** -.5)]})
+
+
+def revise():
+    """Made after the clean test, so it is a correction and not a second confirmation."""
+    recent, older = Parallel(WORKERS)(delayed(_revised_period)(build) for build in (learning_period, test_period))
+    both = _both_periods(recent["versions"], older["versions"])
     # With only the overlap that passed the test in the model. This is the size the duo ratings use.
     alone = np.array([recent.pop("shot_creators_only"), older.pop("shot_creators_only")])
     weight = alone[:, 1] ** -2.0
@@ -295,4 +353,4 @@ def duos():
 
 
 if __name__ == "__main__":
-    {"learn": learn, "test": test, "revise": revise, "why": why, "duos": duos}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()
+    {"learn": learn, "test": test, "revise": revise, "collapsed": collapsed, "why": why, "duos": duos}[sys.argv[1] if len(sys.argv) > 1 else "learn"]()

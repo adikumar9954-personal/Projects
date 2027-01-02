@@ -86,6 +86,10 @@ input[type=number]{width:110px}.margin{color:var(--mute);font-size:12px}
 <p class="quiet">Per 100 possessions. Shot-making is measured against what the league scores on the same kind of shot from the same distance. That shots go in less often was predicted and confirmed. Whose shots they are was found afterwards, by looking, so it is less certain.</p>
 <h3>It is not simply that two good players don’t add up</h3>
 <p>On recent seasons the overlap is [[recent_effect]]. It is [[talent]] when the product of the two players’ own values is also counted, and [[situation]] when only possessions at the same score and time of the game are compared.</p>
+<h3>It does not depend on how defense is counted</h3>
+<p>Whom a player guards is described by 19 overlapping measures. We collapsed them into three, found the four roles again and reran everything after that. Two pure shot creators then cost [[collapsed_effect]] instead of [[published_effect]], and it is again negative in all twelve seasons.</p>
+<p>The smaller number is a change of scale, not a weaker effect. With the measures collapsed, shot-creator shares spread out more, so being 100% creator is less extreme. Two players who are each one typical step more of a creator than usual cost practically the same either way: [[published_cost_recent]] against [[collapsed_cost_recent]] points on recent seasons, and [[published_cost_older]] against [[collapsed_cost_older]] on older ones. Two spot-up shooters still show nothing clear ([[collapsed_spot]]).</p>
+<p class="quiet">Both periods had been seen before, so this is a check and not a new test. The rest of this page keeps the published roles.</p>
 <h3>What it means for real duos</h3>
 <p>The five main duos that fall furthest below the sum of their players are all pairs of creators. Each pair still rates above average, but with margins of about ±[[duo_margin]] not all of them clearly.</p>
 [[overlap_table]]
@@ -161,7 +165,6 @@ input[type=number]{width:110px}.margin{color:var(--mute);font-size:12px}
 <ul>
 <li><b>Older roles are estimated.</b> Whom players guard is not recorded before 2020-21. On players it had not seen, the estimate recovers [[older_recovery]] of the differences in shot creation, but only [[older_defender]] for perimeter defenders.</li>
 <li><b>How open a shot was, screens, off-ball movement and defensive schemes</b> are not in the data. Playoff games are not included.</li>
-<li><b>The overlap was not rerun with the 19 defensive measures collapsed.</b> The shot creator role itself is nearly identical either way (0.98), so we expect little change.</li>
 <li><b>Fast-improving players are underrated,</b> because their older games still count for something.</li>
 <li><b>Archetype mixes are still by season.</b> Whether they should fade like the ratings has not been tested.</li>
 <li><b>Duo effects could be larger than we can see.</b> “Not clearly different from zero” is not proof of zero.</li>
