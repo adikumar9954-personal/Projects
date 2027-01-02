@@ -1,0 +1,18 @@
+{
+ "games": 477,
+ "games_downloaded": 477,
+ "offensive_possessions": 58334,
+ "share_of_possessions_used": 0.6216723149391479,
+ "patterns": {
+  "archetype + teammate's rating": {
+   "prediction_slope": 0.3164039299477235,
+   "prediction_slope_error": 1.2622956943607269,
+   "spread_of_lineup_predictions": 0.5707530810844598
+  },
+  "rating + teammate's rating": {
+   "prediction_slope": -0.1972980927736605,
+   "prediction_slope_error": 1.9653296138624785,
+   "spread_of_lineup_predictions": 0.3824246666655962
+  }
+ }
+}

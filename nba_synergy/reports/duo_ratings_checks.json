@@ -1,0 +1,62 @@
+{
+ "creator_overlap": [
+  -4.666447488383533,
+  0.7385220229857583
+ ],
+ "average_shot_creator_share": 0.2755800952570715,
+ "players": 582,
+ "duos_listed": 2675,
+ "fewest_minutes_in_2025_26": 100,
+ "main_duos": 789,
+ "fewest_minutes_of_main_duos": 750,
+ "seasons_until_a_game_counts_half": 1.5,
+ "typical_differences": {
+  "players": [
+   2.0,
+   2.2
+  ],
+  "duos": [
+   0.65,
+   0.3
+  ]
+ },
+ "combined_rating": {
+  "typical_95_percent_margin": 5.262765345209443,
+  "clearly_better_than_two_average_players": 0.13688212927756654,
+  "clearly_worse": 0.030418250950570342
+ },
+ "difference": {
+  "typical_size": 0.36689246913809015,
+  "lowest": -1.5490178740494704,
+  "highest": 1.1970120316299397,
+  "typical_95_percent_margin": 1.3855024100527276,
+  "clearly_not_zero": 3,
+  "typical_size_beyond_predicted": 0.1149073061798777,
+  "lowest_predicted": -1.6865949827614648
+ },
+ "next_quarter": {
+  "as used": {
+   "duos": 6806,
+   "share_of_a_gap_that_shows_up": 0.8498816953870687,
+   "standard_error": 0.06173209509755773,
+   "typical_error": 8.821242327244535,
+   "share_inside_95_percent_margin": 0.9263884807522774
+  },
+  "duos hardly pulled": {
+   "duos": 6806,
+   "share_of_a_gap_that_shows_up": 0.5240258324454603,
+   "standard_error": 0.02994469466166524,
+   "typical_error": 10.725997041350652
+  },
+  "no numbers for duos": {
+   "duos": 6806,
+   "share_of_a_gap_that_shows_up": 0.8596187256883175,
+   "standard_error": 0.06113440598705265,
+   "typical_error": 8.825345987472511
+  }
+ },
+ "gained_by_giving_duos_a_number": {
+  "log_likelihood": 4.239148700460646,
+  "standard_error": 2.270226401911007
+ }
+}

@@ -1,0 +1,7 @@
+nba_api
+numpy
+pandas
+scipy
+scikit-learn
+pyarrow
+pytest

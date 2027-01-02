@@ -1,0 +1,57 @@
+side,kind,player,teammate_rating,effect,standard_error,p_value,survives_correction,seasons_with_same_sign,is_finding,best_guess,best_guess_uncertainty
+offense,archetype + teammate's rating,Spot-up three-point shooter,Free throws,0.1374,0.2036,0.5,False,3,False,0.1026,0.1447
+offense,archetype + teammate's rating,Corner shooter who defends scorers,Free throws,0.0258,0.2189,0.906,False,4,False,0.0246,0.1543
+offense,archetype + teammate's rating,Guard who defends playmakers,Free throws,-0.1198,0.2431,0.6221,False,2,False,-0.0817,0.1632
+offense,archetype + teammate's rating,Lob-dunking big man,Free throws,0.3919,0.2994,0.1906,False,4,False,0.1517,0.1826
+offense,archetype + teammate's rating,Pull-up shooting lead guard,Free throws,-0.131,0.2497,0.5998,False,2,False,-0.0595,0.1651
+offense,archetype + teammate's rating,Mid-range shot creator,Free throws,-0.1293,0.2623,0.622,False,3,False,-0.0974,0.171
+offense,archetype + teammate's rating,Three-point shooting big man,Free throws,0.5015,0.3234,0.121,False,4,False,0.1784,0.1927
+offense,archetype + teammate's rating,Driving forward who draws fouls,Free throws,0.082,0.4276,0.848,False,3,False,-0.0035,0.2106
+offense,archetype + teammate's rating,Hook- and jump-shooting big man,Free throws,-0.9225,0.401,0.0214,False,4,False,-0.2784,0.2066
+offense,archetype + teammate's rating,Spot-up three-point shooter,Finishing at the rim,0.1035,0.1594,0.5165,False,3,False,0.0986,0.125
+offense,archetype + teammate's rating,Corner shooter who defends scorers,Finishing at the rim,-0.0033,0.1613,0.9838,False,2,False,-0.0066,0.1285
+offense,archetype + teammate's rating,Guard who defends playmakers,Finishing at the rim,0.2314,0.1784,0.1946,False,2,False,0.1467,0.1383
+offense,archetype + teammate's rating,Lob-dunking big man,Finishing at the rim,0.2048,0.2041,0.3155,False,3,False,0.0768,0.1514
+offense,archetype + teammate's rating,Pull-up shooting lead guard,Finishing at the rim,-0.1423,0.1871,0.4468,False,3,False,-0.0778,0.1415
+offense,archetype + teammate's rating,Mid-range shot creator,Finishing at the rim,-0.5773,0.2063,0.0051,False,5,False,-0.3063,0.1511
+offense,archetype + teammate's rating,Three-point shooting big man,Finishing at the rim,-0.1421,0.2387,0.5517,False,3,False,-0.08,0.1681
+offense,archetype + teammate's rating,Driving forward who draws fouls,Finishing at the rim,0.1624,0.3478,0.6405,False,4,False,0.0391,0.1974
+offense,archetype + teammate's rating,Hook- and jump-shooting big man,Finishing at the rim,0.2343,0.3073,0.4458,False,3,False,0.0753,0.1885
+offense,archetype + teammate's rating,Spot-up three-point shooter,Other two-point shooting,-0.1686,0.1825,0.3556,False,2,False,-0.1204,0.1347
+offense,archetype + teammate's rating,Corner shooter who defends scorers,Other two-point shooting,0.2352,0.1915,0.2194,False,2,False,0.1695,0.1418
+offense,archetype + teammate's rating,Guard who defends playmakers,Other two-point shooting,0.0606,0.2127,0.7756,False,4,False,0.002,0.1512
+offense,archetype + teammate's rating,Lob-dunking big man,Other two-point shooting,-0.3968,0.2468,0.1079,False,4,False,-0.1445,0.1664
+offense,archetype + teammate's rating,Pull-up shooting lead guard,Other two-point shooting,0.1242,0.2141,0.5616,False,2,False,0.0355,0.1516
+offense,archetype + teammate's rating,Mid-range shot creator,Other two-point shooting,0.3036,0.2322,0.191,False,3,False,0.109,0.1603
+offense,archetype + teammate's rating,Three-point shooting big man,Other two-point shooting,-0.3021,0.2996,0.3134,False,3,False,-0.0881,0.1852
+offense,archetype + teammate's rating,Driving forward who draws fouls,Other two-point shooting,-0.0593,0.3664,0.8715,False,3,False,-0.0236,0.1994
+offense,archetype + teammate's rating,Hook- and jump-shooting big man,Other two-point shooting,-0.062,0.3691,0.8666,False,3,False,-0.0223,0.2003
+offense,archetype + teammate's rating,Spot-up three-point shooter,Three-point shooting,0.0836,0.1837,0.649,False,4,False,0.0564,0.1364
+offense,archetype + teammate's rating,Corner shooter who defends scorers,Three-point shooting,0.2798,0.191,0.143,False,3,False,0.1927,0.1427
+offense,archetype + teammate's rating,Guard who defends playmakers,Three-point shooting,-0.2959,0.2087,0.1563,False,3,False,-0.1656,0.1508
+offense,archetype + teammate's rating,Lob-dunking big man,Three-point shooting,0.2361,0.2364,0.318,False,2,False,0.1234,0.1627
+offense,archetype + teammate's rating,Pull-up shooting lead guard,Three-point shooting,-0.1728,0.2203,0.4329,False,3,False,-0.1064,0.1551
+offense,archetype + teammate's rating,Mid-range shot creator,Three-point shooting,-0.1874,0.2195,0.3932,False,2,False,-0.1078,0.1567
+offense,archetype + teammate's rating,Three-point shooting big man,Three-point shooting,0.1518,0.2878,0.5979,False,3,False,0.0434,0.1825
+offense,archetype + teammate's rating,Driving forward who draws fouls,Three-point shooting,-0.2378,0.393,0.5451,False,3,False,-0.0677,0.2051
+offense,archetype + teammate's rating,Hook- and jump-shooting big man,Three-point shooting,0.217,0.3449,0.5293,False,1,False,0.0199,0.1967
+offense,rating + teammate's rating,Free throws,Free throws,0.0122,0.0947,0.8973,False,3,False,-0.0033,0.0436
+offense,rating + teammate's rating,Free throws,Finishing at the rim,0.0755,0.0494,0.1265,False,5,False,0.0345,0.0343
+offense,rating + teammate's rating,Free throws,Other two-point shooting,-0.0505,0.0579,0.3828,False,2,False,-0.0271,0.036
+offense,rating + teammate's rating,Free throws,Three-point shooting,-0.0414,0.0575,0.4722,False,2,False,-0.0148,0.0361
+offense,rating + teammate's rating,Finishing at the rim,Finishing at the rim,0.1045,0.0513,0.0418,False,4,False,0.05,0.0352
+offense,rating + teammate's rating,Finishing at the rim,Other two-point shooting,-0.0351,0.0436,0.4214,False,1,False,-0.0158,0.0308
+offense,rating + teammate's rating,Finishing at the rim,Three-point shooting,0.0326,0.0417,0.4337,False,5,False,0.03,0.0312
+offense,rating + teammate's rating,Other two-point shooting,Other two-point shooting,-0.121,0.0711,0.089,False,4,False,-0.0472,0.0398
+offense,rating + teammate's rating,Other two-point shooting,Three-point shooting,0.0737,0.0495,0.1363,False,3,False,0.0263,0.0338
+offense,rating + teammate's rating,Three-point shooting,Three-point shooting,-0.017,0.069,0.8049,False,3,False,-0.0028,0.0398
+defense,archetype + teammate's rating,Spot-up three-point shooter,Defending two-point shots,-0.051,0.1609,0.7513,False,2,False,-0.0335,0.1282
+defense,archetype + teammate's rating,Corner shooter who defends scorers,Defending two-point shots,0.1276,0.1626,0.4325,False,2,False,0.0805,0.131
+defense,archetype + teammate's rating,Guard who defends playmakers,Defending two-point shots,0.027,0.1846,0.8837,False,2,False,0.0059,0.1423
+defense,archetype + teammate's rating,Lob-dunking big man,Defending two-point shots,0.1744,0.2041,0.393,False,4,False,0.1326,0.1533
+defense,archetype + teammate's rating,Pull-up shooting lead guard,Defending two-point shots,0.2102,0.1863,0.2593,False,4,False,0.1054,0.1431
+defense,archetype + teammate's rating,Mid-range shot creator,Defending two-point shots,-0.3536,0.207,0.0875,False,5,False,-0.2227,0.1541
+defense,archetype + teammate's rating,Three-point shooting big man,Defending two-point shots,-0.0449,0.2592,0.8625,False,3,False,-0.0173,0.1764
+defense,archetype + teammate's rating,Driving forward who draws fouls,Defending two-point shots,0.3379,0.3183,0.2884,False,4,False,0.114,0.1937
+defense,archetype + teammate's rating,Hook- and jump-shooting big man,Defending two-point shots,-0.6246,0.3189,0.0502,False,4,False,-0.2431,0.1939
+defense,rating + teammate's rating,Defending two-point shots,Defending two-point shots,-0.0201,0.0579,0.729,False,3,False,-0.0086,0.0378

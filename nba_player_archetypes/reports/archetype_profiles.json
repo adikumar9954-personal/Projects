@@ -1,0 +1,2422 @@
+{
+ "archetypes": [
+  {
+   "name": "Spot-up three-point shooter",
+   "average_share": 0.19235743570629893,
+   "players_mostly_this": 274,
+   "share_among_clearest": 0.8617325000000001,
+   "different_players_among_clearest": 23,
+   "examples": [
+    {
+     "player": "Caleb Houstan (2023-24)",
+     "share": 0.9953
+    },
+    {
+     "player": "Doug McDermott (2023-24)",
+     "share": 0.9662
+    },
+    {
+     "player": "Wayne Ellington (2021-22)",
+     "share": 0.928
+    },
+    {
+     "player": "Garrison Mathews (2023-24)",
+     "share": 0.9279
+    },
+    {
+     "player": "Duncan Robinson (2021-22)",
+     "share": 0.9227
+    },
+    {
+     "player": "Davis Bertans (2023-24)",
+     "share": 0.8905
+    },
+    {
+     "player": "Sam Hauser (2023-24)",
+     "share": 0.8716
+    },
+    {
+     "player": "Joe Harris (2022-23)",
+     "share": 0.8704
+    }
+   ],
+   "rates": {
+    "Shots": 15.444493586908449,
+    "Shots at the rim": 1.5884248436216593,
+    "Other two-point shots": 1.6857269223478866,
+    "Threes": 12.170341820938903,
+    "Threes off the dribble": 0.13103519883708856,
+    "Own baskets that were assisted": 0.914636485708805,
+    "Assists": 2.601882858406521,
+    "Turnovers": 1.2434447463195806,
+    "Shooting fouls drawn": 0.6154040563593859,
+    "Offensive rebounds": 0.8681367283755608,
+    "Defensive rebounds": 4.593720557154134,
+    "Steals": 1.0605790532453974,
+    "Blocks": 0.41124493901352144
+   },
+   "guards": {
+    "Spot-up three-point shooter": 1.4699340074081357,
+    "Corner shooter who defends scorers": 1.2931571929671961,
+    "Guard who defends playmakers": 0.995752977942152,
+    "Lob-dunking big man": 0.4967898808137345,
+    "Pull-up shooting lead guard": 0.8585935827302607,
+    "Mid-range shot creator": 0.8853734911714388,
+    "Three-point shooting big man": 0.7504794372824561,
+    "Driving forward who draws fouls": 0.9765225749427047,
+    "Hook- and jump-shooting big man": 0.4935796407567944
+   }
+  },
+  {
+   "name": "Corner shooter who defends scorers",
+   "average_share": 0.15723712262392844,
+   "players_mostly_this": 223,
+   "share_among_clearest": 0.8355775,
+   "different_players_among_clearest": 23,
+   "examples": [
+    {
+     "player": "Gary Payton II (2021-22)",
+     "share": 0.9885
+    },
+    {
+     "player": "Matisse Thybulle (2021-22)",
+     "share": 0.983
+    },
+    {
+     "player": "Isaac Okoro (2022-23)",
+     "share": 0.9499
+    },
+    {
+     "player": "Josh Okogie (2020-21)",
+     "share": 0.9333
+    },
+    {
+     "player": "Derrick Jones Jr. (2023-24)",
+     "share": 0.9214
+    },
+    {
+     "player": "Ryan Dunn (2024-25)",
+     "share": 0.917
+    },
+    {
+     "player": "Jordan Walsh (2025-26)",
+     "share": 0.8818
+    },
+    {
+     "player": "Christian Braun (2025-26)",
+     "share": 0.8602
+    }
+   ],
+   "rates": {
+    "Shots": 12.223092812878411,
+    "Shots at the rim": 4.73324310848351,
+    "Other two-point shots": 1.938350309851129,
+    "Threes": 5.551499394543771,
+    "Threes off the dribble": 0.050842020850040096,
+    "Own baskets that were assisted": 0.8006629501280699,
+    "Assists": 2.929339696559584,
+    "Turnovers": 1.6240472968160125,
+    "Shooting fouls drawn": 1.2429660232210271,
+    "Offensive rebounds": 2.3194315834461143,
+    "Defensive rebounds": 4.846137558668878,
+    "Steals": 2.0556163320040937,
+    "Blocks": 1.0930938349154815
+   },
+   "guards": {
+    "Spot-up three-point shooter": 0.9117217108028028,
+    "Corner shooter who defends scorers": 0.7351985935587504,
+    "Guard who defends playmakers": 1.011679158321926,
+    "Lob-dunking big man": 0.5705372416438217,
+    "Pull-up shooting lead guard": 1.6459669028372474,
+    "Mid-range shot creator": 1.386627118797417,
+    "Three-point shooting big man": 0.7257513072354828,
+    "Driving forward who draws fouls": 0.9853224890219406,
+    "Hook- and jump-shooting big man": 0.7157156953902535
+   }
+  },
+  {
+   "name": "Guard who defends playmakers",
+   "average_share": 0.14437144986954903,
+   "players_mostly_this": 268,
+   "share_among_clearest": 0.8445674999999999,
+   "different_players_among_clearest": 25,
+   "examples": [
+    {
+     "player": "Jevon Carter (2022-23)",
+     "share": 0.9789
+    },
+    {
+     "player": "Elfrid Payton (2020-21)",
+     "share": 0.9246
+    },
+    {
+     "player": "T.J. McConnell (2020-21)",
+     "share": 0.9204
+    },
+    {
+     "player": "Tre Jones (2023-24)",
+     "share": 0.9105
+    },
+    {
+     "player": "Davion Mitchell (2024-25)",
+     "share": 0.8924
+    },
+    {
+     "player": "Eric Bledsoe (2020-21)",
+     "share": 0.8819
+    },
+    {
+     "player": "Dennis Schröder (2020-21)",
+     "share": 0.8773
+    },
+    {
+     "player": "Aaron Holiday (2022-23)",
+     "share": 0.8687
+    }
+   ],
+   "rates": {
+    "Shots": 15.48172757475083,
+    "Shots at the rim": 4.430601698043558,
+    "Other two-point shots": 5.720745662606127,
+    "Threes": 5.330380214101144,
+    "Threes off the dribble": 0.22558864265927978,
+    "Own baskets that were assisted": 0.4661423620367902,
+    "Assists": 8.531746031746032,
+    "Turnovers": 2.8940568475452193,
+    "Shooting fouls drawn": 1.2043189368770764,
+    "Offensive rebounds": 1.0169804355850867,
+    "Defensive rebounds": 4.263198135541697,
+    "Steals": 1.9418370072864946,
+    "Blocks": 0.457824000294776
+   },
+   "guards": {
+    "Spot-up three-point shooter": 0.8984118359207768,
+    "Corner shooter who defends scorers": 0.6758430495154053,
+    "Guard who defends playmakers": 1.7269076451714165,
+    "Lob-dunking big man": 0.4342398865126389,
+    "Pull-up shooting lead guard": 1.7742703972093403,
+    "Mid-range shot creator": 0.9464270720794028,
+    "Three-point shooting big man": 0.48055926549535555,
+    "Driving forward who draws fouls": 0.7833381351641192,
+    "Hook- and jump-shooting big man": 0.4939295883399185
+   }
+  },
+  {
+   "name": "Lob-dunking big man",
+   "average_share": 0.1157997390980246,
+   "players_mostly_this": 279,
+   "share_among_clearest": 0.9454,
+   "different_players_among_clearest": 17,
+   "examples": [
+    {
+     "player": "Mitchell Robinson (2021-22)",
+     "share": 1.0
+    },
+    {
+     "player": "Clint Capela (2021-22)",
+     "share": 1.0
+    },
+    {
+     "player": "Rudy Gobert (2023-24)",
+     "share": 0.9875
+    },
+    {
+     "player": "DeAndre Jordan (2020-21)",
+     "share": 0.9718
+    },
+    {
+     "player": "Daniel Gafford (2020-21)",
+     "share": 0.9691
+    },
+    {
+     "player": "Walker Kessler (2022-23)",
+     "share": 0.9471
+    },
+    {
+     "player": "Nick Richards (2023-24)",
+     "share": 0.9334
+    },
+    {
+     "player": "Hassan Whiteside (2021-22)",
+     "share": 0.923
+    }
+   ],
+   "rates": {
+    "Shots": 12.076112561859718,
+    "Shots at the rim": 10.014426325304505,
+    "Other two-point shots": 2.0196855426307043,
+    "Threes": 0.042000693924508316,
+    "Threes off the dribble": 0.13043478260869565,
+    "Own baskets that were assisted": 0.6946469248291571,
+    "Assists": 2.093643286280382,
+    "Turnovers": 2.134730921641314,
+    "Shooting fouls drawn": 2.5930863205566004,
+    "Offensive rebounds": 6.416062526250434,
+    "Defensive rebounds": 11.591368110773486,
+    "Steals": 1.2218199021088447,
+    "Blocks": 2.894885278116414
+   },
+   "guards": {
+    "Spot-up three-point shooter": 0.4367103248325991,
+    "Corner shooter who defends scorers": 0.5519235003140647,
+    "Guard who defends playmakers": 0.38837831932393085,
+    "Lob-dunking big man": 3.1599114895305447,
+    "Pull-up shooting lead guard": 0.4396873741210286,
+    "Mid-range shot creator": 0.5926391939924885,
+    "Three-point shooting big man": 1.6852301101061495,
+    "Driving forward who draws fouls": 0.8812763683134558,
+    "Hook- and jump-shooting big man": 2.624709207938888
+   }
+  },
+  {
+   "name": "Pull-up shooting lead guard",
+   "average_share": 0.1002892657472978,
+   "players_mostly_this": 130,
+   "share_among_clearest": 0.8341100000000001,
+   "different_players_among_clearest": 13,
+   "examples": [
+    {
+     "player": "Trae Young (2024-25)",
+     "share": 1.0
+    },
+    {
+     "player": "Damian Lillard (2022-23)",
+     "share": 0.9371
+    },
+    {
+     "player": "LaMelo Ball (2024-25)",
+     "share": 0.9155
+    },
+    {
+     "player": "Tyrese Haliburton (2022-23)",
+     "share": 0.8894
+    },
+    {
+     "player": "James Harden (2022-23)",
+     "share": 0.8741
+    },
+    {
+     "player": "Luka Dončić (2020-21)",
+     "share": 0.8431
+    },
+    {
+     "player": "Stephen Curry (2020-21)",
+     "share": 0.8205
+    },
+    {
+     "player": "Donovan Mitchell (2022-23)",
+     "share": 0.7896
+    }
+   ],
+   "rates": {
+    "Shots": 25.996043416750318,
+    "Shots at the rim": 5.332581934733987,
+    "Other two-point shots": 8.41683837298722,
+    "Threes": 12.24662310902911,
+    "Threes off the dribble": 0.6274566196913047,
+    "Own baskets that were assisted": 0.3103102601373365,
+    "Assists": 11.324985764518724,
+    "Turnovers": 4.58705363694533,
+    "Shooting fouls drawn": 3.4781536727541695,
+    "Offensive rebounds": 0.9280946762235176,
+    "Defensive rebounds": 6.133905721126062,
+    "Steals": 1.631069335188876,
+    "Blocks": 0.5218714250333172
+   },
+   "guards": {
+    "Spot-up three-point shooter": 1.2062026845855656,
+    "Corner shooter who defends scorers": 1.3746639401695486,
+    "Guard who defends playmakers": 1.4029773811853776,
+    "Lob-dunking big man": 0.5093644526209221,
+    "Pull-up shooting lead guard": 0.8712585107720466,
+    "Mid-range shot creator": 0.8165115715821163,
+    "Three-point shooting big man": 0.7035895804314508,
+    "Driving forward who draws fouls": 0.8899792601716457,
+    "Hook- and jump-shooting big man": 0.5278991820223157
+   }
+  },
+  {
+   "name": "Mid-range shot creator",
+   "average_share": 0.08746608274319792,
+   "players_mostly_this": 69,
+   "share_among_clearest": 0.75862,
+   "different_players_among_clearest": 15,
+   "examples": [
+    {
+     "player": "Brandon Ingram (2022-23)",
+     "share": 0.997
+    },
+    {
+     "player": "Kevin Durant (2021-22)",
+     "share": 0.9456
+    },
+    {
+     "player": "DeMar DeRozan (2021-22)",
+     "share": 0.9424
+    },
+    {
+     "player": "Kawhi Leonard (2022-23)",
+     "share": 0.8094
+    },
+    {
+     "player": "Julius Randle (2020-21)",
+     "share": 0.729
+    },
+    {
+     "player": "Jaylen Brown (2025-26)",
+     "share": 0.6624
+    },
+    {
+     "player": "Devin Booker (2025-26)",
+     "share": 0.662
+    },
+    {
+     "player": "Marcus Morris Sr. (2021-22)",
+     "share": 0.6343
+    }
+   ],
+   "rates": {
+    "Shots": 25.11332087638741,
+    "Shots at the rim": 4.469174953286453,
+    "Other two-point shots": 13.742329841851802,
+    "Threes": 6.901816081249153,
+    "Threes off the dribble": 0.34119053719361175,
+    "Own baskets that were assisted": 0.4526356739933865,
+    "Assists": 6.805147037152744,
+    "Turnovers": 3.595616884073775,
+    "Shooting fouls drawn": 3.641004179167821,
+    "Offensive rebounds": 1.1146412340628704,
+    "Defensive rebounds": 6.986628885150093,
+    "Steals": 1.4067711561734408,
+    "Blocks": 0.7609433572419493
+   },
+   "guards": {
+    "Spot-up three-point shooter": 1.0712214219025373,
+    "Corner shooter who defends scorers": 1.429629714687225,
+    "Guard who defends playmakers": 0.7949836619348527,
+    "Lob-dunking big man": 0.7171453918499421,
+    "Pull-up shooting lead guard": 0.7228950768306722,
+    "Mid-range shot creator": 1.1091205937970456,
+    "Three-point shooting big man": 1.1181483929856053,
+    "Driving forward who draws fouls": 1.1548818129250997,
+    "Hook- and jump-shooting big man": 0.7657002601575876
+   }
+  },
+  {
+   "name": "Three-point shooting big man",
+   "average_share": 0.08073421543048825,
+   "players_mostly_this": 105,
+   "share_among_clearest": 0.7845475000000001,
+   "different_players_among_clearest": 22,
+   "examples": [
+    {
+     "player": "Jaylin Williams (2024-25)",
+     "share": 0.9455
+    },
+    {
+     "player": "Quinten Post (2024-25)",
+     "share": 0.8889
+    },
+    {
+     "player": "Mike Muscala (2020-21)",
+     "share": 0.8748
+    },
+    {
+     "player": "Jay Huff (2025-26)",
+     "share": 0.8605
+    },
+    {
+     "player": "Myles Turner (2021-22)",
+     "share": 0.8579
+    },
+    {
+     "player": "Brook Lopez (2025-26)",
+     "share": 0.8577
+    },
+    {
+     "player": "Jalen Smith (2024-25)",
+     "share": 0.8509
+    },
+    {
+     "player": "Duop Reath (2023-24)",
+     "share": 0.7815
+    }
+   ],
+   "rates": {
+    "Shots": 16.340479226087986,
+    "Shots at the rim": 4.199471615777921,
+    "Other two-point shots": 2.8456513452767447,
+    "Threes": 9.29535626503332,
+    "Threes off the dribble": 0.042279411764705885,
+    "Own baskets that were assisted": 0.8549551135363492,
+    "Assists": 3.401637728210723,
+    "Turnovers": 2.156911712516923,
+    "Shooting fouls drawn": 1.7021332527174984,
+    "Offensive rebounds": 2.5854024000736056,
+    "Defensive rebounds": 8.774285262991627,
+    "Steals": 1.1925446217027325,
+    "Blocks": 2.2745221923866685
+   },
+   "guards": {
+    "Spot-up three-point shooter": 0.5694200568556749,
+    "Corner shooter who defends scorers": 0.7018643628464872,
+    "Guard who defends playmakers": 0.45002529113581613,
+    "Lob-dunking big man": 2.782574862184889,
+    "Pull-up shooting lead guard": 0.47651630608158874,
+    "Mid-range shot creator": 0.6615356643898863,
+    "Three-point shooting big man": 1.7227351691411252,
+    "Driving forward who draws fouls": 0.9868655840962416,
+    "Hook- and jump-shooting big man": 2.2996652902273054
+   }
+  },
+  {
+   "name": "Driving forward who draws fouls",
+   "average_share": 0.07000890793887439,
+   "players_mostly_this": 8,
+   "share_among_clearest": 0.48082,
+   "different_players_among_clearest": 22,
+   "examples": [
+    {
+     "player": "Zion Williamson (2023-24)",
+     "share": 1.0
+    },
+    {
+     "player": "Giannis Antetokounmpo (2025-26)",
+     "share": 0.5266
+    },
+    {
+     "player": "RJ Barrett (2024-25)",
+     "share": 0.5241
+    },
+    {
+     "player": "Josh Giddey (2022-23)",
+     "share": 0.4914
+    },
+    {
+     "player": "Trendon Watford (2024-25)",
+     "share": 0.4882
+    },
+    {
+     "player": "Jaime Jaquez Jr. (2024-25)",
+     "share": 0.4565
+    },
+    {
+     "player": "Keldon Johnson (2024-25)",
+     "share": 0.4398
+    },
+    {
+     "player": "Tari Eason (2022-23)",
+     "share": 0.4225
+    }
+   ],
+   "rates": {
+    "Shots": 21.349493881485856,
+    "Shots at the rim": 10.353272277766548,
+    "Other two-point shots": 6.402282586724302,
+    "Threes": 4.593939016995009,
+    "Threes off the dribble": 0.14638686749026908,
+    "Own baskets that were assisted": 0.5635815876129755,
+    "Assists": 6.08041919985073,
+    "Turnovers": 3.519506165161009,
+    "Shooting fouls drawn": 4.133689922721689,
+    "Offensive rebounds": 2.670533173697386,
+    "Defensive rebounds": 8.013446529036877,
+    "Steals": 1.4427005112482394,
+    "Blocks": 1.0870833949373195
+   },
+   "guards": {
+    "Spot-up three-point shooter": 1.0000855954015,
+    "Corner shooter who defends scorers": 1.2523424155023077,
+    "Guard who defends playmakers": 0.7523163493747437,
+    "Lob-dunking big man": 0.9334280113128554,
+    "Pull-up shooting lead guard": 0.7222316030541809,
+    "Mid-range shot creator": 1.0936757436268123,
+    "Three-point shooting big man": 1.252359665437952,
+    "Driving forward who draws fouls": 1.16882930907525,
+    "Hook- and jump-shooting big man": 0.9703011447782428
+   }
+  },
+  {
+   "name": "Hook- and jump-shooting big man",
+   "average_share": 0.05173346999627283,
+   "players_mostly_this": 52,
+   "share_among_clearest": 0.7067249999999999,
+   "different_players_among_clearest": 11,
+   "examples": [
+    {
+     "player": "Nikola Jokić (2023-24)",
+     "share": 0.9534
+    },
+    {
+     "player": "Alperen Sengun (2023-24)",
+     "share": 0.8434
+    },
+    {
+     "player": "Nikola Vučević (2020-21)",
+     "share": 0.8318
+    },
+    {
+     "player": "Joel Embiid (2020-21)",
+     "share": 0.7883
+    },
+    {
+     "player": "Jonas Valanciunas (2024-25)",
+     "share": 0.7681
+    },
+    {
+     "player": "Domantas Sabonis (2023-24)",
+     "share": 0.7667
+    },
+    {
+     "player": "Jusuf Nurkić (2021-22)",
+     "share": 0.6764
+    },
+    {
+     "player": "Karl-Anthony Towns (2020-21)",
+     "share": 0.6112
+    }
+   ],
+   "rates": {
+    "Shots": 22.681192136076596,
+    "Shots at the rim": 8.335336644170951,
+    "Other two-point shots": 9.92489050196129,
+    "Threes": 4.420964989944356,
+    "Threes off the dribble": 0.08169761273209548,
+    "Own baskets that were assisted": 0.6411634827685514,
+    "Assists": 7.475769711112805,
+    "Turnovers": 4.0169802581046135,
+    "Shooting fouls drawn": 3.4165733416983772,
+    "Offensive rebounds": 4.092617457534696,
+    "Defensive rebounds": 12.505744959166599,
+    "Steals": 1.4318205922905594,
+    "Blocks": 1.3228136747704962
+   },
+   "guards": {
+    "Spot-up three-point shooter": 0.459571964166951,
+    "Corner shooter who defends scorers": 0.6348364738810081,
+    "Guard who defends playmakers": 0.4154713003313154,
+    "Lob-dunking big man": 3.029546199567978,
+    "Pull-up shooting lead guard": 0.4462713677942971,
+    "Mid-range shot creator": 0.58248026829812,
+    "Three-point shooting big man": 1.720523253129519,
+    "Driving forward who draws fouls": 0.851864982705539,
+    "Hook- and jump-shooting big man": 2.5316853740433047
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "a": 0,
+   "b": 1,
+   "distance": 1.0625735326001633,
+   "in_between": [
+    {
+     "player": "Ben Sheppard (2023-24)",
+     "shares": [
+      0.4827,
+      0.4305
+     ]
+    },
+    {
+     "player": "Troy Brown Jr. (2022-23)",
+     "shares": [
+      0.4797,
+      0.4262
+     ]
+    },
+    {
+     "player": "Jae Crowder (2023-24)",
+     "shares": [
+      0.4847,
+      0.4173
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.7331769305450463,
+    "Threes": 0.12146424379922287,
+    "Rim and paint shots": 0.0680160103661593,
+    "Rebounding": 0.021199975407642034,
+    "Steals and blocks": 0.020301861607007518,
+    "Fouls": 0.019059373118407677,
+    "Mid-range and hook shots": 0.010647668405482001,
+    "Passing": 0.004394619030523174,
+    "Turnovers": 0.0017495022310189932,
+    "Assisted or self-made": -1.0184510509812286e-05
+   }
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "distance": 1.2253480046723595,
+   "in_between": [
+    {
+     "player": "Aaron Holiday (2025-26)",
+     "shares": [
+      0.499,
+      0.4824
+     ]
+    },
+    {
+     "player": "Gabe Vincent (2025-26)",
+     "shares": [
+      0.4509,
+      0.4755
+     ]
+    },
+    {
+     "player": "D.J. Augustin (2021-22)",
+     "shares": [
+      0.4326,
+      0.4602
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.7140374223345657,
+    "Passing": 0.06623529918454898,
+    "Threes": 0.061320545225477786,
+    "Rim and paint shots": 0.050212445075099366,
+    "Mid-range and hook shots": 0.046600857810379315,
+    "Assisted or self-made": 0.02342274531551049,
+    "Fouls": 0.01575902345040883,
+    "Turnovers": 0.015365280819273332,
+    "Steals and blocks": 0.004857642625455267,
+    "Rebounding": 0.002188738159281022
+   }
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "distance": 1.9345032742222321,
+   "in_between": [
+    {
+     "player": "Karlo Matković (2025-26)",
+     "shares": [
+      0.3624,
+      0.5478
+     ]
+    },
+    {
+     "player": "Chris Boucher (2021-22)",
+     "shares": [
+      0.4339,
+      0.339
+     ]
+    },
+    {
+     "player": "Greg Brown III (2021-22)",
+     "shares": [
+      0.3968,
+      0.3306
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.599884111516244,
+    "Threes": 0.13930762836196928,
+    "Rim and paint shots": 0.10877741143560148,
+    "Rebounding": 0.0639414434707669,
+    "Mid-range and hook shots": 0.03146365100607729,
+    "Fouls": 0.027908244315849498,
+    "Steals and blocks": 0.01789952962145934,
+    "Turnovers": 0.004968697307528031,
+    "Assisted or self-made": 0.003117955269978001,
+    "Passing": 0.0027313276945262173
+   }
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "distance": 1.1814439615203076,
+   "in_between": [
+    {
+     "player": "Cameron Payne (2024-25)",
+     "shares": [
+      0.4105,
+      0.5431
+     ]
+    },
+    {
+     "player": "Tyrese Haliburton (2020-21)",
+     "shares": [
+      0.3978,
+      0.423
+     ]
+    },
+    {
+     "player": "Jordan Poole (2025-26)",
+     "shares": [
+      0.3808,
+      0.5492
+     ]
+    }
+   ],
+   "made_of": {
+    "Threes": 0.23223366447589414,
+    "Mid-range and hook shots": 0.16593380178338094,
+    "Passing": 0.1627184693824989,
+    "Assisted or self-made": 0.14293308341711566,
+    "Rim and paint shots": 0.10321081368024768,
+    "Fouls": 0.09922464943417784,
+    "Turnovers": 0.04650349239258479,
+    "Whom they guard": 0.03694331275972224,
+    "Rebounding": 0.008014126435021444,
+    "Steals and blocks": 0.0022845862393562053
+   }
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "distance": 1.1176227595203185,
+   "in_between": [
+    {
+     "player": "Bojan Bogdanovic (2023-24)",
+     "shares": [
+      0.4597,
+      0.4364
+     ]
+    },
+    {
+     "player": "Terrence Ross (2020-21)",
+     "shares": [
+      0.4049,
+      0.4297
+     ]
+    },
+    {
+     "player": "Devin Vassell (2024-25)",
+     "shares": [
+      0.3752,
+      0.5417
+     ]
+    }
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.43904186327526984,
+    "Fouls": 0.11904018285797283,
+    "Whom they guard": 0.08914501240765274,
+    "Threes": 0.08461335609348766,
+    "Rim and paint shots": 0.08077989438198192,
+    "Passing": 0.07833078312341815,
+    "Assisted or self-made": 0.04187539038074385,
+    "Turnovers": 0.03535917832123461,
+    "Rebounding": 0.02504551571036642,
+    "Steals and blocks": 0.006768823447871863
+   }
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "distance": 1.464752905460401,
+   "in_between": [
+    {
+     "player": "Mike Scott (2020-21)",
+     "shares": [
+      0.506,
+      0.4264
+     ]
+    },
+    {
+     "player": "Trey Lyles (2023-24)",
+     "shares": [
+      0.4011,
+      0.4134
+     ]
+    },
+    {
+     "player": "Lauri Markkanen (2020-21)",
+     "shares": [
+      0.3796,
+      0.3864
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.8105629164151745,
+    "Rebounding": 0.04151735599569664,
+    "Rim and paint shots": 0.034956118184734375,
+    "Threes": 0.03313674957293095,
+    "Mid-range and hook shots": 0.0310409562697908,
+    "Fouls": 0.024371338044150745,
+    "Steals and blocks": 0.016288007760739506,
+    "Turnovers": 0.004433094582226513,
+    "Passing": 0.0030358165554017877,
+    "Assisted or self-made": 0.0006576466191542126
+   }
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "distance": 1.2696590647851074,
+   "in_between": [
+    {
+     "player": "KJ Martin (2022-23)",
+     "shares": [
+      0.484,
+      0.3931
+     ]
+    },
+    {
+     "player": "Obi Toppin (2021-22)",
+     "shares": [
+      0.3737,
+      0.3948
+     ]
+    },
+    {
+     "player": "Josh Giddey (2023-24)",
+     "shares": [
+      0.3694,
+      0.4519
+     ]
+    }
+   ],
+   "made_of": {
+    "Rim and paint shots": 0.3228902756071917,
+    "Threes": 0.20263302242732598,
+    "Whom they guard": 0.1330882864070019,
+    "Fouls": 0.12281180722590064,
+    "Mid-range and hook shots": 0.07839697991482765,
+    "Passing": 0.05601075420433438,
+    "Turnovers": 0.03240645679796099,
+    "Rebounding": 0.030914303579646252,
+    "Assisted or self-made": 0.01254731089823847,
+    "Steals and blocks": 0.008300802937572163
+   }
+  },
+  {
+   "a": 0,
+   "b": 8,
+   "distance": 1.9499605675761424,
+   "in_between": [
+    {
+     "player": "Bobby Portis Jr. (2022-23)",
+     "shares": [
+      0.3812,
+      0.501
+     ]
+    },
+    {
+     "player": "Kevin Love (2020-21)",
+     "shares": [
+      0.5222,
+      0.3544
+     ]
+    },
+    {
+     "player": "Dario Saric (2022-23)",
+     "shares": [
+      0.2602,
+      0.3466
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5918237617594378,
+    "Mid-range and hook shots": 0.14272304727192633,
+    "Threes": 0.06463397150470226,
+    "Rebounding": 0.056133357167179265,
+    "Rim and paint shots": 0.04766800942718865,
+    "Passing": 0.037512385332441854,
+    "Fouls": 0.037113676860926106,
+    "Turnovers": 0.01352304081073724,
+    "Steals and blocks": 0.007138159401489367,
+    "Assisted or self-made": 0.0017305904639713706
+   }
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "distance": 0.7741108061317304,
+   "in_between": [
+    {
+     "player": "Alex Caruso (2023-24)",
+     "shares": [
+      0.4799,
+      0.4693
+     ]
+    },
+    {
+     "player": "Dyson Daniels (2024-25)",
+     "shares": [
+      0.4363,
+      0.4711
+     ]
+    },
+    {
+     "player": "Luguentz Dort (2022-23)",
+     "shares": [
+      0.5177,
+      0.4358
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.311344042843343,
+    "Mid-range and hook shots": 0.15438807521262046,
+    "Passing": 0.135126292690256,
+    "Rim and paint shots": 0.13379203285543456,
+    "Threes": 0.10698283631620706,
+    "Assisted or self-made": 0.05990468307623251,
+    "Rebounding": 0.03006746193680446,
+    "Fouls": 0.02834298287262846,
+    "Turnovers": 0.02452676425993869,
+    "Steals and blocks": 0.015524827936534855
+   }
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "distance": 1.7680452604597927,
+   "in_between": [
+    {
+     "player": "Jarred Vanderbilt (2021-22)",
+     "shares": [
+      0.5137,
+      0.3598
+     ]
+    },
+    {
+     "player": "Derrick Jones Jr. (2022-23)",
+     "shares": [
+      0.344,
+      0.3337
+     ]
+    },
+    {
+     "player": "Xavier Tillman (2022-23)",
+     "shares": [
+      0.2971,
+      0.4085
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.746983222628695,
+    "Rim and paint shots": 0.07578992437273482,
+    "Threes": 0.06469305578953878,
+    "Rebounding": 0.03960268820832747,
+    "Mid-range and hook shots": 0.027709196664181063,
+    "Fouls": 0.023575697218884535,
+    "Steals and blocks": 0.009233262368822631,
+    "Passing": 0.004549564883365558,
+    "Assisted or self-made": 0.004103712822490594,
+    "Turnovers": 0.003759675042959546
+   }
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "distance": 1.44737189714619,
+   "in_between": [
+    {
+     "player": "De'Anthony Melton (2020-21)",
+     "shares": [
+      0.3494,
+      0.3377
+     ]
+    },
+    {
+     "player": "Jamaree Bouyea (2025-26)",
+     "shares": [
+      0.3363,
+      0.4839
+     ]
+    },
+    {
+     "player": "Terence Davis (2020-21)",
+     "shares": [
+      0.3718,
+      0.3318
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.3056466049223316,
+    "Threes": 0.2301267293399919,
+    "Mid-range and hook shots": 0.11650638692737805,
+    "Passing": 0.09698175142076325,
+    "Assisted or self-made": 0.09684973804279007,
+    "Rim and paint shots": 0.055396224480408825,
+    "Fouls": 0.054329203581805194,
+    "Turnovers": 0.023606447390210367,
+    "Rebounding": 0.014233167532203956,
+    "Steals and blocks": 0.006323746362116957
+   }
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "distance": 1.3398432729744076,
+   "in_between": [
+    {
+     "player": "Jerami Grant (2022-23)",
+     "shares": [
+      0.5105,
+      0.4356
+     ]
+    },
+    {
+     "player": "Keegan Murray (2025-26)",
+     "shares": [
+      0.427,
+      0.4175
+     ]
+    },
+    {
+     "player": "De'Andre Hunter (2022-23)",
+     "shares": [
+      0.3941,
+      0.4788
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.37541307802464874,
+    "Mid-range and hook shots": 0.3469049838392882,
+    "Threes": 0.07578415717537285,
+    "Fouls": 0.06579994357026424,
+    "Passing": 0.04477219436894843,
+    "Assisted or self-made": 0.029854161182796764,
+    "Rim and paint shots": 0.021947558955719107,
+    "Rebounding": 0.020031649996706063,
+    "Turnovers": 0.016559319607403915,
+    "Steals and blocks": 0.002932953278851726
+   }
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "distance": 1.519118955532447,
+   "in_between": [
+    {
+     "player": "Jeff Green (2020-21)",
+     "shares": [
+      0.3921,
+      0.3673
+     ]
+    },
+    {
+     "player": "Robert Covington (2020-21)",
+     "shares": [
+      0.427,
+      0.3656
+     ]
+    },
+    {
+     "player": "Isaiah Stewart (2023-24)",
+     "shares": [
+      0.36,
+      0.3882
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.8552460916984466,
+    "Threes": 0.057323558934008,
+    "Mid-range and hook shots": 0.024028138245936588,
+    "Rebounding": 0.017526071568327587,
+    "Fouls": 0.015812576077637745,
+    "Rim and paint shots": 0.0157447864593772,
+    "Steals and blocks": 0.008072975409539766,
+    "Passing": 0.0035790602003728904,
+    "Turnovers": 0.0018872618940425732,
+    "Assisted or self-made": 0.0007794795123110504
+   }
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "distance": 1.2542776134201628,
+   "in_between": [
+    {
+     "player": "Tari Eason (2022-23)",
+     "shares": [
+      0.3769,
+      0.4225
+     ]
+    },
+    {
+     "player": "Amen Thompson (2023-24)",
+     "shares": [
+      0.3899,
+      0.3651
+     ]
+    },
+    {
+     "player": "Hamidou Diallo (2022-23)",
+     "shares": [
+      0.4072,
+      0.3414
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5215722886315431,
+    "Rim and paint shots": 0.16474147346228138,
+    "Fouls": 0.09098160522870849,
+    "Threes": 0.06665801616571539,
+    "Mid-range and hook shots": 0.06113670203824386,
+    "Passing": 0.047729964671742675,
+    "Turnovers": 0.02256869956608292,
+    "Assisted or self-made": 0.013722594912332148,
+    "Rebounding": 0.007466048661853628,
+    "Steals and blocks": 0.0034226066614963524
+   }
+  },
+  {
+   "a": 1,
+   "b": 8,
+   "distance": 1.8705047929705905,
+   "in_between": [
+    {
+     "player": "Scottie Barnes (2021-22)",
+     "shares": [
+      0.3104,
+      0.2946
+     ]
+    },
+    {
+     "player": "Thaddeus Young (2021-22)",
+     "shares": [
+      0.2813,
+      0.3985
+     ]
+    },
+    {
+     "player": "Xavier Tillman (2023-24)",
+     "shares": [
+      0.3779,
+      0.2742
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.6719507872915778,
+    "Mid-range and hook shots": 0.1432428119535282,
+    "Threes": 0.04339368292689648,
+    "Rebounding": 0.03657489148352703,
+    "Passing": 0.03489694076339977,
+    "Fouls": 0.03221545800424997,
+    "Rim and paint shots": 0.021877008430792218,
+    "Turnovers": 0.010083139991060308,
+    "Steals and blocks": 0.0029899148603169594,
+    "Assisted or self-made": 0.002775364294651377
+   }
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "distance": 2.222377062139069,
+   "in_between": [
+    {
+     "player": "Ben Simmons (2022-23)",
+     "shares": [
+      0.3376,
+      0.3917
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.7004734412847874,
+    "Rim and paint shots": 0.09847378625957685,
+    "Mid-range and hook shots": 0.0460851562791255,
+    "Rebounding": 0.04405200576953581,
+    "Threes": 0.04304007136823533,
+    "Passing": 0.024464515173050955,
+    "Fouls": 0.020303873146548194,
+    "Steals and blocks": 0.012071627587859091,
+    "Turnovers": 0.006043923676991595,
+    "Assisted or self-made": 0.00499159945428935
+   }
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "distance": 1.122733945710267,
+   "in_between": [
+    {
+     "player": "Darius Garland (2020-21)",
+     "shares": [
+      0.4809,
+      0.5191
+     ]
+    },
+    {
+     "player": "Fred VanVleet (2022-23)",
+     "shares": [
+      0.524,
+      0.4514
+     ]
+    },
+    {
+     "player": "Kevin Porter Jr. (2022-23)",
+     "shares": [
+      0.4467,
+      0.4795
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5807560022479432,
+    "Threes": 0.17887013686302644,
+    "Assisted or self-made": 0.06494487907788696,
+    "Mid-range and hook shots": 0.05902310916429135,
+    "Fouls": 0.05711239645777374,
+    "Passing": 0.029453090055626626,
+    "Rim and paint shots": 0.013109272212321766,
+    "Turnovers": 0.009235527019739289,
+    "Rebounding": 0.006267145449740452,
+    "Steals and blocks": 0.0012284414516499566
+   }
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "distance": 1.2887544180033939,
+   "in_between": [
+    {
+     "player": "T.J. McConnell (2025-26)",
+     "shares": [
+      0.5405,
+      0.4595
+     ]
+    },
+    {
+     "player": "Mikal Bridges (2023-24)",
+     "shares": [
+      0.3977,
+      0.4143
+     ]
+    },
+    {
+     "player": "Kyrie Irving (2021-22)",
+     "shares": [
+      0.3976,
+      0.4499
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.6822269149295355,
+    "Mid-range and hook shots": 0.1973652240459308,
+    "Fouls": 0.05644786468068386,
+    "Rim and paint shots": 0.019414307919159806,
+    "Rebounding": 0.01744124924067934,
+    "Threes": 0.01112738043065247,
+    "Turnovers": 0.005912721709801522,
+    "Passing": 0.004112224137870669,
+    "Steals and blocks": 0.0033633424093252296,
+    "Assisted or self-made": 0.0025887704963609435
+   }
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "distance": 1.926330070411281,
+   "in_between": [],
+   "made_of": {
+    "Whom they guard": 0.8131220617785179,
+    "Mid-range and hook shots": 0.041054397342919074,
+    "Rim and paint shots": 0.03285960176270283,
+    "Threes": 0.02874905789560792,
+    "Passing": 0.021965832427837163,
+    "Rebounding": 0.02156488408038986,
+    "Fouls": 0.013708940856248922,
+    "Assisted or self-made": 0.013445936037556394,
+    "Steals and blocks": 0.009041698915852775,
+    "Turnovers": 0.004487588902367174
+   }
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "distance": 1.44848860528376,
+   "in_between": [
+    {
+     "player": "Markelle Fultz (2023-24)",
+     "shares": [
+      0.5796,
+      0.3253
+     ]
+    },
+    {
+     "player": "Ben Saraf (2025-26)",
+     "shares": [
+      0.4627,
+      0.3129
+     ]
+    },
+    {
+     "player": "Hamidou Diallo (2020-21)",
+     "shares": [
+      0.3034,
+      0.3551
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.6548803829389862,
+    "Rim and paint shots": 0.13961712613192648,
+    "Fouls": 0.06963145171929411,
+    "Mid-range and hook shots": 0.051054921870441757,
+    "Threes": 0.04896749983662563,
+    "Rebounding": 0.020314174317687072,
+    "Turnovers": 0.007262718833197125,
+    "Steals and blocks": 0.0038794275586005165,
+    "Passing": 0.0029133994419221327,
+    "Assisted or self-made": 0.0014788973513189642
+   }
+  },
+  {
+   "a": 2,
+   "b": 8,
+   "distance": 2.1489781698849817,
+   "in_between": [],
+   "made_of": {
+    "Whom they guard": 0.7470967147675754,
+    "Mid-range and hook shots": 0.11200181758224162,
+    "Rebounding": 0.04267310059783213,
+    "Rim and paint shots": 0.035649136824859616,
+    "Fouls": 0.022133714941626623,
+    "Threes": 0.021518354268001114,
+    "Assisted or self-made": 0.006264020342245534,
+    "Passing": 0.005170301675673357,
+    "Steals and blocks": 0.0044724793908957035,
+    "Turnovers": 0.0030203596090488875
+   }
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "distance": 2.2004839942150047,
+   "in_between": [],
+   "made_of": {
+    "Whom they guard": 0.4981452620113146,
+    "Threes": 0.13412028980056165,
+    "Rim and paint shots": 0.11068204269208809,
+    "Mid-range and hook shots": 0.0834387533555993,
+    "Passing": 0.0541283688727229,
+    "Rebounding": 0.0445035752734669,
+    "Assisted or self-made": 0.0287178420169681,
+    "Fouls": 0.021819199471328845,
+    "Steals and blocks": 0.012416536447606569,
+    "Turnovers": 0.012028130058343113
+   }
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "distance": 1.8217933771150716,
+   "in_between": [
+    {
+     "player": "Anthony Davis (2021-22)",
+     "shares": [
+      0.4085,
+      0.344
+     ]
+    },
+    {
+     "player": "Chet Holmgren (2025-26)",
+     "shares": [
+      0.326,
+      0.336
+     ]
+    },
+    {
+     "player": "Evan Mobley (2021-22)",
+     "shares": [
+      0.4052,
+      0.2767
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.4267549122766578,
+    "Mid-range and hook shots": 0.2311710126632339,
+    "Rim and paint shots": 0.11406281923684651,
+    "Threes": 0.08392670830453434,
+    "Rebounding": 0.053759573240925944,
+    "Passing": 0.03754771117978469,
+    "Fouls": 0.023407412436094125,
+    "Steals and blocks": 0.010234339128333289,
+    "Assisted or self-made": 0.010158171313210833,
+    "Turnovers": 0.0089773402203787
+   }
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "distance": 0.8645354321173664,
+   "in_between": [
+    {
+     "player": "Mo Bamba (2023-24)",
+     "shares": [
+      0.5484,
+      0.4516
+     ]
+    },
+    {
+     "player": "Taj Gibson (2020-21)",
+     "shares": [
+      0.5555,
+      0.4389
+     ]
+    },
+    {
+     "player": "Larry Nance Jr. (2023-24)",
+     "shares": [
+      0.431,
+      0.4129
+     ]
+    }
+   ],
+   "made_of": {
+    "Threes": 0.5112360720163486,
+    "Rim and paint shots": 0.24806150225469253,
+    "Rebounding": 0.07731582175967876,
+    "Mid-range and hook shots": 0.0504763104205546,
+    "Whom they guard": 0.046706166996135494,
+    "Assisted or self-made": 0.02005896980906682,
+    "Fouls": 0.019904133478484475,
+    "Steals and blocks": 0.011211055509791077,
+    "Passing": 0.011196087580488292,
+    "Turnovers": 0.0038338801747594205
+   }
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "distance": 1.4193717184738448,
+   "in_between": [
+    {
+     "player": "Brandon Clarke (2020-21)",
+     "shares": [
+      0.3311,
+      0.353
+     ]
+    },
+    {
+     "player": "Nic Claxton (2025-26)",
+     "shares": [
+      0.4933,
+      0.3136
+     ]
+    },
+    {
+     "player": "Marvin Bagley III (2020-21)",
+     "shares": [
+      0.3201,
+      0.2562
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5453499408916748,
+    "Rim and paint shots": 0.20339152213611886,
+    "Mid-range and hook shots": 0.06864852936545746,
+    "Passing": 0.05422936599736152,
+    "Rebounding": 0.04086364820392679,
+    "Fouls": 0.03846359125855206,
+    "Turnovers": 0.014660729921983163,
+    "Threes": 0.013344277751502018,
+    "Steals and blocks": 0.012700835251200748,
+    "Assisted or self-made": 0.008347559222222798
+   }
+  },
+  {
+   "a": 3,
+   "b": 8,
+   "distance": 0.9581072128182648,
+   "in_between": [
+    {
+     "player": "Jakob Poeltl (2022-23)",
+     "shares": [
+      0.5053,
+      0.4771
+     ]
+    },
+    {
+     "player": "Jonas Valanciunas (2020-21)",
+     "shares": [
+      0.4626,
+      0.528
+     ]
+    },
+    {
+     "player": "Deandre Ayton (2024-25)",
+     "shares": [
+      0.4787,
+      0.4369
+     ]
+    }
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.31849276319870967,
+    "Rim and paint shots": 0.242248234550385,
+    "Passing": 0.1604158734893526,
+    "Threes": 0.14335373225099213,
+    "Fouls": 0.04127670986907126,
+    "Rebounding": 0.03770757327131823,
+    "Turnovers": 0.030381941787684098,
+    "Steals and blocks": 0.015501337374940492,
+    "Assisted or self-made": 0.007591626237835997,
+    "Whom they guard": 0.0030302079697104726
+   }
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "distance": 0.8831497209657378,
+   "in_between": [
+    {
+     "player": "Shai Gilgeous-Alexander (2025-26)",
+     "shares": [
+      0.4951,
+      0.5049
+     ]
+    },
+    {
+     "player": "Chris Paul (2021-22)",
+     "shares": [
+      0.4612,
+      0.4593
+     ]
+    },
+    {
+     "player": "Anthony Edwards (2023-24)",
+     "shares": [
+      0.4161,
+      0.4979
+     ]
+    }
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.3450919585035637,
+    "Whom they guard": 0.24185813600651626,
+    "Threes": 0.20722211873057,
+    "Assisted or self-made": 0.0670559324696565,
+    "Passing": 0.05092374857350978,
+    "Rim and paint shots": 0.0398685836137952,
+    "Rebounding": 0.014373460917418042,
+    "Fouls": 0.014122166031542783,
+    "Turnovers": 0.01317448221732499,
+    "Steals and blocks": 0.006309412936102685
+   }
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "distance": 1.8689990207201308,
+   "in_between": [
+    {
+     "player": "Miles Bridges (2024-25)",
+     "shares": [
+      0.3288,
+      0.2605
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5465609997860978,
+    "Threes": 0.1285334764486538,
+    "Mid-range and hook shots": 0.08754603357148513,
+    "Assisted or self-made": 0.06529354513097228,
+    "Passing": 0.057508641557615085,
+    "Rim and paint shots": 0.04842991491871049,
+    "Fouls": 0.024698911401269095,
+    "Rebounding": 0.019895419856684523,
+    "Turnovers": 0.012475443084868957,
+    "Steals and blocks": 0.009057614243642794
+   }
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "distance": 1.2252697658270792,
+   "in_between": [
+    {
+     "player": "Deni Avdija (2025-26)",
+     "shares": [
+      0.4228,
+      0.3694
+     ]
+    },
+    {
+     "player": "Franz Wagner (2023-24)",
+     "shares": [
+      0.3717,
+      0.3668
+     ]
+    },
+    {
+     "player": "Josh Giddey (2021-22)",
+     "shares": [
+      0.3654,
+      0.3027
+     ]
+    }
+   ],
+   "made_of": {
+    "Threes": 0.3364119751954506,
+    "Whom they guard": 0.2133906427695034,
+    "Rim and paint shots": 0.14533921051570473,
+    "Mid-range and hook shots": 0.12229648385929243,
+    "Assisted or self-made": 0.06987439789028467,
+    "Fouls": 0.03658572305113256,
+    "Passing": 0.03410902934106098,
+    "Rebounding": 0.02686352977048739,
+    "Turnovers": 0.009042668743826589,
+    "Steals and blocks": 0.00608633886325671
+   }
+  },
+  {
+   "a": 4,
+   "b": 8,
+   "distance": 2.005987904124575,
+   "in_between": [],
+   "made_of": {
+    "Whom they guard": 0.597411774219837,
+    "Mid-range and hook shots": 0.1358418432901336,
+    "Threes": 0.1101034055923369,
+    "Rim and paint shots": 0.04517463456803436,
+    "Rebounding": 0.04248831006128778,
+    "Assisted or self-made": 0.040532069799989245,
+    "Passing": 0.011323474783799775,
+    "Fouls": 0.009807186910609451,
+    "Steals and blocks": 0.004929519052656451,
+    "Turnovers": 0.002387781721315263
+   }
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "distance": 1.4498327141358949,
+   "in_between": [
+    {
+     "player": "Danilo Gallinari (2023-24)",
+     "shares": [
+      0.3532,
+      0.6247
+     ]
+    },
+    {
+     "player": "Carmelo Anthony (2021-22)",
+     "shares": [
+      0.348,
+      0.422
+     ]
+    },
+    {
+     "player": "Rudy Gay (2022-23)",
+     "shares": [
+      0.3709,
+      0.3367
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.4854867958679556,
+    "Mid-range and hook shots": 0.26631632390811355,
+    "Threes": 0.0595230558980671,
+    "Rim and paint shots": 0.04412784354022266,
+    "Passing": 0.03867542695624292,
+    "Fouls": 0.035202424599567995,
+    "Assisted or self-made": 0.03305387556439988,
+    "Rebounding": 0.020250929832209323,
+    "Turnovers": 0.010673574379387069,
+    "Steals and blocks": 0.00668974945383392
+   }
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "distance": 0.9682618699224023,
+   "in_between": [
+    {
+     "player": "Pascal Siakam (2023-24)",
+     "shares": [
+      0.4,
+      0.3609
+     ]
+    },
+    {
+     "player": "Giannis Antetokounmpo (2024-25)",
+     "shares": [
+      0.3559,
+      0.4264
+     ]
+    },
+    {
+     "player": "Jimmy Butler III (2025-26)",
+     "shares": [
+      0.3202,
+      0.3712
+     ]
+    }
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.5246775444808757,
+    "Rim and paint shots": 0.2090027383034524,
+    "Threes": 0.16701418828601133,
+    "Rebounding": 0.02855990028720035,
+    "Whom they guard": 0.026389060563063074,
+    "Fouls": 0.024167351342892628,
+    "Assisted or self-made": 0.010950409853300699,
+    "Passing": 0.00560212689102758,
+    "Steals and blocks": 0.0022445812120801306,
+    "Turnovers": 0.0013920987800959774
+   }
+  },
+  {
+   "a": 5,
+   "b": 8,
+   "distance": 1.5834451514849692,
+   "in_between": [
+    {
+     "player": "Joel Embiid (2025-26)",
+     "shares": [
+      0.3506,
+      0.6411
+     ]
+    },
+    {
+     "player": "Bam Adebayo (2025-26)",
+     "shares": [
+      0.3333,
+      0.3359
+     ]
+    },
+    {
+     "player": "Kristaps Porziņģis (2021-22)",
+     "shares": [
+      0.3114,
+      0.3211
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.569495577724086,
+    "Mid-range and hook shots": 0.24704689986114214,
+    "Rebounding": 0.0484932310973501,
+    "Threes": 0.04717097699746512,
+    "Rim and paint shots": 0.04532813219732775,
+    "Assisted or self-made": 0.016193151065863148,
+    "Passing": 0.011481442333905283,
+    "Fouls": 0.01006376989243357,
+    "Steals and blocks": 0.003206676824137705,
+    "Turnovers": 0.0015201420062892301
+   }
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "distance": 1.2814340860459204,
+   "in_between": [
+    {
+     "player": "Jaren Jackson Jr. (2021-22)",
+     "shares": [
+      0.5459,
+      0.3866
+     ]
+    },
+    {
+     "player": "Naz Reid (2023-24)",
+     "shares": [
+      0.3418,
+      0.3286
+     ]
+    },
+    {
+     "player": "Eric Paschall (2021-22)",
+     "shares": [
+      0.3102,
+      0.29
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.4566701856736121,
+    "Rim and paint shots": 0.19612947054119875,
+    "Threes": 0.1323529614965769,
+    "Mid-range and hook shots": 0.06299717648909642,
+    "Fouls": 0.05756219307820444,
+    "Passing": 0.044836680562077603,
+    "Assisted or self-made": 0.019590600638809116,
+    "Turnovers": 0.015264453762203352,
+    "Rebounding": 0.009243646367851325,
+    "Steals and blocks": 0.005352631390369903
+   }
+  },
+  {
+   "a": 6,
+   "b": 8,
+   "distance": 0.8121142925589561,
+   "in_between": [
+    {
+     "player": "Alex Sarr (2024-25)",
+     "shares": [
+      0.5067,
+      0.4238
+     ]
+    },
+    {
+     "player": "Al Horford (2020-21)",
+     "shares": [
+      0.5362,
+      0.4187
+     ]
+    },
+    {
+     "player": "Dario Saric (2020-21)",
+     "shares": [
+      0.4628,
+      0.4006
+     ]
+    }
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.40074734070334256,
+    "Passing": 0.16157906419555998,
+    "Threes": 0.15389662952399225,
+    "Fouls": 0.06338491634713347,
+    "Whom they guard": 0.06087278232927922,
+    "Rim and paint shots": 0.05751730072618642,
+    "Rebounding": 0.048017253150709475,
+    "Turnovers": 0.03417893366212966,
+    "Assisted or self-made": 0.014232545605871937,
+    "Steals and blocks": 0.005573233755794934
+   }
+  },
+  {
+   "a": 7,
+   "b": 8,
+   "distance": 1.3695449040937042,
+   "in_between": [
+    {
+     "player": "Thaddeus Young (2020-21)",
+     "shares": [
+      0.3568,
+      0.4785
+     ]
+    },
+    {
+     "player": "Alperen Sengun (2024-25)",
+     "shares": [
+      0.287,
+      0.713
+     ]
+    },
+    {
+     "player": "Giannis Antetokounmpo (2022-23)",
+     "shares": [
+      0.4057,
+      0.2802
+     ]
+    }
+   ],
+   "made_of": {
+    "Whom they guard": 0.5911094427125549,
+    "Mid-range and hook shots": 0.1658225191673149,
+    "Rim and paint shots": 0.11459224490913548,
+    "Rebounding": 0.039919298156445716,
+    "Threes": 0.03139966637176742,
+    "Fouls": 0.029481311818886417,
+    "Passing": 0.015522893601282834,
+    "Assisted or self-made": 0.007892076520402812,
+    "Steals and blocks": 0.0024799902048368216,
+    "Turnovers": 0.001780556537372683
+   }
+  }
+ ],
+ "splits": [
+  {
+   "number": 2,
+   "whole": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "parts": [
+    [
+     0,
+     1,
+     2,
+     4,
+     5,
+     7
+    ],
+    [
+     3,
+     6,
+     8
+    ]
+   ],
+   "made_of": {
+    "Whom they guard": 0.7541733629705035,
+    "Mid-range and hook shots": 0.07265563575777156,
+    "Rim and paint shots": 0.05212434405721241,
+    "Rebounding": 0.043917515167539695,
+    "Threes": 0.033153026265104454,
+    "Fouls": 0.013167408053343668,
+    "Passing": 0.009613846213216447,
+    "Steals and blocks": 0.009302472814301228,
+    "Assisted or self-made": 0.009034127528963834,
+    "Turnovers": 0.002858261172043142
+   }
+  },
+  {
+   "number": 3,
+   "whole": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    7
+   ],
+   "parts": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     4,
+     5,
+     7
+    ]
+   ],
+   "made_of": {
+    "Whom they guard": 0.3776525598112253,
+    "Mid-range and hook shots": 0.15191417993246228,
+    "Fouls": 0.12318063512605586,
+    "Rim and paint shots": 0.1018188453033542,
+    "Threes": 0.08558642867964426,
+    "Passing": 0.06541776203288123,
+    "Assisted or self-made": 0.04834719616678005,
+    "Turnovers": 0.029887441786485138,
+    "Rebounding": 0.015168020307145619,
+    "Steals and blocks": 0.0010269308539660213
+   }
+  },
+  {
+   "number": 4,
+   "whole": [
+    0,
+    1,
+    2
+   ],
+   "parts": [
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "made_of": {
+    "Whom they guard": 0.7750718743711689,
+    "Threes": 0.08458370724177798,
+    "Rim and paint shots": 0.048092638083602084,
+    "Passing": 0.027425082742813245,
+    "Fouls": 0.015740081425702823,
+    "Mid-range and hook shots": 0.015330320410976166,
+    "Steals and blocks": 0.010967405269366477,
+    "Rebounding": 0.007813884794322474,
+    "Turnovers": 0.007592345330908403,
+    "Assisted or self-made": 0.007382660329361424
+   }
+  },
+  {
+   "number": 5,
+   "whole": [
+    3,
+    6,
+    8
+   ],
+   "parts": [
+    [
+     3
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "made_of": {
+    "Threes": 0.346619071241331,
+    "Rim and paint shots": 0.29111125200289045,
+    "Mid-range and hook shots": 0.14820115052436406,
+    "Passing": 0.07662471753011907,
+    "Rebounding": 0.05732705116335897,
+    "Fouls": 0.02385803904593937,
+    "Steals and blocks": 0.015551718434599541,
+    "Turnovers": 0.014588070893671373,
+    "Whom they guard": 0.013190166208746875,
+    "Assisted or self-made": 0.012928762954979396
+   }
+  },
+  {
+   "number": 6,
+   "whole": [
+    4,
+    5,
+    7
+   ],
+   "parts": [
+    [
+     4
+    ],
+    [
+     5,
+     7
+    ]
+   ],
+   "made_of": {
+    "Threes": 0.32463016185974386,
+    "Whom they guard": 0.2740057023647154,
+    "Mid-range and hook shots": 0.11410200763147595,
+    "Assisted or self-made": 0.08390122736273474,
+    "Rim and paint shots": 0.08348704045227422,
+    "Passing": 0.04871765402026514,
+    "Fouls": 0.03013088594377528,
+    "Rebounding": 0.02104999941945538,
+    "Turnovers": 0.012799382434362707,
+    "Steals and blocks": 0.007175938511197283
+   }
+  },
+  {
+   "number": 7,
+   "whole": [
+    1,
+    2
+   ],
+   "parts": [
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   "made_of": {
+    "Whom they guard": 0.311344042843343,
+    "Mid-range and hook shots": 0.15438807521262046,
+    "Passing": 0.135126292690256,
+    "Rim and paint shots": 0.13379203285543456,
+    "Threes": 0.10698283631620706,
+    "Assisted or self-made": 0.05990468307623251,
+    "Rebounding": 0.03006746193680446,
+    "Fouls": 0.02834298287262846,
+    "Turnovers": 0.02452676425993869,
+    "Steals and blocks": 0.015524827936534855
+   }
+  },
+  {
+   "number": 8,
+   "whole": [
+    5,
+    7
+   ],
+   "parts": [
+    [
+     5
+    ],
+    [
+     7
+    ]
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.5246775444808757,
+    "Rim and paint shots": 0.2090027383034524,
+    "Threes": 0.16701418828601133,
+    "Rebounding": 0.02855990028720035,
+    "Whom they guard": 0.026389060563063074,
+    "Fouls": 0.024167351342892628,
+    "Assisted or self-made": 0.010950409853300699,
+    "Passing": 0.00560212689102758,
+    "Steals and blocks": 0.0022445812120801306,
+    "Turnovers": 0.0013920987800959774
+   }
+  },
+  {
+   "number": 9,
+   "whole": [
+    6,
+    8
+   ],
+   "parts": [
+    [
+     6
+    ],
+    [
+     8
+    ]
+   ],
+   "made_of": {
+    "Mid-range and hook shots": 0.40074734070334256,
+    "Passing": 0.16157906419555998,
+    "Threes": 0.15389662952399225,
+    "Fouls": 0.06338491634713347,
+    "Whom they guard": 0.06087278232927922,
+    "Rim and paint shots": 0.05751730072618642,
+    "Rebounding": 0.048017253150709475,
+    "Turnovers": 0.03417893366212966,
+    "Assisted or self-made": 0.014232545605871937,
+    "Steals and blocks": 0.005573233755794934
+   }
+  }
+ ],
+ "league_rates": {
+  "Shots": 17.9160882835592,
+  "Shots at the rim": 5.22441497436485,
+  "Other two-point shots": 5.491867240730094,
+  "Threes": 7.199806068464259,
+  "Threes off the dribble": 0.2423472061043815,
+  "Own baskets that were assisted": 0.6201960308570783,
+  "Assists": 5.214327181223291,
+  "Turnovers": 2.690841974440997,
+  "Shooting fouls drawn": 2.0105307059429256,
+  "Offensive rebounds": 2.146729885366622,
+  "Defensive rebounds": 6.728069004976132,
+  "Steals": 1.5693923501833478,
+  "Blocks": 0.9797314998326851
+ },
+ "match_when_redrawn": {
+  "Spot-up three-point shooter": {
+   "average": 0.9819475048000396,
+   "share_at_least_0.9": 0.9583333333333334,
+   "lowest": 0.8678887605584161
+  },
+  "Corner shooter who defends scorers": {
+   "average": 0.9790308920170004,
+   "share_at_least_0.9": 0.9583333333333334,
+   "lowest": 0.8741785393637741
+  },
+  "Guard who defends playmakers": {
+   "average": 0.9591066845975704,
+   "share_at_least_0.9": 0.875,
+   "lowest": 0.6119591332825618
+  },
+  "Lob-dunking big man": {
+   "average": 0.9941996952978207,
+   "share_at_least_0.9": 1.0,
+   "lowest": 0.9760374906965563
+  },
+  "Pull-up shooting lead guard": {
+   "average": 0.9870782432896009,
+   "share_at_least_0.9": 1.0,
+   "lowest": 0.9734096495539106
+  },
+  "Mid-range shot creator": {
+   "average": 0.9778217091321886,
+   "share_at_least_0.9": 1.0,
+   "lowest": 0.9394076706505954
+  },
+  "Three-point shooting big man": {
+   "average": 0.8766392995994924,
+   "share_at_least_0.9": 0.875,
+   "lowest": -0.24671515801443913
+  },
+  "Driving forward who draws fouls": {
+   "average": 0.9063271803256119,
+   "share_at_least_0.9": 0.7916666666666666,
+   "lowest": 0.12184020570440511
+  },
+  "Hook- and jump-shooting big man": {
+   "average": 0.9163751041050731,
+   "share_at_least_0.9": 0.875,
+   "lowest": -0.1623521595416335
+  }
+ },
+ "different_players_mostly_this": {
+  "Spot-up three-point shooter": 140,
+  "Corner shooter who defends scorers": 112,
+  "Guard who defends playmakers": 119,
+  "Lob-dunking big man": 97,
+  "Pull-up shooting lead guard": 43,
+  "Mid-range shot creator": 26,
+  "Three-point shooting big man": 53,
+  "Driving forward who draws fouls": 3,
+  "Hook- and jump-shooting big man": 14
+ },
+ "player_seasons": 2683,
+ "clearest": 40,
+ "measures": 308,
+ "typical_distance_made_of": {
+  "Whom they guard": 0.4783355292095637,
+  "Mid-range and hook shots": 0.13119965875823492,
+  "Threes": 0.1074429883488017,
+  "Rim and paint shots": 0.09424459158750902,
+  "Rebounding": 0.047653835948104725,
+  "Passing": 0.047428011108826204,
+  "Fouls": 0.043288593182536396,
+  "Assisted or self-made": 0.022282578890546363,
+  "Steals and blocks": 0.016203426749813992,
+  "Turnovers": 0.011920786216063045
+ },
+ "same_player_odd_and_even_games": 0.34461102689054035,
+ "described_by_the_nine": 0.7822971568994023,
+ "mostly_one": 0.5247856876630638,
+ "archetypes_with_a_tenth_or_more": 2.8661945583302275,
+ "next_season_correlation": {
+  "Spot-up three-point shooter": 0.84725,
+  "Corner shooter who defends scorers": 0.83875,
+  "Guard who defends playmakers": 0.88797,
+  "Lob-dunking big man": 0.95697,
+  "Pull-up shooting lead guard": 0.90067,
+  "Mid-range shot creator": 0.89457,
+  "Three-point shooting big man": 0.85087,
+  "Driving forward who draws fouls": 0.7834,
+  "Hook- and jump-shooting big man": 0.90867
+ },
+ "blend_kept_next_season": 0.77934,
+ "changes_tested": [
+  {
+   "change": "location cells of 6 feet",
+   "match": {
+    "Spot-up three-point shooter": 0.99119,
+    "Corner shooter who defends scorers": 0.98843,
+    "Guard who defends playmakers": 0.98669,
+    "Lob-dunking big man": 0.99874,
+    "Pull-up shooting lead guard": 0.99303,
+    "Mid-range shot creator": 0.99241,
+    "Three-point shooting big man": 0.9903,
+    "Driving forward who draws fouls": 0.9788,
+    "Hook- and jump-shooting big man": 0.99303
+   }
+  },
+  {
+   "change": "location cells of 12 feet",
+   "match": {
+    "Spot-up three-point shooter": 0.98941,
+    "Corner shooter who defends scorers": 0.98438,
+    "Guard who defends playmakers": 0.98817,
+    "Lob-dunking big man": 0.99776,
+    "Pull-up shooting lead guard": 0.99378,
+    "Mid-range shot creator": 0.99177,
+    "Three-point shooting big man": 0.99146,
+    "Driving forward who draws fouls": 0.97196,
+    "Hook- and jump-shooting big man": 0.98832
+   }
+  },
+  {
+   "change": "back off below 200 events per season",
+   "match": {
+    "Spot-up three-point shooter": 0.99922,
+    "Corner shooter who defends scorers": 0.99801,
+    "Guard who defends playmakers": 0.99836,
+    "Lob-dunking big man": 0.99961,
+    "Pull-up shooting lead guard": 0.99666,
+    "Mid-range shot creator": 0.99591,
+    "Three-point shooting big man": 0.99813,
+    "Driving forward who draws fouls": 0.99585,
+    "Hook- and jump-shooting big man": 0.99786
+   }
+  },
+  {
+   "change": "back off below 1000 events per season",
+   "match": {
+    "Spot-up three-point shooter": 0.9897,
+    "Corner shooter who defends scorers": 0.98734,
+    "Guard who defends playmakers": 0.99037,
+    "Lob-dunking big man": 0.99779,
+    "Pull-up shooting lead guard": 0.99421,
+    "Mid-range shot creator": 0.99209,
+    "Three-point shooting big man": 0.98011,
+    "Driving forward who draws fouls": 0.97401,
+    "Hook- and jump-shooting big man": 0.98197
+   }
+  },
+  {
+   "change": "no result-leakage removal",
+   "match": {
+    "Spot-up three-point shooter": 0.99979,
+    "Corner shooter who defends scorers": 0.99965,
+    "Guard who defends playmakers": 0.99975,
+    "Lob-dunking big man": 0.99974,
+    "Pull-up shooting lead guard": 0.99962,
+    "Mid-range shot creator": 0.99946,
+    "Three-point shooting big man": 0.99918,
+    "Driving forward who draws fouls": 0.99866,
+    "Hook- and jump-shooting big man": 0.99953
+   }
+  },
+  {
+   "change": "different learning players",
+   "match": {
+    "Spot-up three-point shooter": 0.98996,
+    "Corner shooter who defends scorers": 0.98642,
+    "Guard who defends playmakers": 0.98452,
+    "Lob-dunking big man": 0.99863,
+    "Pull-up shooting lead guard": 0.99319,
+    "Mid-range shot creator": 0.99123,
+    "Three-point shooting big man": 0.99396,
+    "Driving forward who draws fouls": 0.96783,
+    "Hook- and jump-shooting big man": 0.99433
+   }
+  },
+  {
+   "change": "different learning players, second draw",
+   "match": {
+    "Spot-up three-point shooter": 0.99913,
+    "Corner shooter who defends scorers": 0.99893,
+    "Guard who defends playmakers": 0.99919,
+    "Lob-dunking big man": 0.99965,
+    "Pull-up shooting lead guard": 0.99882,
+    "Mid-range shot creator": 0.99806,
+    "Three-point shooting big man": 0.99871,
+    "Driving forward who draws fouls": 0.9948,
+    "Hook- and jump-shooting big man": 0.99859
+   }
+  },
+  {
+   "change": "different random starts only",
+   "match": {
+    "Spot-up three-point shooter": 0.99992,
+    "Corner shooter who defends scorers": 0.99959,
+    "Guard who defends playmakers": 0.99979,
+    "Lob-dunking big man": 0.99995,
+    "Pull-up shooting lead guard": 0.99993,
+    "Mid-range shot creator": 0.99989,
+    "Three-point shooting big man": 0.99988,
+    "Driving forward who draws fouls": 0.99895,
+    "Hook- and jump-shooting big man": 0.99978
+   }
+  },
+  {
+   "change": "no defensive assignments at all",
+   "match": {
+    "Spot-up three-point shooter": 0.77874,
+    "Corner shooter who defends scorers": 0.71522,
+    "Guard who defends playmakers": 0.73483,
+    "Lob-dunking big man": 0.97494,
+    "Pull-up shooting lead guard": 0.94956,
+    "Mid-range shot creator": 0.93195,
+    "Three-point shooting big man": 0.84234,
+    "Driving forward who draws fouls": 0.68443,
+    "Hook- and jump-shooting big man": 0.95911
+   }
+  }
+ ],
+ "stability_by_number": {
+  "2": 0.9998766072044508,
+  "3": 0.9956773997223746,
+  "4": 0.9967285034831871,
+  "5": 0.7531370087735277,
+  "6": 0.8222670168114389,
+  "7": 0.8861595384251487,
+  "8": 0.8941260705086994,
+  "9": 0.7644634404401337,
+  "10": 0.7349729012022475
+ }
+}

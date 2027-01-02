@@ -1,0 +1,117 @@
+{
+ "2020-21 to 2025-26": [
+  {
+   "question": "creator + three-point shooter",
+   "effect": 0.0777246221847232,
+   "standard_error": 0.1990728452836237,
+   "range": [
+    -0.31245815457117926,
+    0.46790739894062566
+   ]
+  },
+  {
+   "question": "creator + finisher",
+   "effect": -0.24900764482932924,
+   "standard_error": 0.12249455326874226,
+   "range": [
+    -0.48909696923606405,
+    -0.008918320422594439
+   ]
+  },
+  {
+   "question": "two three-point shooters",
+   "effect": -0.013271179760234064,
+   "standard_error": 0.04399070420654643,
+   "range": [
+    -0.09949296000506506,
+    0.07295060048459694
+   ]
+  },
+  {
+   "question": "two creators who can shoot",
+   "effect": -0.23815897743949854,
+   "standard_error": 0.39645476952298153,
+   "range": [
+    -1.0152103257045422,
+    0.5388923708255452
+   ]
+  }
+ ],
+ "2014-15 to 2019-20": [
+  {
+   "question": "creator + three-point shooter",
+   "effect": -0.024942309002102148,
+   "standard_error": 0.3206349987637375,
+   "range": [
+    -0.6533869065790276,
+    0.6035022885748234
+   ]
+  },
+  {
+   "question": "creator + finisher",
+   "effect": -0.20856180351402542,
+   "standard_error": 0.17291120064867024,
+   "range": [
+    -0.5474677567854191,
+    0.13034414975736824
+   ]
+  },
+  {
+   "question": "two three-point shooters",
+   "effect": -0.04334741705114469,
+   "standard_error": 0.0634592820737256,
+   "range": [
+    -0.16772760991564686,
+    0.0810327758133575
+   ]
+  },
+  {
+   "question": "two creators who can shoot",
+   "effect": 1.2115565957955852,
+   "standard_error": 0.6642884078368284,
+   "range": [
+    -0.09044868356459856,
+    2.513561875155769
+   ]
+  }
+ ],
+ "both_periods": [
+  {
+   "question": "creator + three-point shooter",
+   "effect": 0.06788601408526962,
+   "standard_error": 0.1684228657576241,
+   "range": [
+    -0.26222280279967364,
+    0.3979948309702129
+   ]
+  },
+  {
+   "question": "creator + finisher",
+   "effect": -0.22214820311158365,
+   "standard_error": 0.09972480590987505,
+   "range": [
+    -0.4176088226949387,
+    -0.02668758352822856
+   ]
+  },
+  {
+   "question": "two three-point shooters",
+   "effect": -0.022534602307610323,
+   "standard_error": 0.03606457210341435,
+   "range": [
+    -0.09322116363030244,
+    0.04815195901508179
+   ]
+  },
+  {
+   "question": "two creators who can shoot",
+   "effect": 0.1589778496610349,
+   "standard_error": 0.339392676499316,
+   "range": [
+    -0.5062317962776244,
+    0.8241874955996942
+   ]
+  }
+ ],
+ "both_periods_all_zero_p_value": 0.23340489510484216
+}

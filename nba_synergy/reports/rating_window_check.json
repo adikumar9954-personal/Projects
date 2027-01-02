@@ -1,0 +1,172 @@
+{
+ "windows": [
+  {
+   "window": "last 0.25 seasons",
+   "improvement": 525.0272472561645,
+   "behind_the_best": -428.609222436898,
+   "standard_error": 44.08200531772103,
+   "strengths": [
+    2.0,
+    1.75
+   ]
+  },
+  {
+   "window": "last 0.5 seasons",
+   "improvement": 690.59699643096,
+   "behind_the_best": -263.03947326210243,
+   "standard_error": 29.555929067502557,
+   "strengths": [
+    2.0,
+    1.75
+   ]
+  },
+  {
+   "window": "last 1 seasons",
+   "improvement": 796.351148595062,
+   "behind_the_best": -157.28532109800054,
+   "standard_error": 22.318775307184463,
+   "strengths": [
+    1.7,
+    1.75
+   ]
+  },
+  {
+   "window": "last 2 seasons",
+   "improvement": 871.023105778111,
+   "behind_the_best": -82.61336391495148,
+   "standard_error": 18.018546235383972,
+   "strengths": [
+    2.0,
+    1.75
+   ]
+  },
+  {
+   "window": "last 3 seasons",
+   "improvement": 877.0708528434233,
+   "behind_the_best": -76.5656168496392,
+   "standard_error": 12.760325997264799,
+   "strengths": [
+    1.7,
+    1.75
+   ]
+  },
+  {
+   "window": "last 5 seasons",
+   "improvement": 873.2897515994136,
+   "behind_the_best": -80.34671809364903,
+   "standard_error": 14.563917670759977,
+   "strengths": [
+    2.0,
+    1.75
+   ]
+  },
+  {
+   "window": "this season so far",
+   "improvement": 699.1393421574255,
+   "behind_the_best": -254.49712753563693,
+   "standard_error": 37.434672582400005,
+   "strengths": [
+    1.7,
+    1.75
+   ]
+  },
+  {
+   "window": "counts half after 0.75 seasons",
+   "improvement": 922.9984140395037,
+   "behind_the_best": -30.63805565355879,
+   "standard_error": 9.405985855868739,
+   "strengths": [
+    2.4,
+    2.2
+   ]
+  },
+  {
+   "window": "counts half after 1 seasons",
+   "improvement": 944.0578049559592,
+   "behind_the_best": -9.578664737103292,
+   "standard_error": 5.549833468082655,
+   "strengths": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "window": "counts half after 1.25 seasons",
+   "improvement": 952.9786750679352,
+   "behind_the_best": -0.6577946251273099,
+   "standard_error": 2.0298062254657676,
+   "strengths": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "window": "counts half after 1.5 seasons",
+   "improvement": 953.6364696930624,
+   "behind_the_best": 0.0,
+   "standard_error": 0.0,
+   "strengths": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "window": "counts half after 2 seasons",
+   "improvement": 949.1828057937371,
+   "behind_the_best": -4.4536638993254645,
+   "standard_error": 2.793854850455848,
+   "strengths": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "window": "counts half after 2.5 seasons",
+   "improvement": 942.862812394539,
+   "behind_the_best": -10.7736572985235,
+   "standard_error": 4.620437417297236,
+   "strengths": [
+    2.0,
+    2.2
+   ]
+  }
+ ],
+ "share_that_is_signal": [
+  {
+   "seasons": 0.25,
+   "players": 4643,
+   "typical_possessions": 2161.0,
+   "share": 0.4641246240502615
+  },
+  {
+   "seasons": 0.5,
+   "players": 4496,
+   "typical_possessions": 4159.5,
+   "share": 0.5483080618455843
+  },
+  {
+   "seasons": 1.0,
+   "players": 2174,
+   "typical_possessions": 8169.5,
+   "share": 0.6418088402870319
+  },
+  {
+   "seasons": 2.0,
+   "players": 993,
+   "typical_possessions": 15892.0,
+   "share": 0.6912076114950003
+  },
+  {
+   "seasons": 3.0,
+   "players": 641,
+   "typical_possessions": 23239.0,
+   "share": 0.7216175337760283
+  },
+  {
+   "seasons": 5.0,
+   "players": 282,
+   "typical_possessions": 37911.5,
+   "share": 0.8119444130405437
+  }
+ ]
+}
